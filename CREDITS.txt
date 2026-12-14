@@ -1,0 +1,42 @@
+BLOCKY TRAILS — third-party art credits
+=======================================
+
+All art used here is released under CC0 1.0 Universal (public domain).
+No attribution is required; credits are appreciated and listed for provenance.
+
+1) Pixel Explosion 2  (used: wipeout fire burst + landing smoke)
+   Author:  ansimuz
+   Source:  https://opengameart.org/content/animated-explosions
+   License: CC0-1.0
+   Fetched: Spritefetch MCP, asset id asset_df9b2sfxm9qj, v1
+   SHA-256: d62a3bf6a21f981c6c35fb23f5b13d15b83d724d2199741bc610e33c295d001d
+   File:    assets/pixel-explosion-2.png  (512x64, 8 frames of 64x64)
+
+2) 8x8 Parallax Background  (bundled for a future backdrop pass; not drawn yet)
+   Author:  UnholyMoly
+   Source:  https://opengameart.org/content/8x8-platformer-set
+   License: CC0-1.0
+   Fetched: Spritefetch MCP, asset id asset_39nbk34k32ve, v1
+   SHA-256: 5182ca68377aa4cfa1d919b954815b8951ab073a0e343b08ba1d205d907c30f7
+   File:    assets/8x8-parallax-background.png  (160x90)
+
+Also downloaded, not yet wired (same pack, CC0-1.0, by UnholyMoly):
+   assets/8x8-platformer-all-tiles.png        (asset_asjvrfazzj8k, 152x200)
+   assets/8x8-platformer-all-tiles-and-enemies.png (asset_cp23apc9mxfk, 176x280)
+   assets/8x8-grass-tiles.png                 (asset_hfxf2yk8f23z, 80x72)
+   assets/8x8-platformer-enemies.png          (asset_t6qxt76tqjjy, 176x64)
+   assets/pixel-explosion-1.png               (asset_33j8s7jj533g, 256x32)
+
+3) The Essential Retro Video Game Sound Effects Collection [512 sounds]
+   Author:  Juhani Junkala
+   Source:  https://opengameart.org/content/512-sound-effects-8-bit-style
+   License: CC0-1.0
+   Used (downsampled to 22.05 kHz mono WAV for size):
+     assets/audio/jump.wav   <- Movement/Jumping and Landing/sfx_movement_jump10.wav
+     assets/audio/land.wav   <- Movement/Jumping and Landing/sfx_movement_jump18_landing.wav
+     assets/audio/crash.wav  <- General Sounds/Impacts/sfx_sounds_impact1.wav
+     assets/audio/flip.wav   <- General Sounds/Coins/sfx_coin_single3.wav
+
+The engine drone is synthesized live with WebAudio oscillators (original work),
+so it carries no third-party license. The Spritefetch and 3dassets MCP servers
+expose no sound/music assets, hence the separate OpenGameArt source above.

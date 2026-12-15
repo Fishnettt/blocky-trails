@@ -42,6 +42,7 @@ const RAMP_H = 125, UP_W = 150, DOWN_W = 330;
 const RAMP_SPACING = 1650, RAMP_FIRST = 950, RAMP_LAST = 60000;
 const RAMPS = [];
 for (let c = RAMP_FIRST; c < RAMP_LAST; c += RAMP_SPACING) RAMPS.push(c);
+const STAGE_LEN = 5200;
 
 function smoothstep(t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
 function baseGround(x) { return 380 + 40 * Math.sin(x * 0.0015) + 20 * Math.sin(x * 0.0037 + 1.1); }
@@ -252,7 +253,8 @@ if (typeof window === 'undefined') {
       bike: null, cam: { x: 0, y: 0 }, particles: [], booms: [],
       state: 'ready', crashTimer: 0, checkpoint: 0, maxX: 0,
       flips: 0, best: loadBest(), prevAir: 0, airRot: 0,
-      msg: '', msgT: 0, stuck: 0, shake: 0, first: true
+      msg: '', msgT: 0, stuck: 0, shake: 0, first: true,
+      stage: 0, nextGate: STAGE_LEN, coins: 0, coinTaken: new Set(), gateFlash: 0
     };
 
     function reset(full) {
@@ -260,7 +262,8 @@ if (typeof window === 'undefined') {
       G.airRot = 0; G.prevAir = 0; G.stuck = 0; G.shake = 0;
       G.checkpoint = 0;
       G.booms = [];
-      if (full) { G.maxX = 0; G.flips = 0; }
+      G.gateFlash = 0;
+      if (full) { G.maxX = 0; G.flips = 0; G.stage = 0; G.nextGate = STAGE_LEN; G.coins = 0; G.coinTaken = new Set(); }
       G.cam.x = G.bike.pos.x - LW * 0.34;
       G.cam.y = G.bike.pos.y - LH * 0.60;
       G.first = true;
@@ -379,6 +382,7 @@ if (typeof window === 'undefined') {
     function update(dt) {
       updateBooms(dt);
       updateEngine();
+      if (G.gateFlash > 0) G.gateFlash = Math.max(0, G.gateFlash - dt * 1.6);
       if (G.state === 'ready') { updateParticles(dt); return; }
       if (G.state === 'crash') {
         G.crashTimer -= dt;
@@ -404,6 +408,30 @@ if (typeof window === 'undefined') {
       }
 
       if (b.pos.x > G.maxX) G.maxX = b.pos.x;
+
+      // coins
+      const ck0 = Math.floor((b.pos.x - 60 - 260) / 180), ck1 = Math.floor((b.pos.x + 60 - 260) / 180);
+      for (let ck = ck0; ck <= ck1; ck++) {
+        if (G.coinTaken.has(ck)) continue;
+        const cx = coinX(ck), cy = coinY(cx);
+        const dx = b.pos.x - cx, dy = b.pos.y - cy;
+        if (dx * dx + dy * dy < 28 * 28) {
+          G.coinTaken.add(ck); G.coins++;
+          playSfx('flip', 0.25, 1.35);
+          spawnDust(cx, cy, 4, 70, '#ffe27a');
+        }
+      }
+
+      // finish gate -> next stage / biome
+      if (b.pos.x >= G.nextGate) {
+        G.stage++;
+        G.nextGate += STAGE_LEN;
+        G.gateFlash = 1.2;
+        G.msg = 'STAGE ' + (G.stage + 1) + ' \u2022 ' + THEMES[G.stage % THEMES.length].name;
+        G.msgT = 2.4;
+        playSfx('flip', 0.6);
+        spawnDust(b.pos.x, b.pos.y - 10, 22, 260, '#ffe27a');
+      }
 
       // checkpoint on safe level ground
       if (b.grounded) {
@@ -447,25 +475,47 @@ if (typeof window === 'undefined') {
     }
     function circle(x, y, r) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); }
 
-    /* ===================== background ===================== */
+    /* ===================== themes / background ===================== */
+    const THEMES = [
+      { name: 'SUNSET DESERT', deco: 'cactus', orb: '#ffd27a',
+        sky: ['#3a2350', '#7a3550', '#c0553f', '#e8894a', '#f6c07a'],
+        far: '#4a2f52', mid: '#6a3f52',
+        cap: ['#d98a3c', '#e0954a', '#cf7f33'], fill: ['#8a4a2a', '#7a3f24', '#94512e'],
+        accent: '#ffd27a' },
+      { name: 'CITY ROOFTOPS', deco: 'city', orb: '#fff3c0',
+        sky: ['#2b5a9e', '#4d86c4', '#8fc0e0', '#cfe6f2', '#eaf6fb'],
+        far: '#6f8fb0', mid: '#4f6f92',
+        cap: ['#8a8f98', '#9aa0a8', '#7d828a'], fill: ['#5a5f68', '#4e535b', '#666b74'],
+        accent: '#ffd54a' },
+      { name: 'LAVA PITS', deco: 'lava', orb: '#ff8a3a',
+        sky: ['#2a1030', '#5a1a3a', '#8a2438', '#c23a2a', '#e8602a'],
+        far: '#3a1830', mid: '#4a2030',
+        cap: ['#5a2a2a', '#6a3030', '#4a2222'], fill: ['#2e1616', '#3a1c1c', '#241010'],
+        accent: '#ff7a2a' },
+      { name: 'FROZEN PASS', deco: 'pine', orb: '#eaf6ff',
+        sky: ['#12203a', '#22406a', '#3a6a9a', '#7fa8c8', '#cfe4ef'],
+        far: '#2a3f5a', mid: '#3f5f7a',
+        cap: ['#e8f2f8', '#d8e8f2', '#f2f8fc'], fill: ['#6a8aa0', '#5a7a92', '#7a98ac'],
+        accent: '#bfe6ff' }
+    ];
+    function theme() { return THEMES[G.stage % THEMES.length]; }
+
     function drawSky() {
+      const th = theme();
       const g = c.createLinearGradient(0, 0, 0, LH);
-      g.addColorStop(0, '#3f7fc4');
-      g.addColorStop(0.45, '#7db2dd');
-      g.addColorStop(0.68, '#bfe0ef');
-      g.addColorStop(0.82, '#ffe7bd');
-      g.addColorStop(1, '#ffd79a');
+      for (let i = 0; i < th.sky.length; i++) g.addColorStop(i / (th.sky.length - 1), th.sky[i]);
       c.fillStyle = g; c.fillRect(0, 0, LW, LH);
     }
     function drawSun() {
+      const th = theme();
       const sx = LW * 0.74 - (G.cam.x * 0.02) % 40;
-      const sy = LH * 0.24;
+      const sy = LH * 0.22;
       const r = Math.min(LW, LH) * 0.12;
-      pixelCircle(sx, sy, r + 3, 4, 'rgba(255,240,176,0.35)');
-      pixelCircle(sx, sy, r, 4, '#fff0b0');
-      pixelCircle(sx, sy, r * 0.62, 4, '#ffe27a');
+      pixelCircle(sx, sy, r + 4, 4, 'rgba(255,240,176,0.22)');
+      pixelCircle(sx, sy, r, 4, th.orb);
+      pixelCircle(sx, sy, r * 0.6, 4, 'rgba(255,255,255,0.55)');
     }
-    function drawClouds() {
+    function drawClouds(tint) {
       const defs = [
         { x: 0.15, y: 0.16, s: 1.0 }, { x: 0.55, y: 0.10, s: 0.8 },
         { x: 0.85, y: 0.20, s: 1.2 }, { x: 0.35, y: 0.26, s: 0.7 }
@@ -476,22 +526,37 @@ if (typeof window === 'undefined') {
         let sx = ((d.x * LW - G.cam.x * 0.12) % span + span) % span - 70;
         const sy = LH * d.y;
         const u = 8 * d.s;
-        c.fillStyle = 'rgba(255,255,255,0.92)';
+        c.fillStyle = tint || 'rgba(255,255,255,0.92)';
         c.fillRect(sx, sy, u * 4, u * 1.6);
         c.fillRect(sx + u, sy - u, u * 3, u * 1.6);
         c.fillRect(sx + u * 2, sy - u * 1.6, u * 1.6, u * 1.6);
-        c.fillStyle = 'rgba(200,225,240,0.9)';
-        c.fillRect(sx, sy + u * 1.6, u * 4, u * 0.7);
       }
     }
-    function drawBackdrop() {
-      const tex = TINT.parallax;
-      if (!tex) return;
-      const dh = Math.round(LH * 0.52);
-      const dy = Math.round(LH * 0.22);
-      c.globalAlpha = 0.34;
-      c.drawImage(tex, 0, 22, 160, 68, 0, dy, LW, dh);
-      c.globalAlpha = 1;
+    function drawAtmosphere() {
+      const th = theme();
+      if (th.deco === 'lava') {
+        c.fillStyle = 'rgba(255,140,60,0.75)';
+        for (let i = 0; i < 18; i++) {
+          const x = ((i * 173 - G.cam.x * 0.3) % (LW + 40) + LW + 40) % (LW + 40) - 20;
+          const y = (LH * 0.4) - ((performance.now() * 0.02 + i * 37) % (LH * 0.4));
+          c.fillRect(Math.round(x), Math.round(y), 2, 2);
+        }
+      } else if (th.deco === 'pine') {
+        c.fillStyle = 'rgba(255,255,255,0.85)';
+        for (let i = 0; i < 40; i++) {
+          const x = (hash(i * 3.3) * LW - G.cam.x * 0.05) % LW;
+          c.fillRect(Math.round((x + LW) % LW), Math.round(hash(i * 7.1) * LH * 0.5), 1.5, 1.5);
+        }
+        c.fillStyle = 'rgba(255,255,255,0.7)';
+        const t = performance.now() * 0.05;
+        for (let i = 0; i < 30; i++) {
+          const x = (hash(i * 2.7) * LW + Math.sin(t + i) * 10 - G.cam.x * 0.2) % LW;
+          const y = (hash(i * 5.9) * LH + t * 2) % LH;
+          c.fillRect(Math.round((x + LW) % LW), Math.round(y), 2, 2);
+        }
+      } else {
+        drawClouds(th.deco === 'city' ? 'rgba(255,255,255,0.85)' : 'rgba(255,236,214,0.9)');
+      }
     }
     function drawHills(parallax, baseY, amp, color, step) {
       const ox = G.cam.x * parallax;
@@ -503,12 +568,70 @@ if (typeof window === 'undefined') {
         c.fillRect(sx, qy, step + 1, LH - qy);
       }
     }
+    function drawMesas(par, color) {
+      const ox = G.cam.x * par, step = 96;
+      c.fillStyle = color;
+      for (let sx = -step; sx < LW + step; sx += step) {
+        const wx = sx + ox;
+        const top = LH * 0.52 - LH * 0.10 * (0.5 + 0.5 * Math.sin(wx * 0.0035)) - LH * 0.04 * (0.5 + 0.5 * Math.sin(wx * 0.011 + 2));
+        const qy = Math.round(top / 12) * 12;
+        c.fillRect(sx, qy, step + 1, LH - qy);
+      }
+    }
+    function drawCityLayer(par, color, windowCol) {
+      const ox = G.cam.x * par, unit = 76;
+      for (let sx = -unit; sx < LW + unit; sx += unit) {
+        const wx = sx + ox;
+        const id = Math.floor(wx / unit);
+        const bh = LH * (0.22 + 0.30 * hash(id * 1.7));
+        const qy = Math.round((LH * 0.62 - bh) / 10) * 10;
+        c.fillStyle = color;
+        c.fillRect(sx, qy, unit - 10, LH - qy);
+        if (windowCol) {
+          c.fillStyle = windowCol;
+          let row = 0;
+          for (let wy = qy + 10; wy < LH * 0.62 - 6; wy += 14, row++) {
+            let col = 0;
+            for (let wx2 = sx + 8; wx2 < sx + unit - 18; wx2 += 14, col++) {
+              if (hash(id * 7.3 + col * 3.1 + row * 1.7) > 0.62) c.fillRect(wx2, wy, 5, 7);
+            }
+          }
+        }
+      }
+    }
+    function drawSpires(par, color) {
+      const ox = G.cam.x * par, step = 54;
+      c.fillStyle = color;
+      for (let sx = -step; sx < LW + step; sx += step) {
+        const wx = sx + ox;
+        const id = Math.floor(wx / step);
+        const top = LH * 0.56 - LH * (0.06 + 0.20 * hash(id * 2.3));
+        const qy = Math.round(top / 12) * 12;
+        c.fillRect(sx, qy, step - 14, LH - qy);
+      }
+    }
+    function drawParallax() {
+      const th = theme();
+      if (th.deco === 'city') {
+        drawCityLayer(0.14, th.far, 'rgba(255,230,150,0.20)');
+        drawCityLayer(0.30, th.mid, 'rgba(255,230,150,0.14)');
+      } else if (th.deco === 'cactus') {
+        drawMesas(0.16, th.far);
+        drawHills(0.40, LH * 0.66, LH * 0.12, th.mid, 12);
+      } else if (th.deco === 'lava') {
+        drawSpires(0.16, th.far);
+        drawSpires(0.34, th.mid);
+      } else {
+        drawHills(0.18, LH * 0.56, LH * 0.13, th.far, 14);
+        drawHills(0.40, LH * 0.68, LH * 0.13, th.mid, 11);
+      }
+    }
 
-    /* ===================== terrain ===================== */
+    /* ===================== terrain + decor ===================== */
     const BS = 8;
-    const GRASS = ['#6fbf4a', '#79c853', '#65b344'];
-    const DIRT = ['#9a6a3c', '#8f6136', '#a5723f'];
     function drawTerrain() {
+      const th = theme();
+      const CAP = th.cap, FILL = th.fill;
       const startWX = Math.floor(G.cam.x / BS) * BS - BS;
       const endWX = G.cam.x + LW + BS * 2;
       const bottomScreen = LH + 40;
@@ -519,28 +642,107 @@ if (typeof window === 'undefined') {
         const sy = Math.round(top - G.cam.y);
         const col = Math.floor(wx / BS);
         const hsh = hash(col * 1.7);
-        // dirt
-        c.fillStyle = DIRT[(Math.floor(hsh * 3)) % 3];
+        c.fillStyle = FILL[Math.floor(hsh * 3) % 3];
         c.fillRect(sx, sy + BS, BS + 1, bottomScreen - sy - BS);
-        // grass cap
-        c.fillStyle = GRASS[(Math.floor(hash(col * 3.1) * 3)) % 3];
+        c.fillStyle = CAP[Math.floor(hash(col * 3.1) * 3) % 3];
         c.fillRect(sx, sy, BS + 1, BS);
-        // grass highlight
-        c.fillStyle = '#a6e86a';
+        c.fillStyle = th.deco === 'pine' ? '#ffffff' : (th.deco === 'lava' ? '#ff8a3a' : '#a6e86a');
         c.fillRect(sx, sy, BS + 1, 2);
-        // block seams
         c.fillStyle = 'rgba(0,0,0,0.10)';
         c.fillRect(sx, sy, 1, BS * 2);
         c.fillStyle = 'rgba(0,0,0,0.16)';
         c.fillRect(sx, sy, BS + 1, 1);
-        // sparse bush
-        if (hsh > 0.93) {
-          c.fillStyle = '#4e8f3a';
+        if (hsh > 0.93 && th.deco !== 'lava') {
+          c.fillStyle = th.deco === 'pine' ? '#cfe6f2' : '#4e8f3a';
           c.fillRect(sx - 1, sy - 6, BS + 2, 6);
-          c.fillStyle = '#5ea845';
+          c.fillStyle = th.deco === 'pine' ? '#eaf6fb' : '#5ea845';
           c.fillRect(sx + 1, sy - 9, BS - 2, 5);
         }
       }
+    }
+    function drawCactus(sx, sy) {
+      c.fillStyle = '#3f7a3a';
+      c.fillRect(sx - 3, sy - 26, 6, 26);
+      c.fillRect(sx - 11, sy - 18, 5, 12);
+      c.fillRect(sx - 11, sy - 18, 12, 5);
+      c.fillRect(sx + 7, sy - 22, 5, 14);
+      c.fillRect(sx + 3, sy - 22, 9, 5);
+      c.fillStyle = '#4f9a48';
+      c.fillRect(sx - 2, sy - 24, 2, 22);
+    }
+    function drawPine(sx, sy) {
+      c.fillStyle = '#5a3a2a'; c.fillRect(sx - 2, sy - 10, 4, 10);
+      c.fillStyle = '#2f6a4a';
+      for (let i = 0; i < 3; i++) {
+        const w = 18 - i * 4, y = sy - 10 - i * 9;
+        c.beginPath(); c.moveTo(sx, y - 12); c.lineTo(sx - w / 2, y); c.lineTo(sx + w / 2, y); c.closePath(); c.fill();
+      }
+      c.fillStyle = 'rgba(255,255,255,0.8)'; c.fillRect(sx - 4, sy - 30, 8, 2);
+    }
+    function drawPole(sx, sy) {
+      c.fillStyle = '#3a3f48'; c.fillRect(sx - 2, sy - 44, 4, 44);
+      c.fillStyle = '#2a2f38'; c.fillRect(sx - 7, sy - 48, 14, 6);
+      c.fillStyle = 'rgba(255,220,120,0.6)'; c.fillRect(sx - 4, sy - 46, 8, 2);
+    }
+    function drawLavaRock(sx, sy) {
+      c.fillStyle = '#2a1414';
+      c.fillRect(sx - 10, sy - 12, 20, 12);
+      c.fillRect(sx - 6, sy - 18, 12, 8);
+      c.fillStyle = '#ff6a2a';
+      c.fillRect(sx - 4, sy - 12, 3, 6);
+      c.fillRect(sx + 3, sy - 16, 2, 8);
+    }
+    function drawDecor() {
+      const th = theme();
+      const x0 = Math.floor((G.cam.x - 40) / 200) * 200, x1 = G.cam.x + LW + 40;
+      for (let wx = x0; wx < x1; wx += 200) {
+        if (hash(wx * 0.013) < 0.5) continue;
+        const sx = Math.round(wx - G.cam.x), sy = Math.round(groundY(wx) - G.cam.y);
+        if (th.deco === 'cactus') drawCactus(sx, sy);
+        else if (th.deco === 'pine') drawPine(sx, sy);
+        else if (th.deco === 'city') drawPole(sx, sy);
+        else drawLavaRock(sx, sy);
+      }
+    }
+
+    /* ===================== coins + finish gate ===================== */
+    function coinX(k) { return 260 + k * 180; }
+    function coinY(x) { return groundY(x) - 34; }
+    function drawCoins() {
+      const k0 = Math.floor((G.cam.x - 30 - 260) / 180), k1 = Math.ceil((G.cam.x + LW + 30 - 260) / 180);
+      const t = performance.now() / 1000;
+      for (let k = k0; k <= k1; k++) {
+        if (G.coinTaken.has(k)) continue;
+        const wx = coinX(k), sx = wx - G.cam.x;
+        if (sx < -20 || sx > LW + 20) continue;
+        const sy = coinY(wx) - G.cam.y;
+        const rw = Math.max(2, 8 * Math.abs(Math.cos(t * 3 + k)));
+        c.fillStyle = '#ffcf3a';
+        c.beginPath(); c.ellipse(sx, sy, rw, 9, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#ffe98a';
+        c.beginPath(); c.ellipse(sx, sy, Math.max(1, rw - 2), 6, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#b8860b'; c.fillRect(sx - 1, sy - 3, 2, 6);
+      }
+    }
+    function drawGate() {
+      const gx = G.nextGate, sx = Math.round(gx - G.cam.x);
+      if (sx < -140 || sx > LW + 140) return;
+      const gy = Math.round(groundY(gx) - G.cam.y);
+      const H = 112, W = 150;
+      c.fillStyle = '#2a2c34';
+      c.fillRect(sx - W / 2, gy - H, 8, H);
+      c.fillRect(sx + W / 2 - 8, gy - H, 8, H);
+      for (let i = 0; i < W / 10; i++) {
+        for (let j = 0; j < 3; j++) {
+          c.fillStyle = ((i + j) % 2) ? '#f2f2f2' : '#22242b';
+          c.fillRect(sx - W / 2 + i * 10, gy - H + j * 10, 10, 10);
+        }
+      }
+      pxText('FINISH', sx, gy - H - 18, 12, '#ffffff', 'center', 'rgba(0,0,0,0.7)');
+      c.fillStyle = '#ff5a4a';
+      c.beginPath(); c.moveTo(sx - W / 2, gy - H); c.lineTo(sx - W / 2 + 22, gy - H - 12); c.lineTo(sx - W / 2, gy - H - 12); c.closePath(); c.fill();
+      c.fillStyle = '#4ad0ff';
+      c.beginPath(); c.moveTo(sx + W / 2, gy - H); c.lineTo(sx + W / 2 - 22, gy - H - 12); c.lineTo(sx + W / 2, gy - H - 12); c.closePath(); c.fill();
     }
 
     /* ===================== bike ===================== */
@@ -570,6 +772,9 @@ if (typeof window === 'undefined') {
       const b = G.bike;
       const sx = b.pos.x - G.cam.x;
       const sy = b.pos.y - G.cam.y;
+      const th = theme();
+      const lean = (input.gas ? 1 : 0) - (input.brake ? 1 : 0);
+      const rx = lean * 2.2;
 
       // ground shadow
       const gy = groundY(b.pos.x) - G.cam.y;
@@ -588,6 +793,9 @@ if (typeof window === 'undefined') {
       // front fork
       c.strokeStyle = '#cfcfda'; c.lineWidth = 4;
       c.beginPath(); c.moveTo(24, 6); c.lineTo(17, -17); c.stroke();
+      // front fender
+      c.strokeStyle = '#e8483a'; c.lineWidth = 3;
+      c.beginPath(); c.arc(24, 9, 17, Math.PI * 1.05, Math.PI * 1.55); c.stroke();
       // body / tank
       c.fillStyle = '#e8483a';
       c.beginPath();
@@ -596,22 +804,30 @@ if (typeof window === 'undefined') {
       // seat
       c.fillStyle = '#22242b';
       c.fillRect(-20, -11, 14, 5);
+      // exhaust
+      c.strokeStyle = '#b8b8c4'; c.lineWidth = 2.5;
+      c.beginPath(); c.moveTo(-14, 5); c.lineTo(-26, 8); c.stroke();
       // handlebar
       c.strokeStyle = '#2a2c34'; c.lineWidth = 2.5;
       c.beginPath(); c.moveTo(17, -17); c.lineTo(22, -19); c.lineTo(26, -16); c.stroke();
 
-      // rider
+      // rider (leans with throttle)
       c.strokeStyle = '#2f4f86'; c.lineWidth = 4; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(-8, -8); c.lineTo(-14, -1); c.stroke(); // rear leg
+      c.beginPath(); c.moveTo(-8 + rx, -8); c.lineTo(-14 + rx, -1); c.stroke(); // rear leg
       c.fillStyle = '#3f7fd0';
       c.beginPath();
-      c.moveTo(-8, -10); c.lineTo(-2, -30); c.lineTo(9, -26); c.lineTo(6, -8); c.closePath(); c.fill();
+      c.moveTo(-8 + rx, -10); c.lineTo(-2 + rx, -30); c.lineTo(9 + rx, -26); c.lineTo(6 + rx, -8); c.closePath(); c.fill();
       c.strokeStyle = '#3f7fd0'; c.lineWidth = 3.5;
-      c.beginPath(); c.moveTo(2, -24); c.lineTo(18, -18); c.stroke(); // arm to bar
+      c.beginPath(); c.moveTo(2 + rx, -24); c.lineTo(18, -18); c.stroke(); // arm to bar
+      // scarf
+      const flut = Math.sin(performance.now() * 0.02) * 2;
+      c.fillStyle = th.accent;
+      c.beginPath();
+      c.moveTo(-2 + rx, -30); c.lineTo(-14 + rx, -28 + flut); c.lineTo(-6 + rx, -24); c.closePath(); c.fill();
       // helmet
-      c.fillStyle = '#f2f4f8'; circle(2, -34, 6.2);
-      c.fillStyle = '#22344f'; c.fillRect(3, -36, 5, 4); // visor
-      c.fillStyle = '#d23b2f'; c.fillRect(-4, -39, 10, 2); // stripe
+      c.fillStyle = '#f2f4f8'; circle(2 + rx, -34, 6.2);
+      c.fillStyle = '#22344f'; c.fillRect(3 + rx, -36, 5, 4); // visor
+      c.fillStyle = th.accent; c.fillRect(-4 + rx, -39, 10, 2); // stripe
 
       drawWheel(26, 9, 15, b.rollVis);
 
@@ -651,8 +867,10 @@ if (typeof window === 'undefined') {
       pxText('DIST ' + dist + 'm', 6, 6, 10, '#ffffff');
       pxText('BEST ' + G.best + 'm', 6, 18, 9, '#ffe6a6');
       pxText('FLIPS ' + G.flips, LW - 6, 6, 10, '#ffffff', 'right');
+      pxText('\u25CF ' + G.coins, LW - 6, 18, 10, '#ffe27a', 'right');
+      pxText('STAGE ' + (G.stage + 1) + '  ' + theme().name, LW / 2, 6, 8, '#ffffff', 'center');
       const spd = Math.max(0, Math.round(G.bike.vel.x / 6));
-      pxText(spd + ' km/h', LW - 6, 18, 9, '#cfe9ff', 'right');
+      pxText(spd + ' km/h', LW - 6, 31, 9, '#cfe9ff', 'right');
 
       // touch hints
       c.globalAlpha = 0.20;
@@ -671,6 +889,7 @@ if (typeof window === 'undefined') {
         const title = 'BLOCKY TRAILS';
         pxText(title, LW / 2, LH * 0.30, 20, '#ffe27a', 'center', 'rgba(0,0,0,0.6)');
         pxText('a pixel stunt bike', LW / 2, LH * 0.30 + 24, 9, '#e8f4ff', 'center');
+        pxText('STAGE ' + (G.stage + 1) + ' \u2022 ' + theme().name, LW / 2, LH * 0.30 + 38, 9, '#ffe27a', 'center');
         const t = (performance.now() / 500) % 2;
         if (t < 1.4) {
           pxText('HOLD RIGHT SIDE TO RIDE', LW / 2, LH * 0.58, 10, '#ffffff', 'center');
@@ -689,6 +908,12 @@ if (typeof window === 'undefined') {
         const a = Math.min(1, G.msgT * 1.6);
         c.globalAlpha = a;
         pxText(G.msg, LW / 2, LH * 0.30, 16, '#ffe27a', 'center', 'rgba(0,0,0,0.5)');
+        c.globalAlpha = 1;
+      }
+      if (G.gateFlash > 0) {
+        c.globalAlpha = Math.min(0.5, G.gateFlash * 0.4);
+        c.fillStyle = '#ffffff';
+        c.fillRect(0, 0, LW, LH);
         c.globalAlpha = 1;
       }
     }
@@ -710,12 +935,13 @@ if (typeof window === 'undefined') {
       c.translate(sx, sy2);
 
       drawSky();
-      drawBackdrop();
       drawSun();
-      drawClouds();
-      drawHills(0.20, LH * 0.60, LH * 0.10, '#a9c9a2', 12);
-      drawHills(0.42, LH * 0.70, LH * 0.13, '#7fb274', 10);
+      drawAtmosphere();
+      drawParallax();
       drawTerrain();
+      drawDecor();
+      drawCoins();
+      drawGate();
       drawParticles();
       drawBike();
       drawBooms();

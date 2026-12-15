@@ -78,8 +78,8 @@ function stepBike(b, input, dt) {
   b.vel.y += C.G * dt;
 
   if (b.grounded) {
-    if (input.gas) b.vel.x += C.DRIVE * dt;
-    else if (input.brake) b.vel.x -= C.BRAKE * dt;
+    if (input.gas) b.vel.x += (b.drive || C.DRIVE) * dt;
+    else if (input.brake) b.vel.x -= (b.brake || C.BRAKE) * dt;
     else b.vel.x -= b.vel.x * C.DRAG * dt;
     const target = Math.atan(groundSlope(b.pos.x));
     b.omega += wrap(target - b.theta) * C.SETTLE_K;
@@ -90,7 +90,7 @@ function stepBike(b, input, dt) {
     b.omega -= b.omega * 0.04 * dt;
   }
 
-  b.vel.x = clamp(b.vel.x, -C.MAX_BACK, C.MAX_FWD);
+  b.vel.x = clamp(b.vel.x, -C.MAX_BACK, (b.maxFwd || C.MAX_FWD));
   b.omega = clamp(b.omega, -C.MAX_OMEGA, C.MAX_OMEGA);
 
   b.theta += b.omega * dt;
@@ -249,13 +249,64 @@ if (typeof window === 'undefined') {
     function loadBest() { try { return parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0; } catch (e) { return 0; } }
     function saveBest(v) { try { localStorage.setItem(BEST_KEY, String(v)); } catch (e) { } }
 
+    const SAVE_KEY = 'blockyTrailsSave';
+    const SKINS = [
+      { name: 'CRIMSON', frame: '#d23b2f', tank: '#e8483a', accent: '#ffd27a', rider: '#3f7fd0', dark: '#2f4f86' },
+      { name: 'MINT', frame: '#25a06e', tank: '#3fd08f', accent: '#d6ffe6', rider: '#2f6f86', dark: '#1f4f5e' },
+      { name: 'AZURE', frame: '#2f6fd0', tank: '#3f8ae8', accent: '#bfe0ff', rider: '#d23b2f', dark: '#8a2a24' },
+      { name: 'BLACKOUT', frame: '#2a2c34', tank: '#3a3d48', accent: '#ff5a4a', rider: '#d23b2f', dark: '#7a201a' }
+    ];
+    const UPGRADES = {
+      engine: { name: 'ENGINE', costs: [320, 900, 1800] },
+      tires: { name: 'TIRES', costs: [260, 760, 1500] }
+    };
+    function loadSave() {
+      try {
+        const s = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}') || {};
+        return {
+          bank: Math.max(0, s.bank | 0),
+          skin: Math.max(0, Math.min(SKINS.length - 1, s.skin | 0)),
+          engine: Math.max(0, Math.min(UPGRADES.engine.costs.length, s.engine | 0)),
+          tires: Math.max(0, Math.min(UPGRADES.tires.costs.length, s.tires | 0))
+        };
+      } catch (e) { return { bank: 0, skin: 0, engine: 0, tires: 0 }; }
+    }
+    function writeSave() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({
+          bank: G.bank, skin: G.skin, engine: G.ups.engine, tires: G.ups.tires
+        }));
+      } catch (e) { }
+    }
+    const saved = loadSave();
+
     const G = {
       bike: null, cam: { x: 0, y: 0 }, particles: [], booms: [],
-      state: 'ready', crashTimer: 0, checkpoint: 0, maxX: 0,
+      state: 'garage', crashTimer: 0, checkpoint: 0, maxX: 0,
       flips: 0, best: loadBest(), prevAir: 0, airRot: 0,
       msg: '', msgT: 0, stuck: 0, shake: 0, first: true,
-      stage: 0, nextGate: STAGE_LEN, coins: 0, coinTaken: new Set(), gateFlash: 0
+      stage: 0, nextGate: STAGE_LEN, coins: 0, coinTaken: new Set(), gateFlash: 0,
+      bank: saved.bank, skin: saved.skin, ups: { engine: saved.engine, tires: saved.tires }
     };
+
+    function applyUpgrades() {
+      const b = G.bike; if (!b) return;
+      const e = G.ups.engine || 0, t = G.ups.tires || 0;
+      b.drive = CONFIG.DRIVE * (1 + 0.09 * e);
+      b.maxFwd = CONFIG.MAX_FWD * (1 + 0.10 * e);
+      b.brake = CONFIG.BRAKE * (1 + 0.10 * t);
+      b.landTol = 1.15 + 0.055 * t;
+    }
+    function buyUpgrade(kind) {
+      const u = UPGRADES[kind];
+      if (!u) return false;
+      const lvl = G.ups[kind] || 0;
+      if (lvl >= u.costs.length) return false;
+      const cost = u.costs[lvl];
+      if (G.bank < cost) return false;
+      G.bank -= cost; G.ups[kind] = lvl + 1;
+      writeSave(); playSfx('flip', 0.5); return true;
+    }
 
     function reset(full) {
       G.bike = createBike(0);
@@ -279,13 +330,53 @@ if (typeof window === 'undefined') {
       pointers.forEach(function (v) { if (v === 'gas') gas = true; else if (v === 'brake') brake = true; });
       input.gas = gas; input.brake = brake;
     }
-    function startIfReady() { if (G.state === 'ready') { G.state = 'play'; G.first = true; } }
+    function startPlay() {
+      if (G.state !== 'garage') return;
+      applyUpgrades();
+      G.state = 'play'; G.first = true;
+      resumeAudio();
+    }
+    function startIfReady() { if (G.state === 'garage') startPlay(); }
+
+    function garageRegions() {
+      const cardW = (LW - 24) / 2;
+      const cardH = clamp(LH * 0.15, 20, 30);
+      const cardY = LH * 0.67;
+      const playW = Math.min(130, LW * 0.52);
+      const playH = clamp(LH * 0.12, 16, 24);
+      return {
+        skinL: { x: LW / 2 - 58, y: LH * 0.60 - 9, w: 18, h: 18 },
+        skinR: { x: LW / 2 + 40, y: LH * 0.60 - 9, w: 18, h: 18 },
+        engine: { x: 8, y: cardY, w: cardW, h: cardH },
+        tires: { x: LW / 2 + 4, y: cardY, w: cardW, h: cardH },
+        play: { x: LW / 2 - playW / 2, y: LH * 0.84, w: playW, h: playH }
+      };
+    }
+    function inRect(x, y, r) { return x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h; }
+    function menuRect() { return { x: LW / 2 - 16, y: 17, w: 32, h: 12 }; }
+    function openGarage() {
+      reset(true); G.state = 'garage'; G.msgT = 0;
+      pointers.clear(); keys.gas = false; keys.brake = false;
+      input.gas = false; input.brake = false;
+    }
+    function handleGarageTap(e) {
+      const x = (e.clientX / cssW) * LW, y = (e.clientY / cssH) * LH;
+      const R = garageRegions();
+      if (inRect(x, y, R.play)) { startPlay(); return; }
+      if (inRect(x, y, R.skinL)) { G.skin = (G.skin + SKINS.length - 1) % SKINS.length; writeSave(); playSfx('flip', 0.3, 1.5); return; }
+      if (inRect(x, y, R.skinR)) { G.skin = (G.skin + 1) % SKINS.length; writeSave(); playSfx('flip', 0.3, 1.5); return; }
+      if (inRect(x, y, R.engine)) { buyUpgrade('engine'); return; }
+      if (inRect(x, y, R.tires)) { buyUpgrade('tires'); }
+    }
 
     function side(e) { return (e.clientX < cssW * 0.5) ? 'brake' : 'gas'; }
     canvas.addEventListener('pointerdown', function (e) {
       e.preventDefault();
       try { canvas.setPointerCapture(e.pointerId); } catch (err) { }
       resumeAudio();
+      if (G.state === 'garage') { handleGarageTap(e); return; }
+      const mx = (e.clientX / cssW) * LW, my = (e.clientY / cssH) * LH;
+      if (inRect(mx, my, menuRect())) { openGarage(); return; }
       pointers.set(e.pointerId, side(e));
       recompute(); startIfReady();
     });
@@ -299,7 +390,7 @@ if (typeof window === 'undefined') {
       resumeAudio();
       if (e.code === 'ArrowRight' || e.code === 'KeyD' || e.code === 'Space') { keys.gas = true; recompute(); startIfReady(); e.preventDefault(); }
       else if (e.code === 'ArrowLeft' || e.code === 'KeyA') { keys.brake = true; recompute(); startIfReady(); e.preventDefault(); }
-      else if (e.code === 'KeyR') { reset(true); G.state = 'ready'; }
+      else if (e.code === 'KeyR') { reset(true); G.state = 'garage'; }
     });
     window.addEventListener('keyup', function (e) {
       if (e.code === 'ArrowRight' || e.code === 'KeyD' || e.code === 'Space') { keys.gas = false; recompute(); }
@@ -344,7 +435,7 @@ if (typeof window === 'undefined') {
       const b = G.bike;
       const rel = Math.abs(wrap(b.theta - Math.atan(groundSlope(b.pos.x))));
       const flips = Math.round(Math.abs(G.airRot) / (2 * Math.PI));
-      if (rel > 1.15) { crash(); return; }
+      if (rel > (b.landTol || 1.15)) { crash(); return; }
       playSfx('land', 0.5, 0.9 + Math.random() * 0.2);
       if (G.prevAir > 0.3) {
         G.shake = Math.min(6, G.prevAir * 7);
@@ -373,6 +464,7 @@ if (typeof window === 'undefined') {
       G.bike = createBike(x);
       G.bike.theta = Math.atan(groundSlope(x));
       G.bike.pos.y = groundY(x) - CONFIG.R - CONFIG.wheelDrop;
+      applyUpgrades();
       G.airRot = 0; G.prevAir = 0; G.stuck = 0;
       G.state = 'play';
       const d = Math.floor(G.maxX / 12);
@@ -383,7 +475,7 @@ if (typeof window === 'undefined') {
       updateBooms(dt);
       updateEngine();
       if (G.gateFlash > 0) G.gateFlash = Math.max(0, G.gateFlash - dt * 1.6);
-      if (G.state === 'ready') { updateParticles(dt); return; }
+      if (G.state === 'garage') { updateParticles(dt); return; }
       if (G.state === 'crash') {
         G.crashTimer -= dt;
         if (G.crashTimer <= 0) respawn();
@@ -416,7 +508,7 @@ if (typeof window === 'undefined') {
         const cx = coinX(ck), cy = coinY(cx);
         const dx = b.pos.x - cx, dy = b.pos.y - cy;
         if (dx * dx + dy * dy < 28 * 28) {
-          G.coinTaken.add(ck); G.coins++;
+          G.coinTaken.add(ck); G.coins++; G.bank++; writeSave();
           playSfx('flip', 0.25, 1.35);
           spawnDust(cx, cy, 4, 70, '#ffe27a');
         }
@@ -768,36 +860,28 @@ if (typeof window === 'undefined') {
       c.restore();
       c.restore();
     }
-    function drawBike() {
-      const b = G.bike;
-      const sx = b.pos.x - G.cam.x;
-      const sy = b.pos.y - G.cam.y;
-      const th = theme();
-      const lean = (input.gas ? 1 : 0) - (input.brake ? 1 : 0);
+    function drawBikeSprite(sx, sy, theta, roll, lean, skin, scale) {
+      const S = SKINS[skin % SKINS.length];
       const rx = lean * 2.2;
-
-      // ground shadow
-      const gy = groundY(b.pos.x) - G.cam.y;
-      c.fillStyle = 'rgba(0,0,0,0.18)';
-      c.beginPath(); c.ellipse(sx, gy - 1, 30, 4, 0, 0, Math.PI * 2); c.fill();
-
+      const flut = Math.sin(performance.now() * 0.02) * 2;
       c.save();
       c.translate(sx, sy);
-      c.rotate(b.theta);
+      c.scale(scale || 1, scale || 1);
+      c.rotate(theta);
 
-      drawWheel(-26, 9, 15, b.rollVis);
+      drawWheel(-26, 9, 15, roll);
 
       // swingarm + frame
-      c.strokeStyle = '#d23b2f'; c.lineWidth = 5; c.lineCap = 'round';
+      c.strokeStyle = S.frame; c.lineWidth = 5; c.lineCap = 'round';
       c.beginPath(); c.moveTo(-26, 9); c.lineTo(-2, -2); c.lineTo(24, 6); c.stroke();
       // front fork
       c.strokeStyle = '#cfcfda'; c.lineWidth = 4;
       c.beginPath(); c.moveTo(24, 6); c.lineTo(17, -17); c.stroke();
       // front fender
-      c.strokeStyle = '#e8483a'; c.lineWidth = 3;
+      c.strokeStyle = S.tank; c.lineWidth = 3;
       c.beginPath(); c.arc(24, 9, 17, Math.PI * 1.05, Math.PI * 1.55); c.stroke();
       // body / tank
-      c.fillStyle = '#e8483a';
+      c.fillStyle = S.tank;
       c.beginPath();
       c.moveTo(-22, 4); c.lineTo(-12, -9); c.lineTo(4, -9);
       c.lineTo(15, -3); c.lineTo(9, 6); c.lineTo(-10, 6); c.closePath(); c.fill();
@@ -812,26 +896,38 @@ if (typeof window === 'undefined') {
       c.beginPath(); c.moveTo(17, -17); c.lineTo(22, -19); c.lineTo(26, -16); c.stroke();
 
       // rider (leans with throttle)
-      c.strokeStyle = '#2f4f86'; c.lineWidth = 4; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(-8 + rx, -8); c.lineTo(-14 + rx, -1); c.stroke(); // rear leg
-      c.fillStyle = '#3f7fd0';
+      c.strokeStyle = S.dark; c.lineWidth = 4; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(-8 + rx, -8); c.lineTo(-14 + rx, -1); c.stroke();
+      c.fillStyle = S.rider;
       c.beginPath();
       c.moveTo(-8 + rx, -10); c.lineTo(-2 + rx, -30); c.lineTo(9 + rx, -26); c.lineTo(6 + rx, -8); c.closePath(); c.fill();
-      c.strokeStyle = '#3f7fd0'; c.lineWidth = 3.5;
-      c.beginPath(); c.moveTo(2 + rx, -24); c.lineTo(18, -18); c.stroke(); // arm to bar
+      c.strokeStyle = S.rider; c.lineWidth = 3.5;
+      c.beginPath(); c.moveTo(2 + rx, -24); c.lineTo(18, -18); c.stroke();
       // scarf
-      const flut = Math.sin(performance.now() * 0.02) * 2;
-      c.fillStyle = th.accent;
+      c.fillStyle = S.accent;
       c.beginPath();
       c.moveTo(-2 + rx, -30); c.lineTo(-14 + rx, -28 + flut); c.lineTo(-6 + rx, -24); c.closePath(); c.fill();
       // helmet
       c.fillStyle = '#f2f4f8'; circle(2 + rx, -34, 6.2);
-      c.fillStyle = '#22344f'; c.fillRect(3 + rx, -36, 5, 4); // visor
-      c.fillStyle = th.accent; c.fillRect(-4 + rx, -39, 10, 2); // stripe
+      c.fillStyle = '#22344f'; c.fillRect(3 + rx, -36, 5, 4);
+      c.fillStyle = S.accent; c.fillRect(-4 + rx, -39, 10, 2);
 
-      drawWheel(26, 9, 15, b.rollVis);
+      drawWheel(26, 9, 15, roll);
 
       c.restore();
+    }
+
+    function drawBike() {
+      const b = G.bike;
+      const sx = b.pos.x - G.cam.x;
+      const sy = b.pos.y - G.cam.y;
+      const lean = (input.gas ? 1 : 0) - (input.brake ? 1 : 0);
+
+      const gy = groundY(b.pos.x) - G.cam.y;
+      c.fillStyle = 'rgba(0,0,0,0.18)';
+      c.beginPath(); c.ellipse(sx, gy - 1, 30, 4, 0, 0, Math.PI * 2); c.fill();
+
+      drawBikeSprite(sx, sy, b.theta, b.rollVis, lean, G.skin);
     }
 
     /* ===================== particles / hud / overlays ===================== */
@@ -863,6 +959,7 @@ if (typeof window === 'undefined') {
     }
 
     function drawHUD() {
+      if (G.state === 'garage') return;
       const dist = Math.floor(G.maxX / 12);
       pxText('DIST ' + dist + 'm', 6, 6, 10, '#ffffff');
       pxText('BEST ' + G.best + 'm', 6, 18, 9, '#ffe6a6');
@@ -871,6 +968,11 @@ if (typeof window === 'undefined') {
       pxText('STAGE ' + (G.stage + 1) + '  ' + theme().name, LW / 2, 6, 8, '#ffffff', 'center');
       const spd = Math.max(0, Math.round(G.bike.vel.x / 6));
       pxText(spd + ' km/h', LW - 6, 31, 9, '#cfe9ff', 'right');
+      const mr = menuRect();
+      c.fillStyle = 'rgba(0,0,0,0.28)'; c.fillRect(mr.x, mr.y, mr.w, mr.h);
+      c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 1;
+      c.strokeRect(mr.x + 0.5, mr.y + 0.5, mr.w - 1, mr.h - 1);
+      pxText('MENU', LW / 2, mr.y + 3, 7, '#cfe9ff', 'center');
 
       // touch hints
       c.globalAlpha = 0.20;
@@ -882,21 +984,63 @@ if (typeof window === 'undefined') {
       pxText('GAS \u25B6', LW * 0.75, LH - 17, 9, 'rgba(255,255,255,0.9)', 'center');
     }
 
+    function drawUpgradeCard(r, kind) {
+      const u = UPGRADES[kind], lvl = G.ups[kind] || 0, max = lvl >= u.costs.length;
+      const cost = max ? 0 : u.costs[lvl], can = !max && G.bank >= cost;
+      c.fillStyle = 'rgba(16,24,38,0.94)'; c.fillRect(r.x, r.y, r.w, r.h);
+      c.strokeStyle = max ? '#ffd54a' : (can ? '#3fd08f' : 'rgba(150,170,190,0.35)');
+      c.lineWidth = 1; c.strokeRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1);
+      pxText(u.name, r.x + 5, r.y + 4, 8, max ? '#ffd54a' : '#e8f4ff');
+      for (let i = 0; i < u.costs.length; i++) {
+        c.fillStyle = i < lvl ? '#3fd08f' : 'rgba(120,140,160,0.35)';
+        c.fillRect(r.x + 5 + i * 6, r.y + 16, 4, 4);
+      }
+      const label = max ? 'MAX' : (cost + '\u25CF');
+      pxText(label, r.x + r.w - 5, r.y + 14, 8, max ? '#ffd54a' : (can ? '#9dffce' : '#e88a7a'), 'right');
+    }
+
+    function drawGarage() {
+      c.fillStyle = 'rgba(6,10,18,0.86)'; c.fillRect(0, 0, LW, LH);
+      c.strokeStyle = 'rgba(80,140,200,0.10)'; c.lineWidth = 1;
+      for (let gx = 0; gx < LW; gx += 18) { c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx, LH); c.stroke(); }
+      for (let gy = 0; gy < LH; gy += 18) { c.beginPath(); c.moveTo(0, gy); c.lineTo(LW, gy); c.stroke(); }
+
+      const cx = LW / 2, by = LH * 0.42;
+      c.fillStyle = 'rgba(120,170,220,0.07)';
+      c.beginPath(); c.moveTo(cx - 74, 0); c.lineTo(cx + 74, 0); c.lineTo(cx + 34, LH); c.lineTo(cx - 34, LH); c.closePath(); c.fill();
+
+      // title + bank
+      pxText('BLOCKY TRAILS', 6, 6, 14, '#ffe27a', 'left', 'rgba(0,0,0,0.7)');
+      pxText('G A R A G E', 6, 23, 8, '#9fd0ff', 'left');
+      pxText('\u25CF ' + G.bank, LW - 6, 6, 11, '#ffe27a', 'right');
+
+      // platform + rotating preview
+      c.fillStyle = 'rgba(0,0,0,0.35)';
+      c.beginPath(); c.ellipse(cx, by + 29, 50, 7, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#1a2433'; c.fillRect(cx - 52, by + 27, 104, 3);
+      drawBikeSprite(cx, by, -0.06, performance.now() * 0.0025, 0, G.skin, 0.9);
+
+      // skin selector
+      const sy = LH * 0.60;
+      pxText('\u25C0', cx - 49, sy - 6, 12, '#cfe9ff', 'center');
+      pxText('\u25B6', cx + 49, sy - 6, 12, '#cfe9ff', 'center');
+      pxText(SKINS[G.skin % SKINS.length].name, cx, sy - 6, 10, '#ffffff', 'center');
+
+      // upgrade cards
+      const R = garageRegions();
+      drawUpgradeCard(R.engine, 'engine');
+      drawUpgradeCard(R.tires, 'tires');
+
+      // play button
+      const p = R.play;
+      c.fillStyle = '#ffd24a'; c.fillRect(p.x, p.y, p.w, p.h);
+      c.fillStyle = '#1a2130'; c.fillRect(p.x + 1, p.y + 1, p.w - 2, p.h - 2);
+      pxText('PLAY', cx, p.y + p.h / 2 - 5, 11, '#ffd24a', 'center');
+    }
+
     function drawOverlays() {
-      if (G.state === 'ready') {
-        c.fillStyle = 'rgba(10,14,22,0.34)';
-        c.fillRect(0, 0, LW, LH);
-        const title = 'BLOCKY TRAILS';
-        pxText(title, LW / 2, LH * 0.30, 20, '#ffe27a', 'center', 'rgba(0,0,0,0.6)');
-        pxText('a pixel stunt bike', LW / 2, LH * 0.30 + 24, 9, '#e8f4ff', 'center');
-        pxText('STAGE ' + (G.stage + 1) + ' \u2022 ' + theme().name, LW / 2, LH * 0.30 + 38, 9, '#ffe27a', 'center');
-        const t = (performance.now() / 500) % 2;
-        if (t < 1.4) {
-          pxText('HOLD RIGHT SIDE TO RIDE', LW / 2, LH * 0.58, 10, '#ffffff', 'center');
-        }
-        pxText('in the air: GAS = backflip  \u2022  BRAKE = frontflip', LW / 2, LH * 0.70, 8, '#cfe0ee', 'center');
-        pxText('land upright to stay clean', LW / 2, LH * 0.70 + 12, 8, '#cfe0ee', 'center');
-        pxText('CC0 art via Spritefetch', LW / 2, LH * 0.70 + 26, 7, 'rgba(255,255,255,0.45)', 'center');
+      if (G.state === 'garage') {
+        drawGarage();
       } else if (G.state === 'crash') {
         c.fillStyle = 'rgba(180,40,30,' + Math.max(0, Math.min(0.35, G.crashTimer * 0.3)) + ')';
         c.fillRect(0, 0, LW, LH);

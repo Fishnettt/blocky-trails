@@ -40,7 +40,13 @@ ART
   particle sprites are generated at runtime by the game code (original work).
 
 AUDIO
-  "The Essential Retro Video Game Sound Effects Collection [512 sounds]"
+  Background music (music.wav):
+    "Desert Dunes Loop" — original composition and synthesis created for this
+    project by tools/make-music.js. 22.05 kHz mono 16-bit PCM, 136 BPM, 8 bars
+    (one seamless 14.1 s loop). No third-party samples or recordings.
+    License: original work, ships with this game.
+
+  Sound effects from "The Essential Retro Video Game Sound Effects Collection [512 sounds]"
     Author:  Juhani Junkala
     Source:  https://opengameart.org/content/512-sound-effects-8-bit-style
     License: CC0-1.0
@@ -50,8 +56,8 @@ AUDIO
       crash.wav  <- General Sounds/Impacts/sfx_sounds_impact1.wav
       flip.wav   <- General Sounds/Coins/sfx_coin_single3.wav
 
-  There is no licensed music; all other sound is triggered from the CC0 set
-  above through Phaser's audio system.
+  Engine rumble, UI/coin/perfect/unlock blips and other runtime sounds are
+  synthesized live with the Web Audio API in src/game.js (original work).
 
 MONETIZATION
   Google Mobile Ads SDK (com.google.android.gms:play-services-ads:23.1.0)

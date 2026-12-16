@@ -52,3 +52,14 @@ AUDIO
 
   There is no licensed music; all other sound is triggered from the CC0 set
   above through Phaser's audio system.
+
+MONETIZATION
+  Google Mobile Ads SDK (com.google.android.gms:play-services-ads:23.1.0)
+    Copyright Google LLC
+    https://developers.google.com/admob/android/quick-start
+    Apache License 2.0.
+
+  The app currently ships with Google's official sample/test App ID and ad
+  unit IDs in res/values/strings.xml. They are for testing only and do not
+  earn revenue. Replace them with production AdMob IDs from the owner's
+  AdMob account before publishing.

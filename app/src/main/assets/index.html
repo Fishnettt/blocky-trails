@@ -33,6 +33,17 @@
 
   /* ---------- logo art ---------- */
   .logo{display:block;width:clamp(140px,36vh,230px);height:auto;filter:drop-shadow(0 7px 0 rgba(10,16,28,.28));}
+  .logo .logo-wheel{transform-box:fill-box;transform-origin:center;animation:logoWheel 1.25s linear infinite;}
+  .logo .logo-sun{animation:logoSun 2.8s ease-in-out infinite;}
+  .logo .logo-halo{animation:logoHalo 2.8s ease-in-out infinite;}
+  .logo .logo-cloud{animation:logoCloud 6s ease-in-out infinite alternate;}
+  .logo .logo-trail{stroke-dasharray:9 9;animation:logoTrail 2.4s linear infinite;}
+  .load-logo .logo-wheel{animation-duration:.7s;}
+  @keyframes logoWheel{to{transform:rotate(360deg);}}
+  @keyframes logoSun{0%,100%{opacity:.92;}50%{opacity:1;}}
+  @keyframes logoHalo{0%,100%{opacity:.16;}50%{opacity:.3;}}
+  @keyframes logoCloud{from{transform:translateX(-6px);}to{transform:translateX(7px);}}
+  @keyframes logoTrail{to{stroke-dashoffset:-36;}}
 
   /* ---------- hud ---------- */
   #hud{position:fixed;inset:0;z-index:10;pointer-events:none;display:none;font-size:16px;}
@@ -66,8 +77,11 @@
   .ctrl:active{background:rgba(255,255,255,.22);transform:scale(.96);}
   #brakeBtn{left:max(16px,env(safe-area-inset-left));}
   #gasBtn{right:max(16px,env(safe-area-inset-right));}
-  #jumpBtn{left:50%;margin-left:calc(clamp(54px,14vh,76px) * -0.5);width:clamp(54px,14vh,76px);height:clamp(54px,14vh,76px);
-    background:rgba(255,210,74,.24);border-color:rgba(255,210,74,.85);color:#ffe27a;box-shadow:0 0 0 5px rgba(255,210,74,.1);}
+  .tap-hint{position:fixed;left:50%;bottom:max(26px,calc(env(safe-area-inset-bottom) + 22px));z-index:12;transform:translateX(-50%);pointer-events:none;
+    padding:7px 16px;border-radius:99px;background:rgba(8,14,26,.66);border:2px solid rgba(255,210,74,.58);color:#ffe27a;
+    font-size:clamp(11px,2.7vw,15px);letter-spacing:1.5px;line-height:1.2;white-space:nowrap;box-shadow:0 0 0 5px rgba(255,210,74,.08);
+    animation:tapPulse 1.55s ease-in-out infinite;}
+  @keyframes tapPulse{0%,100%{opacity:.62;transform:translateX(-50%) translateY(0);}50%{opacity:1;transform:translateX(-50%) translateY(-4px);}}
 
   /* ---------- overlays ---------- */
   .overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;
@@ -107,22 +121,85 @@
   .g-showcase{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-items:center;}
   .showcase-stage{position:relative;width:100%;height:clamp(128px,27vh,196px);border-radius:16px;overflow:hidden;border:2px solid rgba(255,255,255,.13);
     background:radial-gradient(75% 95% at 50% 80%,#315474 0%,#182b43 55%,#0c1523 100%);box-shadow:inset 0 0 28px rgba(0,0,0,.35);touch-action:manipulation;}
-  .showcase-stage.bikes::before{content:"";position:absolute;left:8%;right:8%;bottom:9%;height:2px;border-radius:99px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.35),rgba(255,255,255,0));}
+  .showcase-stage.bikes{background:radial-gradient(85% 100% at 50% 82%,#3b3557 0%,#182039 52%,#0a1120 100%);}
+  .sc-backdrop{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;}
+  .sc-backdrop .sc-sun{animation:scSun 4.2s ease-in-out infinite;}
+  .sc-backdrop .sc-sun-halo{animation:scHalo 4.2s ease-in-out infinite;}
+  .sc-backdrop .sc-clouds{animation:scClouds 13s ease-in-out infinite alternate;}
+  .sc-backdrop .sc-far{animation:scFar 18s ease-in-out infinite alternate;}
+  .sc-backdrop .sc-mid{animation:scMid 11s ease-in-out infinite alternate;}
+  @keyframes scSun{0%,100%{opacity:.84;}50%{opacity:1;}}
+  @keyframes scHalo{0%,100%{opacity:.1;}50%{opacity:.22;}}
+  @keyframes scClouds{from{transform:translateX(-14px);}to{transform:translateX(14px);}}
+  @keyframes scFar{from{transform:translateX(-5px);}to{transform:translateX(5px);}}
+  @keyframes scMid{from{transform:translateX(-8px);}to{transform:translateX(8px);}}
   .showcase-rig{cursor:pointer;}
-  .sc-glow{position:absolute;left:50%;bottom:8%;width:270px;height:62px;margin-left:-135px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,210,74,.36),rgba(255,210,74,0));}
-  .sc-scale{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:scale(.90);transform-origin:50% 43%;}
-  .showcase-rig{position:relative;width:231px;height:126px;flex:0 0 auto;animation:bikeBob 1.9s ease-in-out infinite;transform-origin:50% 66%;}
-  @keyframes bikeBob{0%,100%{transform:translateY(2px) rotate(-.6deg);}50%{transform:translateY(-5px) rotate(.6deg);}}
+  .sc-glow{position:absolute;left:50%;bottom:7%;width:280px;height:74px;margin-left:-140px;border-radius:50%;opacity:.3;filter:blur(4px);
+    background:radial-gradient(closest-side,var(--accent,#ffd24a) 0%,rgba(255,210,74,0) 74%);pointer-events:none;}
+  .sc-scale{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:scale(.90);transform-origin:50% 50%;}
+  .showcase-rig{position:relative;width:231px;height:126px;flex:0 0 auto;animation:bikeShowcase 6.4s cubic-bezier(.42,0,.36,1) infinite;transform-origin:50% 62%;}
+  @keyframes bikeShowcase{
+    0%,100%{transform:translateY(1px) rotate(0deg);}
+    6%{transform:translateY(-2px) rotate(-5deg);}
+    12%{transform:translateY(1px) rotate(0deg);}
+    30%{transform:translateY(1px) rotate(0deg);}
+    36%{transform:translateY(-4px) rotate(-3deg);}
+    42%{transform:translateY(-24px) rotate(-90deg);}
+    48%{transform:translateY(-40px) rotate(-180deg);}
+    54%{transform:translateY(-28px) rotate(-270deg);}
+    60%{transform:translateY(-3px) rotate(-360deg);}
+    63%,100%{transform:translateY(1px) rotate(-360deg);}
+  }
   .showcase-rig.flip{animation:bikeFlip .82s cubic-bezier(.3,.05,.25,1) both;}
-  @keyframes bikeFlip{0%{transform:translateY(0) rotate(0) scale(1);}20%{transform:translateY(-10px) rotate(-20deg) scale(1);}60%{transform:translateY(-34px) rotate(-200deg) scale(1.03);}85%{transform:translateY(-4px) rotate(-340deg) scale(1);}100%{transform:translateY(0) rotate(-360deg) scale(1);}}
-  .sc-chassis{position:absolute;left:0;top:0;width:231px;height:108px;image-rendering:pixelated;z-index:2;filter:hue-rotate(var(--hue,0deg)) drop-shadow(0 5px 0 rgba(0,0,0,.25));}
-  .sc-wheel{position:absolute;width:81px;height:81px;top:40.5px;image-rendering:pixelated;z-index:3;animation:wheelSpin 1.1s linear infinite;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25));}
+  @keyframes bikeFlip{0%{transform:translateY(0) rotate(0deg);}18%{transform:translateY(-12px) rotate(-40deg);}62%{transform:translateY(-40px) rotate(-230deg);}86%{transform:translateY(-6px) rotate(-345deg);}100%{transform:translateY(0) rotate(-360deg);}}
+  .sc-chassis{position:absolute;left:0;top:0;width:231px;height:108px;image-rendering:pixelated;z-index:2;animation:scSusp 1.15s ease-in-out infinite;
+    filter:hue-rotate(var(--hue,0deg)) drop-shadow(0 5px 0 rgba(0,0,0,.25));}
+  @keyframes scSusp{0%,100%{transform:translateY(0);}50%{transform:translateY(1.5px);}}
+  .sc-wheel{position:absolute;width:81px;height:81px;top:40.5px;image-rendering:pixelated;z-index:3;animation:wheelSpin .9s linear infinite;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25));}
   .sc-rear{left:-6px;}
   .sc-front{left:156px;}
   @keyframes wheelSpin{to{transform:rotate(360deg);}}
-  .sc-rider{position:absolute;left:84px;top:-19px;width:64px;height:86px;z-index:4;filter:drop-shadow(0 3px 0 rgba(0,0,0,.22));}
-  .sc-season-art{display:block;width:100%;height:100%;animation:sceneryPan 9s ease-in-out infinite alternate;}
-  @keyframes sceneryPan{from{transform:scale(1.02) translateX(-1.4%);}to{transform:scale(1.07) translateX(1.4%);}}
+  .showcase-rig.flip .sc-wheel{animation-duration:.3s;}
+  .sc-rider{position:absolute;left:84px;top:-19px;width:64px;height:86px;z-index:4;animation:scRiderBob 1.15s ease-in-out infinite;filter:drop-shadow(0 3px 0 rgba(0,0,0,.22));}
+  @keyframes scRiderBob{0%,100%{transform:translateY(0) rotate(0);}50%{transform:translateY(1.6px) rotate(.6deg);}}
+  .sc-puff{position:absolute;left:2px;top:82px;width:11px;height:11px;border-radius:50%;z-index:1;pointer-events:none;opacity:0;
+    background:radial-gradient(circle,rgba(255,255,255,.85) 0%,rgba(255,255,255,.35) 36%,rgba(255,255,255,0) 72%);animation:scPuff 1.25s linear infinite;}
+  .sc-puff.p2{animation-delay:-.42s;}
+  .sc-puff.p3{animation-delay:-.84s;}
+  @keyframes scPuff{0%{opacity:0;transform:translate(0,0) scale(.35);}12%{opacity:.6;}100%{opacity:0;transform:translate(-30px,-11px) scale(1.65);}}
+  .sc-beam{position:absolute;left:165px;top:49px;width:112px;height:36px;z-index:5;pointer-events:none;opacity:.7;transform-origin:0 50%;
+    background:radial-gradient(ellipse at 0% 50%,rgba(255,244,196,.5) 0%,rgba(255,244,196,.14) 42%,rgba(255,244,196,0) 72%);
+    clip-path:polygon(0 42%,100% 0,100% 100%,0 58%);animation:scBeam 2.6s ease-in-out infinite alternate;}
+  @keyframes scBeam{from{opacity:.5;transform:scaleX(.9);}to{opacity:.92;transform:scaleX(1.06);}}
+  .sc-dust{position:absolute;bottom:10%;width:36px;height:14px;margin-left:-18px;border-radius:50%;opacity:0;pointer-events:none;
+    background:radial-gradient(ellipse,rgba(255,214,170,.55),rgba(255,214,170,0) 70%);animation:scLandDust 6.4s ease-out infinite;}
+  .sc-dust.d1{left:41%;}
+  .sc-dust.d2{left:59%;animation-delay:.09s;}
+  .sc-dust.d3{left:50%;animation-delay:.17s;}
+  @keyframes scLandDust{0%,56%{opacity:0;transform:translateY(0) scale(.5);}59%{opacity:.85;transform:translateY(-1px) scale(.9);}70%{opacity:.35;transform:translateY(-6px) scale(1.4);}78%,100%{opacity:0;transform:translateY(-9px) scale(1.7);}}
+  .sc-season-art{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;}
+  .sc-season-art .se-clouds{animation:seClouds 16s ease-in-out infinite alternate;}
+  .sc-season-art .se-far{animation:seFar 20s ease-in-out infinite alternate;}
+  .sc-season-art .se-mid{animation:seMid 12s ease-in-out infinite alternate;}
+  .sc-season-art .se-sun{animation:seSunPulse 4.6s ease-in-out infinite;}
+  .sc-season-art .se-halo{animation:seHaloPulse 4.6s ease-in-out infinite;}
+  @keyframes seClouds{from{transform:translateX(-12px);}to{transform:translateX(14px);}}
+  @keyframes seFar{from{transform:translateX(-4px);}to{transform:translateX(4px);}}
+  @keyframes seMid{from{transform:translateX(-6px);}to{transform:translateX(6px);}}
+  @keyframes seSunPulse{0%,100%{opacity:.9;}50%{opacity:1;}}
+  @keyframes seHaloPulse{0%,100%{opacity:.12;}50%{opacity:.24;}}
+  .se-fall{animation:seFall 5.5s linear infinite;}
+  .se-fall-b{animation:seFallB 6.4s linear infinite;}
+  .se-drift{animation:seDrift 6.2s linear infinite;}
+  .se-rise{animation:seRise 4.8s linear infinite;}
+  .se-twinkle{animation:seTwinkle 2.2s ease-in-out infinite;}
+  .se-flash{animation:seFlash 7.2s linear infinite;}
+  @keyframes seFall{0%{transform:translate(0,-30px);opacity:0;}8%{opacity:.95;}86%{opacity:.8;}100%{transform:translate(-26px,178px);opacity:0;}}
+  @keyframes seFallB{0%{transform:translate(0,-30px);opacity:0;}10%{opacity:.9;}84%{opacity:.75;}100%{transform:translate(22px,178px);opacity:0;}}
+  @keyframes seDrift{0%{transform:translateX(38px);opacity:0;}12%{opacity:.85;}86%{opacity:.6;}100%{transform:translateX(-46px);opacity:0;}}
+  @keyframes seRise{0%{transform:translate(0,26px);opacity:0;}12%{opacity:.95;}80%{opacity:.75;}100%{transform:translate(-18px,-174px);opacity:0;}}
+  @keyframes seTwinkle{0%,100%{opacity:.12;}50%{opacity:.95;}}
+  @keyframes seFlash{0%,7%,10%,100%{opacity:0;}8%,9%{opacity:.6;}72%{opacity:0;}73%{opacity:.38;}74%{opacity:0;}}
 
   .sc-info{min-width:0;display:flex;flex-direction:column;gap:5px;}
   .sc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
@@ -136,6 +213,8 @@
   .stat span{width:48px;flex:0 0 auto;}
   .stat i{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.10);overflow:hidden;display:block;}
   .stat b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffd24a,#ff9d3a);transition:width .3s ease;}
+  .stat em{width:22px;flex:0 0 auto;text-align:right;font-style:normal;font-size:clamp(8px,1.8vw,10px);letter-spacing:0;color:#fff;opacity:.82;}
+  .sc-note{font-size:clamp(8px,1.9vw,11px);letter-spacing:1.6px;color:#9fb8d0;line-height:1.25;text-transform:uppercase;min-height:1.25em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .sc-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
   #garageAction{flex:1 1 130px;min-height:clamp(40px,8.6vh,52px);padding:8px 16px;border-radius:13px;background:linear-gradient(180deg,#ffe27a,#ffc23a);color:#182233;font-size:clamp(14px,3.4vw,20px);letter-spacing:2px;
     box-shadow:0 4px 0 #b9791a;transition:transform .08s ease,background .15s ease,opacity .15s ease;white-space:nowrap;}
@@ -150,10 +229,16 @@
     padding:2px 2px 14px;touch-action:pan-y;-webkit-overflow-scrolling:touch;}
   .card{appearance:none;border:2px solid rgba(255,255,255,.14);border-radius:13px;background:linear-gradient(180deg,rgba(35,54,82,.9),rgba(17,28,44,.94));color:#fff;padding:6px 8px;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:0;min-width:0;transition:border-color .15s ease,box-shadow .15s ease;}
-  .card.prev{border-color:#ffd24a;box-shadow:0 0 0 2px rgba(255,210,74,.25),0 4px 10px rgba(0,0,0,.25);}
+  .card.prev{border-color:#ffd24a;animation:prevPulse 2.4s ease-in-out infinite;}
+  @keyframes prevPulse{0%,100%{box-shadow:0 0 0 2px rgba(255,210,74,.2),0 4px 10px rgba(0,0,0,.25);}50%{box-shadow:0 0 0 3px rgba(255,210,74,.42),0 4px 14px rgba(0,0,0,.3);}}
   .card.on:not(.prev){border-color:rgba(125,227,164,.55);}
   .card.locked .c-art{filter:brightness(.55) saturate(.65);}
   .card:active{transform:scale(.985);}
+  .card.prev .mini-bike{animation:miniHop 2.4s ease-in-out infinite;}
+  @keyframes miniHop{0%,100%{transform:translateY(0) rotate(0);}9%{transform:translateY(-3px) rotate(-4deg);}18%{transform:translateY(0) rotate(0);}52%{transform:translateY(-1px) rotate(0);}59%{transform:translateY(-5px) rotate(-2.5deg);}68%,100%{transform:translateY(0) rotate(0);}}
+  .card.prev .mb-w{animation-duration:.6s;}
+  .card.prev .mini-season .c-season{animation:miniSeasonPan 4.8s ease-in-out infinite alternate;transform-origin:50% 62%;}
+  @keyframes miniSeasonPan{from{transform:scale(1.04) translateX(-3px);}to{transform:scale(1.12) translateX(4px);}}
   .c-art{width:100%;height:clamp(38px,9.5vh,58px);border-radius:9px;background:rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto;}
   .mini-art{background:radial-gradient(80% 100% at 50% 100%,rgba(255,210,74,.12),rgba(0,0,0,.2));}
   .mini-bike{position:relative;display:block;width:96px;height:44px;flex:0 0 auto;}
@@ -239,9 +324,9 @@
 
 <div id="controls" class="off">
   <button id="brakeBtn" class="ctrl" aria-label="Brake"><svg viewBox="0 0 24 24"><path d="M15 4 L7 12 L15 20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <button id="jumpBtn" class="ctrl" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="M12 19 V6 M6 12 L12 5 L18 12" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button id="gasBtn" class="ctrl" aria-label="Gas"><svg viewBox="0 0 24 24"><path d="M9 4 L17 12 L9 20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div>
+<div id="tapHint" class="tap-hint" style="display:none">TAP TO JUMP &#183; HOLD FOR HEIGHT</div>
 
 <div id="menu" class="overlay">
   <div class="menu-top">
@@ -257,14 +342,15 @@
       <rect x="10" y="10" width="180" height="110" rx="26" fill="#132033"/>
       <g clip-path="url(#btClip)">
         <rect x="10" y="10" width="180" height="110" fill="url(#btSky)"/>
-        <circle cx="143" cy="45" r="27" fill="#fff3c4" opacity=".22"/>
-        <circle cx="143" cy="45" r="16" fill="#fff6d6"/>
+        <circle class="logo-halo" cx="143" cy="45" r="27" fill="#fff3c4" opacity=".22"/>
+        <circle class="logo-sun" cx="143" cy="45" r="16" fill="#fff6d6"/>
+        <g class="logo-cloud" fill="#fff3c4" opacity=".2"><ellipse cx="58" cy="32" rx="18" ry="5"/><ellipse cx="76" cy="28" rx="11" ry="4"/></g>
         <path d="M10 86 Q48 60 90 82 T190 74 V120 H10Z" fill="#8e362f" opacity=".85"/>
         <path d="M10 98 Q58 78 104 94 T190 88 V120 H10Z" fill="#2a2038"/>
         <path d="M10 108 Q66 96 122 104 T190 101 V120 H10Z" fill="#162033"/>
-        <path d="M20 77 H46 M28 68 H50" stroke="#fff3c4" stroke-width="3" stroke-linecap="round" opacity=".5"/>
-        <g fill="none" stroke="#fff6e2" stroke-width="6"><circle cx="64" cy="92" r="17"/><circle cx="134" cy="92" r="17"/></g>
-        <g fill="#ffd24a"><circle cx="64" cy="92" r="4"/><circle cx="134" cy="92" r="4"/></g>
+        <path class="logo-trail" d="M20 77 H46 M28 68 H50" fill="none" stroke="#fff3c4" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+        <g class="logo-wheel"><circle cx="64" cy="92" r="17" fill="none" stroke="#fff6e2" stroke-width="6"/><path d="M64 92 L64 79 M64 92 L54 86 M64 92 L55 101" stroke="#fff6e2" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><circle cx="64" cy="92" r="4" fill="#ffd24a"/></g>
+        <g class="logo-wheel"><circle cx="134" cy="92" r="17" fill="none" stroke="#fff6e2" stroke-width="6"/><path d="M134 92 L134 79 M134 92 L124 86 M134 92 L125 101" stroke="#fff6e2" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><circle cx="134" cy="92" r="4" fill="#ffd24a"/></g>
         <path d="M64 92 L88 80 L112 80 L134 92 M88 80 L98 64 L116 66 L112 80 M116 66 L122 80" fill="none" stroke="#fff6e2" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
         <path d="M116 66 L134 92" stroke="#fff6e2" stroke-width="5" stroke-linecap="round"/>
         <path d="M98 64 L116 66" stroke="#e8483a" stroke-width="7" stroke-linecap="round"/>
@@ -304,6 +390,7 @@
     <div class="sc-info">
       <div class="sc-head"><div id="showcaseName">TRAIL</div><div id="showcaseBadge" class="sc-badge" style="display:none"></div></div>
       <div id="showcaseStats" class="sc-stats"></div>
+      <div id="showcaseNote" class="sc-note"></div>
     </div>
     <div class="sc-actions">
       <button id="garageAction">EQUIPPED</button>
@@ -337,14 +424,15 @@
     <rect x="10" y="10" width="180" height="110" rx="26" fill="#132033"/>
     <g clip-path="url(#btClip2)">
       <rect x="10" y="10" width="180" height="110" fill="url(#btSky2)"/>
-      <circle cx="143" cy="45" r="27" fill="#fff3c4" opacity=".22"/>
-      <circle cx="143" cy="45" r="16" fill="#fff6d6"/>
+      <circle class="logo-halo" cx="143" cy="45" r="27" fill="#fff3c4" opacity=".22"/>
+      <circle class="logo-sun" cx="143" cy="45" r="16" fill="#fff6d6"/>
+      <g class="logo-cloud" fill="#fff3c4" opacity=".2"><ellipse cx="58" cy="32" rx="18" ry="5"/><ellipse cx="76" cy="28" rx="11" ry="4"/></g>
       <path d="M10 86 Q48 60 90 82 T190 74 V120 H10Z" fill="#8e362f" opacity=".85"/>
       <path d="M10 98 Q58 78 104 94 T190 88 V120 H10Z" fill="#2a2038"/>
       <path d="M10 108 Q66 96 122 104 T190 101 V120 H10Z" fill="#162033"/>
-      <path d="M20 77 H46 M28 68 H50" stroke="#fff3c4" stroke-width="3" stroke-linecap="round" opacity=".5"/>
-      <g fill="none" stroke="#fff6e2" stroke-width="6"><circle cx="64" cy="92" r="17"/><circle cx="134" cy="92" r="17"/></g>
-      <g fill="#ffd24a"><circle cx="64" cy="92" r="4"/><circle cx="134" cy="92" r="4"/></g>
+      <path class="logo-trail" d="M20 77 H46 M28 68 H50" fill="none" stroke="#fff3c4" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+      <g class="logo-wheel"><circle cx="64" cy="92" r="17" fill="none" stroke="#fff6e2" stroke-width="6"/><path d="M64 92 L64 79 M64 92 L54 86 M64 92 L55 101" stroke="#fff6e2" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><circle cx="64" cy="92" r="4" fill="#ffd24a"/></g>
+      <g class="logo-wheel"><circle cx="134" cy="92" r="17" fill="none" stroke="#fff6e2" stroke-width="6"/><path d="M134 92 L134 79 M134 92 L124 86 M134 92 L125 101" stroke="#fff6e2" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><circle cx="134" cy="92" r="4" fill="#ffd24a"/></g>
       <path d="M64 92 L88 80 L112 80 L134 92 M88 80 L98 64 L116 66 L112 80 M116 66 L122 80" fill="none" stroke="#fff6e2" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M116 66 L134 92" stroke="#fff6e2" stroke-width="5" stroke-linecap="round"/>
       <path d="M98 64 L116 66" stroke="#e8483a" stroke-width="7" stroke-linecap="round"/>
@@ -790,7 +878,8 @@ window.addEventListener('error', function () {
       vel: { x: 0, y: 0 },
       theta: Math.atan(stage.groundSlope(g.x)),
       omega: 0,
-      grounded: true, airTime: 0, rollVis: 0, fell: false
+      grounded: true, airTime: 0, rollVis: 0, fell: false,
+      launchCool: 0, landImpact: 0, wasGrounded: true
     };
   }
 
@@ -798,7 +887,11 @@ window.addEventListener('error', function () {
     var C = CONFIG;
     var gRate = C.G;
     var wasGrounded = b.grounded;
+    var preVy = b.vel.y;
     b.justJumped = false;
+    b.landImpact = 0;
+    b.wasGrounded = wasGrounded;
+    if (b.launchCool > 0) b.launchCool = Math.max(0, b.launchCool - dt);
 
     if (b.grounded) b.coyote = C.COYOTE; else b.coyote = Math.max(0, b.coyote - dt);
     if (input.jump) {
@@ -879,8 +972,29 @@ window.addEventListener('error', function () {
       }
     }
 
+    // Natural crest launches: when the terrain rolls away faster than the
+    // tangent line, let the bike pop off its suspension instead of gluing it
+    // to every bump and whoop.
+    if (b.grounded && !b.justJumped && b.launchCool <= 0 && Math.abs(b.vel.x) > 205) {
+      var dir = b.vel.x > 0 ? 1 : -1;
+      var speed = Math.abs(b.vel.x);
+      var look = 46, gy0 = stage.groundY(b.pos.x), gy1 = stage.groundY(b.pos.x + dir * look);
+      var gapAhead = gy1 === null;
+      var dropAhead = gapAhead ? 120 : (gy1 - gy0) - stage.groundSlope(b.pos.x) * dir * look;
+      var conv = dropAhead / look;
+      if (conv > 0.065 || gapAhead) {
+        var pop = clamp(speed * Math.max(0, conv - 0.035) * 0.9 + (gapAhead ? speed * 0.14 : 0), 70, 290);
+        b.vel.y -= pop;
+        b.omega = clamp(b.omega - 0.9 * dir, -1.8, 1.8);
+        b.grounded = false;
+        b.coyote = 0;
+        b.launchCool = 0.22;
+      }
+    }
+
     var gyc = stage.groundY(b.pos.x);
     if (gyc !== null && b.pos.y > gyc + 110) b.fell = true;
+    if (b.grounded && !wasGrounded) b.landImpact = Math.max(0, preVy);
     if (b.grounded) b.airTime = 0; else b.airTime += dt;
     b.rollVis += (b.vel.x / C.R) * dt;
 
@@ -931,6 +1045,19 @@ window.addEventListener('error', function () {
     { name: 'STORM', cost: 27000, theme: 6 },
     { name: 'GLACIER', cost: 35000, theme: 9 }
   ];
+  var BIKE_TRAITS = ['ALL-ROUNDER', 'HEAVY DUTY', 'DIRT SPRINT', 'STREET SPORT', 'ICE RUNNER', 'RALLY', 'CRUISER', 'STEALTH'];
+  var WEATHERS = {
+    desert: { label: 'BLOWING DUST', kind: 'drift', color: '#f2c79a' },
+    city: { label: 'CITY HAZE', kind: 'twinkle', color: '#ffd86e' },
+    lava: { label: 'RISING EMBERS', kind: 'rise', color: '#ffb04a' },
+    snow: { label: 'STEADY SNOW', kind: 'snow', color: '#ffffff', color2: '#dcefff' },
+    canyon: { label: 'WARM DUST WIND', kind: 'drift', color: '#ffcf8a' },
+    coast: { label: 'SALT BREEZE', kind: 'drift', color: '#e8fbff' },
+    storm: { label: 'THUNDER RAIN', kind: 'rain', color: '#c8e9ff' },
+    blossom: { label: 'DRIFTING PETALS', kind: 'petal', color: '#ffe2ef', color2: '#ffb7d2' },
+    autumn: { label: 'FALLING LEAVES', kind: 'leaf', color: '#ffbe4d', color2: '#ff8a3a' },
+    glacier: { label: 'FROST FALL', kind: 'frost', color: '#eaffff', color2: '#bfe6ff' }
+  };
   var MILESTONES = [100, 250, 500, 750, 1000, 1500, 2000, 3000, 4000, 5000, 7500, 10000, 15000, 20000];
   var REVIVE_COINS = 250;
 
@@ -1309,6 +1436,8 @@ window.addEventListener('error', function () {
     this.runDoubled = false; this.doubledAmount = 0; this.perfects = 0; this.dustT = 0;
     this.previewKind = 'bikes'; this.previewIndex = this.bikeIndex;
     this.sparks = []; this.dust = []; this.crashT = 0; this.saveT = 0; this.bannerT = 0; this.pruneT = 0; this.autoSaveT = 0;
+    this.sus = 0; this.susV = 0; this.crashAnim = null; this.riderFly = null;
+    this.tapPtrs = new Set(); this.tapHintT = 0; this.tapHintSeen = false;
     this.garageFrom = 'menu'; this.garageTab = 'bikes';
     this.muted = !!s.muted; this.soundOn = !this.muted;
     this.music = null; this.musicStarted = false; this.engine = null;
@@ -1375,6 +1504,10 @@ window.addEventListener('error', function () {
     this.keyGas = this.keyBrake = this.keyJump = false;
     this.pointerGas = this.pointerBrake = false;
     if (this.ptrs) this.ptrs.clear();
+    if (this.tapPtrs) this.tapPtrs.clear();
+    this.sus = 0; this.susV = 0; this.crashAnim = null; this.riderFly = null;
+    if (this.rider) { this.rider.setPosition(0, -2); this.rider.setRotation(0); }
+    if (this.chassis) this.chassis.y = 0;
 
     if (this.coinGroup) {
       this.tweens.killTweensOf(this.coinGroup.getChildren());
@@ -1469,6 +1602,7 @@ window.addEventListener('error', function () {
     this.pointerGas = this.pointerBrake = false;
     this.jumpBuf = 0;
     if (this.ptrs) this.ptrs.clear();
+    if (this.tapPtrs) this.tapPtrs.clear();
   };
 
   Ride.prototype.bindInput = function () {
@@ -1476,13 +1610,22 @@ window.addEventListener('error', function () {
     this.input.on('pointerdown', function (p) {
       if (self.state !== 'ride') return;
       self.unlockAudio();
-      if (!self.ptrs) self.ptrs = new Map();
-      self.ptrs.set(p.id, p.x < self.scale.width * 0.5 ? 'brake' : 'gas');
-      self.syncPtrs();
+      if (!self.tapPtrs) self.tapPtrs = new Set();
+      var wasDown = self.tapPtrs.size > 0;
+      self.tapPtrs.add(p.id);
+      if (!wasDown) {
+        self.padJump = true; self.jumpBuf = 0.14; self.vibe(6);
+      }
+      self.hideTapHint();
     });
-    this.input.on('pointerup', function (p) { if (self.ptrs) { self.ptrs.delete(p.id); self.syncPtrs(); } });
-    this.input.on('pointerupoutside', function (p) { if (self.ptrs) { self.ptrs.delete(p.id); self.syncPtrs(); } });
-    this.input.on('gameout', function () { if (self.ptrs) { self.ptrs.clear(); self.syncPtrs(); } });
+    function releaseTap(p) {
+      if (!self.tapPtrs || !p) return;
+      self.tapPtrs.delete(p.id);
+      if (!self.tapPtrs.size) self.padJump = false;
+    }
+    this.input.on('pointerup', releaseTap);
+    this.input.on('pointerupoutside', releaseTap);
+    this.input.on('gameout', function () { if (self.tapPtrs) self.tapPtrs.clear(); self.padJump = false; });
 
     window.addEventListener('keydown', function (e) {
       var c = e.code || e.key;
@@ -1491,7 +1634,7 @@ window.addEventListener('error', function () {
       else if (c === 'ArrowLeft' || c === 'KeyA') self.keyBrake = true;
       else if (c === 'Space' || c === 'ArrowUp' || c === 'KeyW') {
         self.unlockAudio();
-        if (!e.repeat && !self.keyJump && self.state === 'ride') self.jumpBuf = 0.14;
+        if (!e.repeat && !self.keyJump && self.state === 'ride') { self.jumpBuf = 0.14; self.hideTapHint(); }
         self.keyJump = true;
       } else gameKey = false;
       if (gameKey) e.preventDefault();
@@ -1623,6 +1766,7 @@ window.addEventListener('error', function () {
       else if (key === 'buy') { this.blip(523, 523, 0.09, 0.05, 'square'); this.blip(659, 659, 0.09, 0.05, 'square', 0.08); this.blip(784, 1046, 0.18, 0.06, 'square', 0.16); }
       else if (key === 'milestone') { this.blip(523, 523, 0.12, 0.055, 'triangle'); this.blip(784, 784, 0.12, 0.055, 'triangle', 0.10); this.blip(1046, 1318, 0.22, 0.06, 'triangle', 0.20); }
       else if (key === 'ui') { this.blip(420, 560, 0.045, 0.035, 'square'); }
+      else if (key === 'wobble') { this.blip(210, 88, 0.22, 0.06, 'sawtooth'); this.blip(280, 140, 0.16, 0.032, 'triangle', 0.05); }
       else if (key === 'revive') { this.blip(392, 784, 0.22, 0.06, 'sawtooth'); this.blip(784, 1176, 0.2, 0.05, 'triangle', 0.10); }
     } catch (e) { }
   };
@@ -1662,12 +1806,12 @@ window.addEventListener('error', function () {
     var self = this, id = function (x) { return document.getElementById(x); };
     this.dom = {
       hud: id('hud'), dist: id('dist'), best: id('best'), coins: id('coins'), pauseBtn: id('pauseBtn'), muteBtn: id('muteBtn'),
-      controls: id('controls'), brakeBtn: id('brakeBtn'), gasBtn: id('gasBtn'), jumpBtn: id('jumpBtn'),
+      controls: id('controls'), brakeBtn: id('brakeBtn'), gasBtn: id('gasBtn'), tapHint: id('tapHint'),
       menu: id('menu'), menuBest: id('menuBest'), menuCoins: id('menuCoins'), play: id('play'), menuGarage: id('menuGarage'),
       garage: id('garage'), garageCoins: id('garageCoins'), garageGrid: id('garageGrid'), garageClose: id('garageClose'),
       tabBikes: id('tabBikes'), tabSeasons: id('tabSeasons'), adBonus: id('adBonus'),
       showcaseStage: id('showcaseStage'), showcaseName: id('showcaseName'), showcaseBadge: id('showcaseBadge'),
-      showcaseStats: id('showcaseStats'), garageAction: id('garageAction'), garageAdTrial: id('garageAdTrial'),
+      showcaseStats: id('showcaseStats'), showcaseNote: id('showcaseNote'), garageAction: id('garageAction'), garageAdTrial: id('garageAdTrial'),
       over: id('over'), overBadge: id('overBadge'), overDist: id('overDist'), overCoins: id('overCoins'),
       overBest: id('overBest'), retry: id('retry'), revive: id('revive'), doubleCoins: id('doubleCoins'), overGarage: id('overGarage'),
       toast: id('toast')
@@ -1711,7 +1855,6 @@ window.addEventListener('error', function () {
     }
     hold(this.dom.brakeBtn, function () { self.padBrake = true; }, function () { self.padBrake = false; });
     hold(this.dom.gasBtn, function () { self.padGas = true; }, function () { self.padGas = false; });
-    hold(this.dom.jumpBtn, function () { self.padJump = true; self.jumpBuf = 0.14; self.vibe(6); }, function () { self.padJump = false; });
     this.updateMuteButton();
   };
 
@@ -1733,12 +1876,29 @@ window.addEventListener('error', function () {
     this.syncMusic();
   };
 
+  Ride.prototype.showTapHint = function () {
+    if (!this.dom || !this.dom.tapHint) return;
+    this.dom.tapHint.style.display = '';
+    this.tapHintT = 3.8;
+  };
+
+  Ride.prototype.hideTapHint = function () {
+    if (!this.dom || !this.dom.tapHint) return;
+    if (this.tapHintT > 0 || this.dom.tapHint.style.display !== 'none') {
+      this.tapHintT = 0;
+      this.dom.tapHint.style.display = 'none';
+      this.tapHintSeen = true;
+    }
+  };
+
   Ride.prototype.startOrResume = function () {
     var trial = this.trialBike;
+    var fresh = false;
     if (this.state === 'menu') {
       this.seed = (Math.random() * 1e9) | 0;
       this.newRun();
       this.state = 'ride';
+      fresh = true;
     } else if (this.state === 'paused') {
       this.state = 'ride'; this.acc = 0; this.jumpBuf = 0;
     } else return;
@@ -1748,6 +1908,7 @@ window.addEventListener('error', function () {
     this.dom.over.classList.add('hidden');
     this.setRunChrome(true);
     this.syncMusic();
+    if (fresh && !this.tapHintSeen) this.showTapHint();
     if (trial >= 0) {
       this.playSfx('revive', 0.35);
       this.toast('TEST RIDE  ' + (BIKES[trial] || BIKES[0]).name, 1600);
@@ -1756,6 +1917,7 @@ window.addEventListener('error', function () {
 
   Ride.prototype.pauseGame = function () {
     if (this.state !== 'ride') return;
+    this.hideTapHint();
     this.clearInput();
     this.save();
     this.showMenu('pause');
@@ -1917,9 +2079,32 @@ window.addEventListener('error', function () {
     return art + '<div class="c-name">' + item.name + '</div><div class="c-foot">' + foot + '</div>';
   };
 
+  Ride.prototype.showcaseAccent = function (bk) {
+    if (!bk || !bk.tint || bk.tint === 0xffffff) return '#ffd24a';
+    return '#' + ('000000' + bk.tint.toString(16)).slice(-6);
+  };
+
   Ride.prototype.showcaseBikeHtml = function (bk) {
-    return '<span class="sc-glow"></span>' +
-      '<div class="sc-scale"><div class="showcase-rig' + (this.scFlipNext ? ' flip' : '') + '">' +
+    var accent = this.showcaseAccent(bk);
+    return '<svg class="sc-backdrop" viewBox="0 0 480 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<defs>' +
+        '<linearGradient id="scSkyA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14223a"/><stop offset=".54" stop-color="#463458"/><stop offset="1" stop-color="#cf6848"/></linearGradient>' +
+        '<linearGradient id="scRidgeA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#352a4b"/><stop offset="1" stop-color="#171b2d"/></linearGradient>' +
+      '</defs>' +
+      '<rect width="480" height="190" fill="url(#scSkyA)"/>' +
+      '<circle class="sc-sun" cx="356" cy="74" r="34" fill="' + accent + '" opacity=".86"/>' +
+      '<circle class="sc-sun-halo" cx="356" cy="74" r="58" fill="' + accent + '" opacity=".13"/>' +
+      '<g class="sc-clouds"><ellipse cx="76" cy="42" rx="42" ry="9" fill="#ffd9c0" opacity=".13"/><ellipse cx="124" cy="53" rx="28" ry="7" fill="#ffd9c0" opacity=".09"/><ellipse cx="412" cy="35" rx="34" ry="8" fill="#ffd9c0" opacity=".09"/></g>' +
+      '<path class="sc-far" d="M-20 133 L52 108 L104 127 L166 94 L224 124 L292 101 L350 126 L414 108 L500 128 V190 H-20Z" fill="#2b2944"/>' +
+      '<path class="sc-mid" d="M-20 156 Q70 130 140 149 T286 139 T430 150 T500 146 V190 H-20Z" fill="url(#scRidgeA)"/>' +
+      '<path d="M0 183 Q120 169 240 174 T480 170 V190 H0Z" fill="#0b1220" opacity=".8"/>' +
+      '<path d="M40 179 Q160 168 270 172 T450 169" fill="none" stroke="#ffd9b0" stroke-width="2" opacity=".18"/>' +
+    '</svg>' +
+    '<span class="sc-glow" style="--accent:' + accent + '"></span>' +
+    '<span class="sc-dust d1"></span><span class="sc-dust d2"></span><span class="sc-dust d3"></span>' +
+    '<div class="sc-scale"><div class="showcase-rig' + (this.scFlipNext ? ' flip' : '') + '">' +
+      '<span class="sc-puff p1"></span><span class="sc-puff p2"></span><span class="sc-puff p3"></span>' +
+      '<span class="sc-beam"></span>' +
       '<img class="sc-wheel sc-rear" src="' + A.wheel + '" alt="">' +
       '<img class="sc-wheel sc-front" src="' + A.wheel + '" alt="">' +
       '<img class="sc-chassis" src="' + A.chassis[bk.chassis] + '" alt="" style="--hue:' + bk.hue + 'deg">' +
@@ -1931,16 +2116,92 @@ window.addEventListener('error', function () {
       '</svg></div></div>';
   };
 
+  Ride.prototype.seasonWeatherLabel = function (th) {
+    return (WEATHERS[th.key] || { label: 'OPEN SKY' }).label;
+  };
+
+  Ride.prototype.seasonWeatherHtml = function (th) {
+    var wx = WEATHERS[th.key] || { kind: 'drift', color: th.cap2 || th.accent || '#ffe2b0' };
+    var kind = wx.kind, s = '', i, x, y, g;
+    function dots(cls, n, fill, rmin, rmax, ymin, ymax, dur, delay0, op, flat) {
+      var o = '<g class="' + cls + '" style="animation-duration:' + dur + 's;animation-delay:' + delay0 + 's">';
+      for (i = 0; i < n; i++) {
+        x = ((i * 79 + 17) % 300) + 8;
+        y = ymin + (((i * 53 + 11) % 100) / 100) * (ymax - ymin);
+        var r = rmin + (((i * 37) % 100) / 100) * (rmax - rmin);
+        if (flat) o += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + r.toFixed(1) + '" ry="' + (r * 0.55).toFixed(1) + '" transform="rotate(28 ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" fill="' + fill + '" fill-opacity="' + op + '"/>';
+        else o += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + fill + '" fill-opacity="' + op + '"/>';
+      }
+      return o + '</g>';
+    }
+    if (kind === 'rain') {
+      for (g = 0; g < 2; g++) {
+        s += '<g class="' + (g ? 'se-fall-b' : 'se-fall') + '" style="animation-duration:' + (g ? 1.55 : 1.2) + 's;animation-delay:' + (g ? -0.7 : -0.2) + 's">';
+        for (i = 0; i < 9; i++) {
+          x = ((i * 71 + g * 37 + 15) % 310) + 4;
+          y = ((i * 43 + g * 29 + 8) % 140);
+          s += '<line x1="' + x + '" y1="' + y + '" x2="' + (x - 5) + '" y2="' + (y + 15) + '" stroke="#c8e9ff" stroke-width="1.3" stroke-linecap="round" stroke-opacity=".55"/>';
+        }
+        s += '</g>';
+      }
+      s += '<rect class="se-flash" width="320" height="150" fill="#e8f4ff"/>';
+    } else if (kind === 'rise') {
+      s += dots('se-rise', 11, wx.color, 1.1, 2.6, 118, 148, 4.4, -0.4, .9);
+      s += dots('se-rise', 8, '#ffd86e', 0.9, 1.8, 120, 148, 5.3, -2.2, .85);
+    } else if (kind === 'twinkle') {
+      s += '<g fill="' + wx.color + '">';
+      for (i = 0; i < 12; i++) {
+        x = ((i * 61 + 23) % 300) + 8;
+        y = 68 + ((i * 47 + 13) % 54);
+        s += '<circle class="se-twinkle" cx="' + x + '" cy="' + y + '" r="' + (1.1 + (i % 3) * 0.5) + '" style="animation-delay:-' + (i * 0.37).toFixed(2) + 's"/>';
+      }
+      s += '</g>';
+      s += dots('se-drift', 6, th.cap2 || th.accent || '#ffe2b0', 1.0, 2.0, 104, 138, 8.5, -3.1, .28);
+    } else if (kind === 'drift') {
+      s += dots('se-drift', 9, wx.color, 1.2, 2.6, 98, 140, 5.6, -0.6, .5);
+      s += dots('se-drift', 7, th.cap2 || th.accent || '#ffe2b0', 1.0, 2.0, 102, 138, 7.2, -3.2, .4);
+    } else if (kind === 'petal') {
+      s += dots('se-fall', 9, wx.color, 1.6, 2.7, -10, 152, 6.8, -1.3, .9, true);
+      s += dots('se-fall-b', 7, wx.color2, 1.3, 2.2, -10, 152, 8.1, -4.0, .8, true);
+      s += dots('se-drift', 5, wx.color2, 1.0, 1.8, 86, 138, 6.6, -2.0, .5, true);
+    } else if (kind === 'leaf') {
+      s += dots('se-fall', 8, wx.color, 1.8, 3.0, -10, 150, 6.2, -0.8, .9, true);
+      s += dots('se-fall-b', 7, wx.color2, 1.4, 2.4, -10, 150, 7.6, -3.4, .85, true);
+    } else {
+      s += dots('se-fall', 11, wx.color, 1.0, 2.4, -10, 150, 6.4, -1.4, .85);
+      s += dots('se-fall-b', 9, wx.color2 || wx.color, 0.8, 1.9, -10, 150, 7.8, -4.1, .75);
+      if (kind === 'frost') {
+        s += '<g fill="' + wx.color + '">';
+        for (i = 0; i < 7; i++) {
+          x = ((i * 67 + 31) % 290) + 12; y = 64 + ((i * 41 + 9) % 64);
+          s += '<circle class="se-twinkle" cx="' + x + '" cy="' + y + '" r="1.2" style="animation-delay:-' + (i * 0.43).toFixed(2) + 's"/>';
+        }
+        s += '</g>';
+      }
+    }
+    return s;
+  };
+
   Ride.prototype.showcaseSeasonHtml = function (th) {
     return '<svg class="sc-season-art" viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-      '<rect width="320" height="150" fill="' + th.sky[0] + '"/>' +
-      '<rect y="42" width="320" height="108" fill="' + th.sky[1] + '"/>' +
-      '<circle cx="232" cy="42" r="30" fill="' + th.sun + '" opacity="0.95"/>' +
-      '<circle cx="232" cy="42" r="44" fill="' + th.sun + '" opacity="0.16"/>' +
-      '<path d="M0 112 L38 74 L64 96 L104 56 L140 98 L176 68 L216 104 L252 78 L288 100 L320 82 V150 H0Z" fill="' + th.far + '"/>' +
-      '<path d="M0 130 Q40 102 84 122 T170 112 T256 124 T320 116 V150 H0Z" fill="' + th.mid + '"/>' +
-      '<rect y="140" width="320" height="10" fill="' + th.cap + '"/>' +
-      '<rect y="140" width="320" height="3" fill="#ffffff" opacity="0.22"/>' +
+      '<defs>' +
+        '<linearGradient id="scSeasonSky" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="' + th.sky[0] + '"/><stop offset=".4" stop-color="' + th.sky[1] + '"/>' +
+          '<stop offset=".74" stop-color="' + th.sky[2] + '"/><stop offset="1" stop-color="' + th.sky[3] + '"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="scSeasonHaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + th.sky[3] + '" stop-opacity="0"/><stop offset="1" stop-color="' + th.sky[3] + '" stop-opacity=".42"/></linearGradient>' +
+      '</defs>' +
+      '<rect width="320" height="150" fill="url(#scSeasonSky)"/>' +
+      '<circle class="se-halo" cx="234" cy="43" r="46" fill="' + th.sun + '" opacity=".16"/>' +
+      '<circle class="se-sun" cx="234" cy="43" r="28" fill="' + th.sun + '" opacity=".95"/>' +
+      '<g class="se-clouds"><ellipse cx="66" cy="35" rx="36" ry="8" fill="' + th.cloud + '" opacity=".24"/><ellipse cx="94" cy="42" rx="22" ry="6" fill="' + th.cloud + '" opacity=".16"/><ellipse cx="286" cy="24" rx="26" ry="6" fill="' + th.cloud + '" opacity=".14"/></g>' +
+      '<path class="se-far" d="M-20 111 L36 76 L62 96 L102 58 L138 97 L174 68 L214 103 L250 78 L286 99 L340 82 V150 H-20Z" fill="' + th.far + '"/>' +
+      '<path class="se-mid" d="M-20 130 Q38 104 82 122 T166 113 T250 124 T340 116 V150 H-20Z" fill="' + th.mid + '"/>' +
+      '<path d="M0 141 Q70 128 150 137 T320 134 V150 H0Z" fill="' + (th.fill || th.mid) + '"/>' +
+      '<rect y="141" width="320" height="9" fill="' + th.cap + '"/>' +
+      '<rect y="141" width="320" height="2.5" fill="' + (th.cap2 || th.accent) + '" opacity=".75"/>' +
+      '<rect width="320" height="150" fill="url(#scSeasonHaze)"/>' +
+      this.seasonWeatherHtml(th) +
       '</svg>';
   };
 
@@ -1951,6 +2212,7 @@ window.addEventListener('error', function () {
     this.previewKind = kind; this.previewIndex = idx;
     var st = this.dom.showcaseStage;
     var statsEl = this.dom.showcaseStats;
+    var noteEl = this.dom.showcaseNote;
     var badge = this.dom.showcaseBadge;
     var action = this.dom.garageAction;
     var adBtn = this.dom.garageAdTrial;
@@ -1982,10 +2244,11 @@ window.addEventListener('error', function () {
         var ac = Math.round(12 + Math.max(0, Math.min(1, (bk.accel - 0.98) / 0.38)) * 88);
         var jm = Math.round(12 + Math.max(0, Math.min(1, (bk.jump - 0.98) / 0.24)) * 88);
         statsEl.innerHTML =
-          '<div class="stat"><span>SPEED</span><i><b style="width:' + sp + '%"></b></i></div>' +
-          '<div class="stat"><span>ACCEL</span><i><b style="width:' + ac + '%"></b></i></div>' +
-          '<div class="stat"><span>AIR</span><i><b style="width:' + jm + '%"></b></i></div>';
+          '<div class="stat"><span>SPEED</span><i><b style="width:' + sp + '%"></b></i><em>' + sp + '</em></div>' +
+          '<div class="stat"><span>ACCEL</span><i><b style="width:' + ac + '%"></b></i><em>' + ac + '</em></div>' +
+          '<div class="stat"><span>AIR</span><i><b style="width:' + jm + '%"></b></i><em>' + jm + '</em></div>';
       }
+      if (noteEl) noteEl.textContent = (BIKE_TRAITS[bk.chassis] || 'TRAIL CLASS') + ' \u00B7 ' + (bk.cost >= 30000 ? 'FLAGSHIP' : bk.cost >= 16000 ? 'PRO CLASS' : bk.cost >= 6000 ? 'SPORT CLASS' : 'TRAIL CLASS');
       if (action) {
         action.classList.remove('buy', 'poor');
         action.classList.toggle('equipped', equipped);
@@ -2034,6 +2297,7 @@ window.addEventListener('error', function () {
           '<div class="stat"><span>GROUND</span><i><b style="width:100%;background:' + th.cap + '"></b></i></div>' +
           '<div class="stat"><span>MOOD</span><i><b style="width:100%;background:' + th.far + '"></b></i></div>';
       }
+      if (noteEl) noteEl.textContent = this.seasonWeatherLabel(th) + ' \u00B7 ' + (se.cost >= 21000 ? 'LEGENDARY' : se.cost >= 8500 ? 'RARE' : 'CLASSIC');
       if (action) {
         action.classList.remove('buy', 'poor');
         action.classList.toggle('equipped', active);
@@ -2201,6 +2465,9 @@ window.addEventListener('error', function () {
       this.vibe(8);
       var jgy = st.groundY(b.pos.x - 26);
       if (jgy !== null) this.emitDust(b.pos.x - 26, jgy, 5);
+    } else if (wasGrounded && !b.grounded && !b.fell) {
+      var ngy = st.groundY(b.pos.x - 24);
+      if (ngy !== null) this.emitDust(b.pos.x - 24, ngy, 2);
     }
     if (this.jumpBuf > 0) this.jumpBuf = Math.max(0, this.jumpBuf - dt);
     if (b.pos.x > this.maxX) this.maxX = b.pos.x;
@@ -2217,13 +2484,16 @@ window.addEventListener('error', function () {
     if (!b.grounded) this.airRot += b.omega * dt;
 
     if (!wasGrounded && b.grounded && prevAir > 0.10) {
-      var rel = Math.abs(P.wrap(b.theta - Math.atan(st.groundSlope(b.pos.x))));
-      var limit = Math.abs(b.vel.x) > 170 ? 1.25 : 1.55;
-      if (rel > limit) { this.crash(); return; }
+      var landSlope = Math.atan(st.groundSlope(b.pos.x));
+      var rel = Math.abs(P.wrap(b.theta - landSlope));
+      // A wipeout only ends the run when the bike is truly thrown over.
+      if (rel > 2.0) { this.crash(); return; }
+      this.susV = Math.min(16, this.susV + Math.min(9, 1.8 + (b.landImpact || 0) / 85 + rel * 2.0));
       var lgy = st.groundY(b.pos.x);
-      if (lgy !== null) this.emitDust(b.pos.x, lgy, 8);
+      if (lgy !== null) this.emitDust(b.pos.x, lgy, Math.min(14, 5 + Math.round(rel * 6)));
+      var rough = rel > 0.80;
       var flips = Math.round(Math.abs(this.airRot) / (2 * Math.PI));
-      var flipped = flips >= 1 && prevAir > 0.3;
+      var flipped = !rough && flips >= 1 && prevAir > 0.3;
       if (flipped) {
         var bonus = 25 * flips;
         this.bank += bonus; this.runCoins += bonus; this.flips += flips;
@@ -2232,7 +2502,7 @@ window.addEventListener('error', function () {
         this.spark(b.pos.x, b.pos.y, 0xffe27a, 14);
         this.saveT = 1.0;
       }
-      if (rel < 0.20 && prevAir > 0.30) {
+      if (!rough && rel < 0.20 && prevAir > 0.30) {
         this.bank += 10; this.runCoins += 10; this.perfects++;
         this.saveT = 1.0;
         this.spark(b.pos.x, b.pos.y, 0x7bf0a0, 9);
@@ -2241,7 +2511,20 @@ window.addEventListener('error', function () {
           this.toast('PERFECT  +10');
         }
       }
-      if (!flipped) this.playSfx('land', 0.45, 0.9 + Math.random() * 0.2);
+      if (rough) {
+        // Stumble and recover -- never end the run while the rider is still on the bike.
+        b.theta = landSlope; b.omega = 0;
+        b.vel.x *= rel > 1.45 ? 0.56 : 0.74;
+        if (b.vel.y > 50) b.vel.y = 50;
+        this.spark(b.pos.x, b.pos.y, 0xffa34a, 10);
+        try { this.cameras.main.shake(90, 0.004); } catch (e) { }
+        this.vibe(14);
+        this.playSfx('wobble', 0.55);
+        this.playSfx('land', 0.42, 0.78);
+        if (rel > 1.45) this.toast('SAVED IT!', 800);
+      } else if (!flipped) {
+        this.playSfx('land', 0.45, 0.9 + Math.random() * 0.2);
+      }
       this.airRot = 0; this.prevAir = prevAir;
     }
     if (b.fell) { this.crash(); return; }
@@ -2251,7 +2534,7 @@ window.addEventListener('error', function () {
       if (rel2 < 0.32 && Math.abs(b.vel.x) > 120 && b.pos.x > this.checkpoint + 260) {
         this.checkpoint = b.pos.x;
       }
-      if (rel2 > 1.55 && Math.abs(b.vel.x) < 45) { this.crash(); return; }
+      if (rel2 > 2.0 && Math.abs(b.vel.x) < 45) { this.crash(); return; }
       this.dustT -= dt;
       if (this.dustT <= 0 && Math.abs(b.vel.x) > 110) {
         this.dustT = 0.065;
@@ -2310,11 +2593,20 @@ window.addEventListener('error', function () {
 
   Ride.prototype.crash = function () {
     if (this.state !== 'ride') return;
-    this.state = 'crash'; this.crashT = 0.95;
+    this.state = 'crash'; this.crashT = 1.15;
+    var b = this.bike;
+    this.hideTapHint();
+    this.crashAnim = {
+      vx: b.vel.x * 0.74,
+      vy: Math.min(b.vel.y, 0) - 135,
+      omega: (b.omega || 0) + (Math.random() < 0.5 ? -1 : 1) * 0.7
+    };
+    var dir = Math.random() < 0.5 ? -1 : 1;
+    this.riderFly = { vx: dir * (55 + Math.random() * 75), vy: -150 - Math.random() * 80, vr: dir * (6 + Math.random() * 4), active: false, t: 0 };
     this.playSfx('crash', 0.75, 0.9 + Math.random() * 0.1);
-    this.spark(this.bike.pos.x, this.bike.pos.y, 0xff7a4a, 20);
-    this.spark(this.bike.pos.x, this.bike.pos.y, 0xffe27a, 8);
-    try { this.cameras.main.shake(160, 0.006); } catch (e) { }
+    this.spark(b.pos.x, b.pos.y, 0xff7a4a, 20);
+    this.spark(b.pos.x, b.pos.y, 0xffe27a, 8);
+    try { this.cameras.main.shake(180, 0.007); } catch (e) { }
     this.clearInput();
     this.setRunChrome(false);
     this.save();
@@ -2378,6 +2670,9 @@ window.addEventListener('error', function () {
     this.checkpoint = ck;
     this.bike = P.createBike(ck, this.stage, this.bikeMods());
     this.airRot = 0; this.prevAir = 0; this.acc = 0; this.crashT = 0;
+    this.sus = 0; this.susV = 0; this.crashAnim = null; this.riderFly = null;
+    if (this.rider) { this.rider.setPosition(0, -2); this.rider.setRotation(0); }
+    if (this.chassis) this.chassis.y = 0;
     this.clearInput();
     this.state = 'ride';
     this.dom.over.classList.add('hidden');
@@ -2482,7 +2777,7 @@ window.addEventListener('error', function () {
     var lead = Phaser.Math.Clamp(b.vel.x * 0.10, -30, 130);
     var tx = b.pos.x + 150 + lead - cam.width * 0.36;
     var ty = b.pos.y - cam.height * 0.56;
-    var k = this.state === 'ride' ? 0.10 : 0.06;
+    var k = this.state === 'ride' ? 0.10 : this.state === 'crash' ? 0.16 : 0.06;
     cam.setScroll(
       this.clampCamX(Phaser.Math.Linear(cam.scrollX, tx, k)),
       this.clampCamY(Phaser.Math.Linear(cam.scrollY, ty, k * 0.8))
@@ -2502,8 +2797,13 @@ window.addEventListener('error', function () {
     var gas = this.pointerGas || this.keyGas || this.padGas;
     var brake = this.pointerBrake || this.keyBrake || this.padBrake;
     var lean = (gas ? 1 : 0) - (brake ? 1 : 0);
-    this.rider.setRotation(lean * 0.06 + (b.grounded ? 0 : -0.04));
-    this.rider.y = -2 + (b.grounded ? 0 : 1.5);
+    var crashing = this.state === 'crash', sus = this.sus || 0;
+    var flyActive = crashing && this.riderFly && this.riderFly.active;
+    if (!flyActive) {
+      this.rider.setRotation(lean * 0.06 + (b.grounded ? 0 : -0.04));
+      this.rider.y = -2 + (b.grounded ? 0 : 1.5) + sus * 4.2;
+    }
+    this.chassis.y = sus * 5.0 + ((b.grounded && this.state === 'ride' && Math.abs(b.vel.x) > 120) ? Math.sin(t * 0.06 + b.pos.x * 0.11) * 0.35 : 0);
 
     var gy = this.stage.groundY(b.pos.x);
     if (gy !== null) {
@@ -2549,7 +2849,7 @@ window.addEventListener('error', function () {
     var sl = st.groundSlope(hit.x), target = Math.atan(sl);
     var th = b.theta + b.omega * hit.t;
     var rel = Math.abs(P.wrap(th - target));
-    var color = rel < 0.20 ? 0x6fe598 : rel < 0.55 ? 0xffd24a : 0xff6a4a;
+    var color = rel < 0.20 ? 0x6fe598 : rel < 0.80 ? 0xffd24a : rel < 1.45 ? 0xffa33a : rel < 2.0 ? 0xff7a3a : 0xff3a3a;
     g.fillStyle(color, 0.55);
     for (i = 2; i < pts.length; i += 3) g.fillCircle(pts[i].x, pts[i].y, 3);
     var tx = Math.cos(target), ty = Math.sin(target);
@@ -2604,6 +2904,10 @@ window.addEventListener('error', function () {
         this.acc -= STEP; guard++;
         if (this.state !== 'ride') break;
       }
+      if (this.tapHintT > 0) {
+        this.tapHintT -= dt;
+        if (this.tapHintT <= 0) this.hideTapHint();
+      }
       this.pruneT += dt;
       if (this.pruneT >= 1.2) {
         this.pruneT = 0;
@@ -2612,7 +2916,50 @@ window.addEventListener('error', function () {
       }
     } else if (this.state === 'crash') {
       this.crashT -= dt;
+      var ca = this.crashAnim, cb = this.bike, cst = this.stage;
+      if (ca && cb) {
+        ca.vy += 1500 * dt;
+        cb.pos.x += ca.vx * dt;
+        cb.pos.y += ca.vy * dt;
+        cb.theta += ca.omega * dt;
+        cb.rollVis += (ca.vx / P.CONFIG.R) * dt;
+        var cgy = cst.groundY(cb.pos.x);
+        if (cgy !== null) {
+          var floorY = cgy - P.CONFIG.R * 0.55;
+          if (cb.pos.y > floorY) {
+            cb.pos.y = floorY;
+            if (ca.vy > 70) {
+              ca.vy = -ca.vy * 0.36;
+              ca.omega = ca.omega * 0.62 + (ca.vx >= 0 ? 1 : -1) * 1.2;
+              ca.vx *= 0.70;
+              this.emitDust(cb.pos.x, cgy, 6);
+              this.spark(cb.pos.x, cb.pos.y + 8, 0xffb066, 4);
+            } else {
+              ca.vy = 0; ca.vx *= 0.88; ca.omega *= 0.9;
+            }
+          }
+        }
+        cb.vel.x = ca.vx; cb.vel.y = ca.vy;
+      }
+      if (this.riderFly) {
+        this.riderFly.t += dt;
+        if (this.riderFly.t > 0.10) this.riderFly.active = true;
+        if (this.riderFly.active) {
+          this.riderFly.vy += 1050 * dt;
+          this.rider.x += this.riderFly.vx * dt;
+          this.rider.y += this.riderFly.vy * dt;
+          this.rider.rotation += this.riderFly.vr * dt;
+        }
+      }
       if (this.crashT <= 0) this.endRun();
+    }
+
+    if (this.bike && this.state !== 'over') {
+      var susTarget = (!this.bike.grounded && this.state === 'ride') ? -0.28 : 0;
+      this.susV += (susTarget - this.sus) * 150 * dt;
+      this.susV -= this.susV * 13 * dt;
+      this.sus += this.susV * dt;
+      this.sus = Phaser.Math.Clamp(this.sus, -0.45, 1.35);
     }
 
     this.updateSparks(dt);

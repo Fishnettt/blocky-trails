@@ -32,18 +32,20 @@
   @keyframes blink{0%,100%{opacity:.25;}50%{opacity:1;}}
 
   /* ---------- logo art ---------- */
-  .logo{display:block;width:clamp(140px,36vh,230px);height:auto;filter:drop-shadow(0 7px 0 rgba(10,16,28,.28));}
+  .logo{display:block;width:clamp(132px,34vh,214px);height:auto;overflow:visible;filter:drop-shadow(0 8px 0 rgba(10,16,28,.3));}
   .logo .logo-wheel{transform-box:fill-box;transform-origin:center;animation:logoWheel 1.25s linear infinite;}
-  .logo .logo-sun{animation:logoSun 2.8s ease-in-out infinite;}
-  .logo .logo-halo{animation:logoHalo 2.8s ease-in-out infinite;}
+  .logo .logo-sun{animation:logoSun 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center;}
+  .logo .logo-halo{animation:logoHalo 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center;}
   .logo .logo-cloud{animation:logoCloud 6s ease-in-out infinite alternate;}
-  .logo .logo-trail{stroke-dasharray:9 9;animation:logoTrail 2.4s linear infinite;}
+  .logo .logo-trail{stroke-dasharray:7 8;animation:logoTrail 2.4s linear infinite;}
+  .logo .logo-sheen{animation:logoSheen 4.6s ease-in-out infinite;}
   .load-logo .logo-wheel{animation-duration:.7s;}
   @keyframes logoWheel{to{transform:rotate(360deg);}}
-  @keyframes logoSun{0%,100%{opacity:.92;}50%{opacity:1;}}
-  @keyframes logoHalo{0%,100%{opacity:.16;}50%{opacity:.3;}}
-  @keyframes logoCloud{from{transform:translateX(-6px);}to{transform:translateX(7px);}}
-  @keyframes logoTrail{to{stroke-dashoffset:-36;}}
+  @keyframes logoSun{0%,100%{opacity:.92;transform:scale(1);}50%{opacity:1;transform:scale(1.05);}}
+  @keyframes logoHalo{0%,100%{opacity:.16;transform:scale(.96);}50%{opacity:.32;transform:scale(1.06);}}
+  @keyframes logoCloud{from{transform:translateX(-5px);}to{transform:translateX(6px);}}
+  @keyframes logoTrail{to{stroke-dashoffset:-30;}}
+  @keyframes logoSheen{0%,58%{transform:translateX(-150px) rotate(16deg);opacity:0;}66%{opacity:.3;}78%{transform:translateX(155px) rotate(16deg);opacity:0;}100%{opacity:0;}}
 
   /* ---------- hud ---------- */
   #hud{position:fixed;inset:0;z-index:10;pointer-events:none;display:none;font-size:16px;}
@@ -52,6 +54,12 @@
   .hud-left{display:flex;flex-direction:column;gap:1px;min-width:0;text-shadow:2px 2px 0 rgba(0,0,0,.55);}
   #dist{font-size:clamp(17px,4vw,28px);line-height:1;color:#fff;}
   #best{font-size:clamp(9px,2vw,13px);color:#ffe27a;letter-spacing:1px;}
+  .boost-tag{margin-top:3px;align-self:flex-start;padding:2px 7px;border-radius:99px;background:rgba(8,14,24,.52);border:1px solid rgba(255,255,255,.24);color:#ffe6b0;font-size:clamp(7px,1.6vw,9px);letter-spacing:1.2px;line-height:1.35;white-space:nowrap;text-shadow:none;}
+  .boost-tag.turbo{color:#ffd24a;border-color:rgba(255,210,74,.55);}
+  .boost-tag.shield{color:#8ff0b3;border-color:rgba(111,229,152,.55);}
+  .boost-tag.magnet{color:#8fd8ff;border-color:rgba(120,200,255,.55);}
+  .boost-tag.air{color:#ffc48f;border-color:rgba(255,170,110,.55);}
+  .boost-tag.used{opacity:.55;}
   .hud-right{display:flex;align-items:center;gap:8px;flex:0 0 auto;}
   #coins{font-size:clamp(15px,3.4vw,24px);color:#ffd24a;text-shadow:2px 2px 0 rgba(0,0,0,.55);white-space:nowrap;}
   .hud-btn{pointer-events:auto;width:clamp(34px,8vh,44px);height:clamp(34px,8vh,44px);border-radius:50%;background:rgba(10,18,30,.45);border:2px solid rgba(255,255,255,.35);
@@ -77,6 +85,19 @@
   .ctrl:active{background:rgba(255,255,255,.22);transform:scale(.96);}
   #brakeBtn{left:max(16px,env(safe-area-inset-left));}
   #gasBtn{right:max(16px,env(safe-area-inset-right));}
+  #turboBtn{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + clamp(60px,17vh,88px) + 10px);
+    width:clamp(50px,13vh,66px);height:clamp(50px,13vh,66px);border-radius:50%;pointer-events:auto;touch-action:none;padding:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#ffe27a;
+    background:radial-gradient(circle at 50% 34%,rgba(255,210,74,.24),rgba(10,18,30,.56) 72%);border:2px solid rgba(255,210,74,.54);
+    box-shadow:0 0 0 4px rgba(255,210,74,.07),inset 0 0 12px rgba(255,210,74,.12);position:absolute;overflow:hidden;}
+  #turboBtn span{font-size:clamp(7px,1.7vh,10px);letter-spacing:1px;line-height:1;position:relative;z-index:2;}
+  #turboBtn i{display:block;width:60%;height:6px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;position:relative;z-index:2;}
+  #turboBtn b{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#ffe27a,#ff8d3a);transition:width .08s linear;}
+  #turboBtn.ready{animation:turboReady 1.2s ease-in-out infinite;}
+  #turboBtn.active{background:radial-gradient(circle at 50% 34%,rgba(255,140,60,.6),rgba(48,18,10,.72) 76%);border-color:#fff0b0;color:#fff7dc;box-shadow:0 0 0 5px rgba(255,160,70,.18),0 0 22px rgba(255,130,50,.5);}
+  #turboBtn.empty{opacity:.62;filter:saturate(.55);}
+  #turboBtn.empty:active{transform:none;}
+  @keyframes turboReady{0%,100%{transform:scale(1);}50%{transform:scale(1.045);}}
   .tap-hint{position:fixed;left:50%;bottom:max(26px,calc(env(safe-area-inset-bottom) + 22px));z-index:12;transform:translateX(-50%);pointer-events:none;
     padding:7px 16px;border-radius:99px;background:rgba(8,14,26,.66);border:2px solid rgba(255,210,74,.58);color:#ffe27a;
     font-size:clamp(11px,2.7vw,15px);letter-spacing:1.5px;line-height:1.2;white-space:nowrap;box-shadow:0 0 0 5px rgba(255,210,74,.08);
@@ -119,75 +140,91 @@
   .tab.on{background:#ffd24a;border-color:#ffd24a;color:#182233;}
 
   .g-showcase{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-items:center;}
-  .showcase-stage{position:relative;width:100%;height:clamp(128px,27vh,196px);border-radius:16px;overflow:hidden;border:2px solid rgba(255,255,255,.13);
-    background:radial-gradient(75% 95% at 50% 80%,#315474 0%,#182b43 55%,#0c1523 100%);box-shadow:inset 0 0 28px rgba(0,0,0,.35);touch-action:manipulation;}
-  .showcase-stage.bikes{background:radial-gradient(85% 100% at 50% 82%,#3b3557 0%,#182039 52%,#0a1120 100%);}
+  .showcase-stage{position:relative;width:100%;height:clamp(150px,30vh,214px);border-radius:18px;overflow:hidden;border:2px solid rgba(255,255,255,.14);
+    background:radial-gradient(75% 95% at 50% 80%,#315474 0%,#182b43 55%,#0c1523 100%);box-shadow:inset 0 0 34px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.18);touch-action:manipulation;}
+  .showcase-stage.bikes{background:radial-gradient(90% 110% at 50% 88%,#4a3d66 0%,#1d2340 48%,#080e1a 100%);}
   .sc-backdrop{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;}
-  .sc-backdrop .sc-sun{animation:scSun 4.2s ease-in-out infinite;}
-  .sc-backdrop .sc-sun-halo{animation:scHalo 4.2s ease-in-out infinite;}
+  .sc-vignette{position:absolute;inset:0;pointer-events:none;z-index:6;
+    background:radial-gradient(85% 90% at 50% 46%,rgba(0,0,0,0) 42%,rgba(4,8,16,.55) 100%);}
+  .sc-spot{position:absolute;left:50%;top:-24%;width:82%;height:120%;margin-left:-41%;pointer-events:none;z-index:1;opacity:.7;
+    background:radial-gradient(ellipse at 50% 30%,rgba(255,244,214,.26) 0%,rgba(255,244,214,.06) 34%,rgba(255,244,214,0) 66%);
+    clip-path:polygon(34% 0,66% 0,100% 100%,0 100%);animation:scSpot 5.2s ease-in-out infinite alternate;}
+  @keyframes scSpot{from{opacity:.42;transform:scaleX(.92);}to{opacity:.86;transform:scaleX(1.05);}}
+  .sc-floor-ring{position:absolute;left:50%;bottom:8%;width:64%;height:18%;margin-left:-32%;border-radius:50%;pointer-events:none;z-index:1;
+    border:2px solid rgba(255,226,160,.22);box-shadow:0 0 22px rgba(255,210,120,.12) inset,0 0 18px rgba(255,210,120,.1);
+    transform:perspective(80px) rotateX(58deg);animation:scRing 4.8s ease-in-out infinite alternate;}
+  @keyframes scRing{from{opacity:.45;transform:perspective(80px) rotateX(58deg) scale(.94);}to{opacity:.9;transform:perspective(80px) rotateX(58deg) scale(1.04);}}
+  .sc-sheen{position:absolute;top:-20%;left:-30%;width:26%;height:150%;pointer-events:none;z-index:5;opacity:0;
+    background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.22),rgba(255,255,255,0));transform:rotate(16deg);
+    animation:scSweep 6.4s ease-in-out infinite;}
+  @keyframes scSweep{0%,54%{left:-32%;opacity:0;}62%{opacity:.55;}82%{left:112%;opacity:0;}100%{left:112%;opacity:0;}}
+  .sc-stage-tag{position:absolute;left:10px;top:9px;z-index:7;padding:3px 8px;border-radius:99px;background:rgba(8,14,24,.46);border:1px solid rgba(255,255,255,.18);
+    color:#ffe6b0;font-size:clamp(7px,1.6vw,9px);letter-spacing:1.6px;line-height:1.3;pointer-events:none;}
+  .sc-backdrop .sc-sun{animation:scSun 4.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center;}
+  .sc-backdrop .sc-sun-halo{animation:scHalo 4.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center;}
   .sc-backdrop .sc-clouds{animation:scClouds 13s ease-in-out infinite alternate;}
   .sc-backdrop .sc-far{animation:scFar 18s ease-in-out infinite alternate;}
   .sc-backdrop .sc-mid{animation:scMid 11s ease-in-out infinite alternate;}
-  @keyframes scSun{0%,100%{opacity:.84;}50%{opacity:1;}}
-  @keyframes scHalo{0%,100%{opacity:.1;}50%{opacity:.22;}}
+  @keyframes scSun{0%,100%{opacity:.84;transform:scale(1);}50%{opacity:1;transform:scale(1.04);}}
+  @keyframes scHalo{0%,100%{opacity:.1;transform:scale(.96);}50%{opacity:.22;transform:scale(1.05);}}
   @keyframes scClouds{from{transform:translateX(-14px);}to{transform:translateX(14px);}}
   @keyframes scFar{from{transform:translateX(-5px);}to{transform:translateX(5px);}}
   @keyframes scMid{from{transform:translateX(-8px);}to{transform:translateX(8px);}}
   .showcase-rig{cursor:pointer;}
-  .sc-glow{position:absolute;left:50%;bottom:7%;width:280px;height:74px;margin-left:-140px;border-radius:50%;opacity:.3;filter:blur(4px);
-    background:radial-gradient(closest-side,var(--accent,#ffd24a) 0%,rgba(255,210,74,0) 74%);pointer-events:none;}
-  .sc-scale{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:scale(.90);transform-origin:50% 50%;}
-  .showcase-rig{position:relative;width:231px;height:126px;flex:0 0 auto;animation:bikeShowcase 6.4s cubic-bezier(.42,0,.36,1) infinite;transform-origin:50% 62%;}
-  @keyframes bikeShowcase{
-    0%,100%{transform:translateY(1px) rotate(0deg);}
-    6%{transform:translateY(-2px) rotate(-5deg);}
-    12%{transform:translateY(1px) rotate(0deg);}
-    30%{transform:translateY(1px) rotate(0deg);}
-    36%{transform:translateY(-4px) rotate(-3deg);}
-    42%{transform:translateY(-24px) rotate(-90deg);}
-    48%{transform:translateY(-40px) rotate(-180deg);}
-    54%{transform:translateY(-28px) rotate(-270deg);}
-    60%{transform:translateY(-3px) rotate(-360deg);}
-    63%,100%{transform:translateY(1px) rotate(-360deg);}
-  }
-  .showcase-rig.flip{animation:bikeFlip .82s cubic-bezier(.3,.05,.25,1) both;}
-  @keyframes bikeFlip{0%{transform:translateY(0) rotate(0deg);}18%{transform:translateY(-12px) rotate(-40deg);}62%{transform:translateY(-40px) rotate(-230deg);}86%{transform:translateY(-6px) rotate(-345deg);}100%{transform:translateY(0) rotate(-360deg);}}
-  .sc-chassis{position:absolute;left:0;top:0;width:231px;height:108px;image-rendering:pixelated;z-index:2;animation:scSusp 1.15s ease-in-out infinite;
-    filter:hue-rotate(var(--hue,0deg)) drop-shadow(0 5px 0 rgba(0,0,0,.25));}
-  @keyframes scSusp{0%,100%{transform:translateY(0);}50%{transform:translateY(1.5px);}}
-  .sc-wheel{position:absolute;width:81px;height:81px;top:40.5px;image-rendering:pixelated;z-index:3;animation:wheelSpin .9s linear infinite;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25));}
-  .sc-rear{left:-6px;}
-  .sc-front{left:156px;}
+  .sc-glow{position:absolute;left:50%;bottom:7%;width:70%;height:64px;margin-left:-35%;border-radius:50%;opacity:.34;filter:blur(5px);
+    background:radial-gradient(closest-side,var(--accent,#ffd24a) 0%,rgba(255,210,74,0) 74%);pointer-events:none;z-index:1;}
+  .sc-scale{position:absolute;inset:3px 8px 1px;display:flex;align-items:center;justify-content:center;z-index:3;pointer-events:none;}
+  .showcase-rig{position:relative;width:min(100%,360px);height:100%;flex:0 0 auto;animation:bikeIdle 4.6s ease-in-out infinite;transform-origin:50% 70%;pointer-events:auto;}
+  @keyframes bikeIdle{0%,100%{transform:translateY(1px) scale(1);}50%{transform:translateY(-3px) scale(1.012);}}
+  .showcase-rig.flip{animation:bikeFlip .76s cubic-bezier(.3,.05,.25,1) both;}
+  @keyframes bikeFlip{0%{transform:translateY(0) scale(1);}22%{transform:translateY(-8px) scale(1.03) rotate(-1.5deg);}58%{transform:translateY(-4px) scale(1.025) rotate(1deg);}82%{transform:translateY(-1px) scale(1.005) rotate(-.4deg);}100%{transform:translateY(0) scale(1);}}
+  .bike-art{display:block;width:100%;height:100%;overflow:visible;}
+  .bike-art .ba-shadow{opacity:.5;}
+  .bike-art .ba-chassis{image-rendering:pixelated;filter:hue-rotate(var(--hue,0deg)) drop-shadow(0 4px 0 rgba(0,0,0,.22));animation:scSusp 1.15s ease-in-out infinite;transform-box:fill-box;transform-origin:center;}
+  @keyframes scSusp{0%,100%{transform:translateY(0);}50%{transform:translateY(1.2px);}}
+  .bike-art .ba-wheel{transform-box:fill-box;transform-origin:center;animation:wheelSpin .9s linear infinite;}
+  .bike-art .ba-wheel image{image-rendering:pixelated;}
+  .bike-art .ba-rider-bob{transform-box:fill-box;transform-origin:50% 90%;animation:scRiderBob 1.15s ease-in-out infinite;}
+  @keyframes scRiderBob{0%,100%{transform:translateY(0) rotate(0);}50%{transform:translateY(1.3px) rotate(.5deg);}}
+  .showcase-rig.flip .ba-wheel{animation-duration:.28s;}
+  .showcase-rig.flip .ba-chassis,.showcase-rig.flip .ba-rider-bob{animation-duration:.38s;}
   @keyframes wheelSpin{to{transform:rotate(360deg);}}
-  .showcase-rig.flip .sc-wheel{animation-duration:.3s;}
-  .sc-rider{position:absolute;left:84px;top:-19px;width:64px;height:86px;z-index:4;animation:scRiderBob 1.15s ease-in-out infinite;filter:drop-shadow(0 3px 0 rgba(0,0,0,.22));}
-  @keyframes scRiderBob{0%,100%{transform:translateY(0) rotate(0);}50%{transform:translateY(1.6px) rotate(.6deg);}}
-  .sc-puff{position:absolute;left:2px;top:82px;width:11px;height:11px;border-radius:50%;z-index:1;pointer-events:none;opacity:0;
+  .sc-puff{position:absolute;left:5%;top:74%;width:11px;height:11px;border-radius:50%;z-index:2;pointer-events:none;opacity:0;
     background:radial-gradient(circle,rgba(255,255,255,.85) 0%,rgba(255,255,255,.35) 36%,rgba(255,255,255,0) 72%);animation:scPuff 1.25s linear infinite;}
   .sc-puff.p2{animation-delay:-.42s;}
   .sc-puff.p3{animation-delay:-.84s;}
   @keyframes scPuff{0%{opacity:0;transform:translate(0,0) scale(.35);}12%{opacity:.6;}100%{opacity:0;transform:translate(-30px,-11px) scale(1.65);}}
-  .sc-beam{position:absolute;left:165px;top:49px;width:112px;height:36px;z-index:5;pointer-events:none;opacity:.7;transform-origin:0 50%;
+  .sc-beam{position:absolute;left:62%;top:54%;width:34%;height:22%;z-index:4;pointer-events:none;opacity:.65;transform-origin:0 50%;
     background:radial-gradient(ellipse at 0% 50%,rgba(255,244,196,.5) 0%,rgba(255,244,196,.14) 42%,rgba(255,244,196,0) 72%);
     clip-path:polygon(0 42%,100% 0,100% 100%,0 58%);animation:scBeam 2.6s ease-in-out infinite alternate;}
-  @keyframes scBeam{from{opacity:.5;transform:scaleX(.9);}to{opacity:.92;transform:scaleX(1.06);}}
+  @keyframes scBeam{from{opacity:.45;transform:scaleX(.9);}to{opacity:.9;transform:scaleX(1.06);}}
   .sc-dust{position:absolute;bottom:10%;width:36px;height:14px;margin-left:-18px;border-radius:50%;opacity:0;pointer-events:none;
     background:radial-gradient(ellipse,rgba(255,214,170,.55),rgba(255,214,170,0) 70%);animation:scLandDust 6.4s ease-out infinite;}
-  .sc-dust.d1{left:41%;}
-  .sc-dust.d2{left:59%;animation-delay:.09s;}
-  .sc-dust.d3{left:50%;animation-delay:.17s;}
+  .sc-dust.d1{left:36%;}
+  .sc-dust.d2{left:50%;animation-delay:.09s;}
+  .sc-dust.d3{left:64%;animation-delay:.17s;}
   @keyframes scLandDust{0%,56%{opacity:0;transform:translateY(0) scale(.5);}59%{opacity:.85;transform:translateY(-1px) scale(.9);}70%{opacity:.35;transform:translateY(-6px) scale(1.4);}78%,100%{opacity:0;transform:translateY(-9px) scale(1.7);}}
   .sc-season-art{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;}
   .sc-season-art .se-clouds{animation:seClouds 16s ease-in-out infinite alternate;}
   .sc-season-art .se-far{animation:seFar 20s ease-in-out infinite alternate;}
   .sc-season-art .se-mid{animation:seMid 12s ease-in-out infinite alternate;}
-  .sc-season-art .se-sun{animation:seSunPulse 4.6s ease-in-out infinite;}
-  .sc-season-art .se-halo{animation:seHaloPulse 4.6s ease-in-out infinite;}
+  .sc-season-art .se-sun{animation:seSunPulse 4.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center;}
+  .sc-season-art .se-halo{animation:seHaloPulse 4.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center;}
+  .sc-season-art .se-landmark{animation:seLandmark 5.8s ease-in-out infinite alternate;transform-origin:50% 100%;}
+  .sc-season-art .se-trail{animation:seTrail 2.6s linear infinite;}
+  .sc-season-art .se-swell{animation:seSwell 4.2s ease-in-out infinite alternate;transform-origin:50% 50%;}
+  .sc-season-art .se-crane{animation:seCrane 6s ease-in-out infinite alternate;transform-origin:50% 100%;}
+  .sc-season-art .se-lava-glow{animation:seLavaGlow 3.2s ease-in-out infinite alternate;}
   @keyframes seClouds{from{transform:translateX(-12px);}to{transform:translateX(14px);}}
   @keyframes seFar{from{transform:translateX(-4px);}to{transform:translateX(4px);}}
   @keyframes seMid{from{transform:translateX(-6px);}to{transform:translateX(6px);}}
-  @keyframes seSunPulse{0%,100%{opacity:.9;}50%{opacity:1;}}
-  @keyframes seHaloPulse{0%,100%{opacity:.12;}50%{opacity:.24;}}
+  @keyframes seSunPulse{0%,100%{opacity:.9;transform:scale(1);}50%{opacity:1;transform:scale(1.035);}}
+  @keyframes seHaloPulse{0%,100%{opacity:.12;transform:scale(.96);}50%{opacity:.24;transform:scale(1.04);}}
+  @keyframes seLandmark{from{transform:translateY(1px) scale(.985);}to{transform:translateY(-1.5px) scale(1.012);}}
+  @keyframes seTrail{to{stroke-dashoffset:-34;}}
+  @keyframes seSwell{from{transform:translateX(-7px);}to{transform:translateX(7px);}}
+  @keyframes seCrane{from{transform:translateX(-2px) rotate(-.7deg);}to{transform:translateX(2px) rotate(.7deg);}}
+  @keyframes seLavaGlow{from{opacity:.16;}to{opacity:.32;}}
   .se-fall{animation:seFall 5.5s linear infinite;}
   .se-fall-b{animation:seFallB 6.4s linear infinite;}
   .se-drift{animation:seDrift 6.2s linear infinite;}
@@ -210,10 +247,10 @@
   .sc-badge.trial{background:rgba(255,210,74,.16);color:#ffe27a;border:1px solid rgba(255,210,74,.55);}
   .sc-stats{display:flex;flex-direction:column;gap:4px;}
   .stat{display:flex;align-items:center;gap:8px;font-size:clamp(8px,2vw,11px);letter-spacing:1px;color:#a9c1da;line-height:1;}
-  .stat span{width:48px;flex:0 0 auto;}
+  .stat span{width:56px;flex:0 0 auto;white-space:nowrap;}
   .stat i{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.10);overflow:hidden;display:block;}
   .stat b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffd24a,#ff9d3a);transition:width .3s ease;}
-  .stat em{width:22px;flex:0 0 auto;text-align:right;font-style:normal;font-size:clamp(8px,1.8vw,10px);letter-spacing:0;color:#fff;opacity:.82;}
+  .stat em{min-width:30px;width:auto;flex:0 0 auto;text-align:right;font-style:normal;font-size:clamp(8px,1.8vw,10px);letter-spacing:0;color:#fff;opacity:.82;white-space:nowrap;}
   .sc-note{font-size:clamp(8px,1.9vw,11px);letter-spacing:1.6px;color:#9fb8d0;line-height:1.25;text-transform:uppercase;min-height:1.25em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .sc-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
   #garageAction{flex:1 1 130px;min-height:clamp(40px,8.6vh,52px);padding:8px 16px;border-radius:13px;background:linear-gradient(180deg,#ffe27a,#ffc23a);color:#182233;font-size:clamp(14px,3.4vw,20px);letter-spacing:2px;
@@ -234,19 +271,15 @@
   .card.on:not(.prev){border-color:rgba(125,227,164,.55);}
   .card.locked .c-art{filter:brightness(.55) saturate(.65);}
   .card:active{transform:scale(.985);}
-  .card.prev .mini-bike{animation:miniHop 2.4s ease-in-out infinite;}
-  @keyframes miniHop{0%,100%{transform:translateY(0) rotate(0);}9%{transform:translateY(-3px) rotate(-4deg);}18%{transform:translateY(0) rotate(0);}52%{transform:translateY(-1px) rotate(0);}59%{transform:translateY(-5px) rotate(-2.5deg);}68%,100%{transform:translateY(0) rotate(0);}}
-  .card.prev .mb-w{animation-duration:.6s;}
   .card.prev .mini-season .c-season{animation:miniSeasonPan 4.8s ease-in-out infinite alternate;transform-origin:50% 62%;}
   @keyframes miniSeasonPan{from{transform:scale(1.04) translateX(-3px);}to{transform:scale(1.12) translateX(4px);}}
-  .c-art{width:100%;height:clamp(38px,9.5vh,58px);border-radius:9px;background:rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto;}
-  .mini-art{background:radial-gradient(80% 100% at 50% 100%,rgba(255,210,74,.12),rgba(0,0,0,.2));}
-  .mini-bike{position:relative;display:block;width:96px;height:44px;flex:0 0 auto;}
-  .mb-ch{position:absolute;left:9.5px;top:3px;width:77px;height:36px;image-rendering:pixelated;z-index:2;filter:hue-rotate(var(--hue,0deg));}
-  .mb-w{position:absolute;width:27px;height:27px;top:16.5px;image-rendering:pixelated;z-index:3;animation:wheelSpin 1.4s linear infinite;}
-  .mb-r{left:7.5px;}
-  .mb-f{left:61.5px;}
-  .mini-season{background:#000;}
+  .c-art{width:100%;height:clamp(58px,13.5vh,76px);border-radius:10px;background:rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto;padding:3px 5px;}
+  .mini-art{background:radial-gradient(85% 100% at 50% 100%,rgba(255,210,74,.14),rgba(0,0,0,.2));}
+  .mini-bike{position:relative;display:block;width:100%;height:100%;flex:0 0 auto;overflow:visible;}
+  .mini-bike .ba-wheel{animation-duration:1.4s;}
+  .card.prev .mini-bike{animation:miniHop 2.4s ease-in-out infinite;transform-origin:50% 72%;}
+  @keyframes miniHop{0%,100%{transform:translateY(0) rotate(0);}9%{transform:translateY(-2px) rotate(-1.5deg);}18%{transform:translateY(0) rotate(0);}52%{transform:translateY(-1px) rotate(0);}59%{transform:translateY(-3px) rotate(-1deg);}68%,100%{transform:translateY(0) rotate(0);}}
+  .mini-season{background:#000;padding:0;}
   .c-season{display:block;width:100%;height:100%;}
   .c-name{font-size:clamp(11px,2.4vw,15px);letter-spacing:2px;line-height:1;}
   .c-foot{font-size:clamp(9px,2vw,12px);line-height:1.2;min-height:1.2em;}
@@ -254,6 +287,77 @@
   .c-own{color:#9fb7ce;letter-spacing:1px;}
   .c-on{color:#7de3a4;letter-spacing:1px;}
   .c-trial{color:#ffe27a;letter-spacing:1px;}
+
+
+  /* ---------- parts ---------- */
+  .mini-part{background:radial-gradient(90% 100% at 50% 100%,rgba(110,190,255,.16),rgba(0,0,0,.22));}
+  .part-icon{display:block;width:100%;height:100%;overflow:visible;}
+  .part-icon .pi-spin{transform-box:fill-box;transform-origin:center;animation:wheelSpin 2.4s linear infinite;}
+  .part-icon .pi-pulse{animation:piPulse 1.8s ease-in-out infinite;}
+  @keyframes piPulse{0%,100%{opacity:.35;}50%{opacity:1;}}
+  .c-lv{color:#9fd4ff;letter-spacing:1px;}
+  .c-max{color:#7de3a4;letter-spacing:1px;}
+  .c-pips{display:flex;gap:3px;justify-content:center;align-items:center;margin-top:1px;}
+  .c-pips i{width:12px;height:5px;border-radius:99px;background:rgba(255,255,255,.14);display:block;}
+  .c-pips i.on{background:linear-gradient(90deg,#9fd4ff,#5aa8ff);box-shadow:0 0 5px rgba(110,180,255,.5);}
+  .showcase-stage.parts{background:radial-gradient(90% 120% at 50% 84%,#24446a 0%,#14243c 52%,#080f1b 100%);}
+  .pt-scene{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;}
+  .pt-scene .pt-glow{animation:ptGlow 3.2s ease-in-out infinite;}
+  .pt-scene .pt-ring{animation:ptRing 5s ease-out infinite;transform-box:fill-box;transform-origin:center;}
+  .pt-scene .pt-fan{transform-box:fill-box;transform-origin:center;animation:ptFan 2.6s linear infinite;}
+  .pt-scene .pt-piston{animation:ptPiston 1.1s ease-in-out infinite alternate;}
+  .pt-scene .pt-spark{animation:ptSpark 1.4s ease-out infinite;}
+  .pt-scene .pt-bob{animation:ptBob 1.8s ease-in-out infinite;}
+  .pt-scene .pt-coil{animation:ptCoil 1.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0%;}
+  .pt-scene .pt-wheel{transform-box:fill-box;transform-origin:center;animation:wheelSpin 1.6s linear infinite;}
+  .pt-scene .pt-wave{animation:ptWave 2.2s ease-out infinite;transform-box:fill-box;transform-origin:center;}
+  .pt-scene .pt-wave.w2{animation-delay:.55s;}
+  .pt-scene .pt-wave.w3{animation-delay:1.1s;}
+  .pt-scene .pt-coin{animation:ptCoin 2.4s ease-in-out infinite;}
+  .pt-scene .pt-coin.c2{animation-delay:.5s;}
+  .pt-scene .pt-coin.c3{animation-delay:1s;}
+  .pt-scene .pt-speed{animation:ptSpeed 1.1s linear infinite;}
+  @keyframes ptGlow{0%,100%{opacity:.22;}50%{opacity:.46;}}
+  @keyframes ptRing{0%{opacity:.5;transform:scale(.72);}100%{opacity:0;transform:scale(1.18);}}
+  @keyframes ptFan{to{transform:rotate(360deg);}}
+  @keyframes ptPiston{from{transform:translateY(-7px);}to{transform:translateY(7px);}}
+  @keyframes ptSpark{0%{opacity:0;transform:translate(0,0) scale(.4);}18%{opacity:1;}100%{opacity:0;transform:translate(22px,-16px) scale(1.2);}}
+  @keyframes ptBob{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+  @keyframes ptCoil{from{transform:scaleY(1);}to{transform:scaleY(.72);}}
+  @keyframes ptWave{0%{opacity:.75;transform:scale(.7);}100%{opacity:0;transform:scale(1.3);}}
+  @keyframes ptCoin{0%,100%{transform:translate(0,0) scale(.8);opacity:.35;}50%{transform:translate(12px,-10px) scale(1.05);opacity:1;}}
+  @keyframes ptSpeed{from{transform:translateX(26px);opacity:0;}25%{opacity:.7;}to{transform:translateX(-58px);opacity:0;}}
+
+  /* ---------- pre-run setup ---------- */
+  #preRun{z-index:26;justify-content:center;background:rgba(6,10,18,.72);}
+  .pre-card{width:min(94vw,640px);max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:clamp(7px,1.5vh,12px);
+    padding:clamp(12px,2.4vh,22px) clamp(12px,3.4vw,24px);border-radius:20px;background:linear-gradient(180deg,#1d2d45,#111a2a);
+    border:2px solid rgba(255,255,255,.15);box-shadow:0 10px 0 rgba(0,0,0,.34);touch-action:pan-y;-webkit-overflow-scrolling:touch;}
+  .pre-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto;}
+  .pre-kicker{font-size:clamp(8px,1.8vw,10px);letter-spacing:2.4px;color:#ffd24a;line-height:1.2;}
+  .pre-title{font-size:clamp(17px,4.2vw,26px);letter-spacing:3px;color:#fff;line-height:1.15;}
+  .pre-note{font-size:clamp(9px,2vw,12px);letter-spacing:1px;color:#a9c1da;line-height:1.4;text-align:left;}
+  .pre-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,1.3vh,10px);}
+  .b-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 8px 9px;border-radius:14px;
+    background:linear-gradient(180deg,rgba(38,60,92,.9),rgba(16,27,44,.94));border:2px solid rgba(255,255,255,.13);text-align:center;min-width:0;}
+  .b-card.on{border-color:#7de3a4;box-shadow:0 0 0 2px rgba(125,227,164,.18),0 0 18px rgba(125,227,164,.12);}
+  .b-icon{width:clamp(46px,11vh,64px);height:clamp(34px,8.5vh,48px);display:flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.1);}
+  .b-icon svg{width:92%;height:92%;display:block;overflow:visible;}
+  .b-name{font-size:clamp(10px,2.4vw,14px);letter-spacing:1.4px;line-height:1.15;color:#fff;white-space:nowrap;}
+  .b-desc{font-size:clamp(8px,1.8vw,10px);letter-spacing:.6px;line-height:1.3;color:#9fb8d0;min-height:2.6em;}
+  .b-state{font-size:clamp(8px,1.8vw,10px);letter-spacing:1.2px;line-height:1.3;color:#ffe27a;min-height:1.3em;}
+  .b-card.on .b-state{color:#8ff0b3;}
+  .b-btns{display:flex;gap:5px;width:100%;margin-top:1px;}
+  .b-btns button{flex:1 1 0;min-width:0;padding:6px 4px;border-radius:9px;font-size:clamp(9px,2vw,12px);letter-spacing:.6px;white-space:nowrap;}
+  .b-ad{background:rgba(255,210,74,.16);border:2px solid rgba(255,210,74,.64);color:#ffe27a;}
+  .b-coin{background:rgba(120,200,255,.12);border:2px solid rgba(120,200,255,.48);color:#c6ebff;}
+  .b-btns button:disabled{opacity:.42;}
+  .b-btns button:active{transform:scale(.96);}
+  .b-card.on .b-btns{display:none;}
+  .pre-actions{display:flex;gap:8px;align-items:center;flex:0 0 auto;}
+  #preRunStart{flex:1 1 auto;padding:clamp(9px,2vh,14px) 14px;border-radius:13px;background:linear-gradient(180deg,#ffe27a,#ffc23a);color:#182233;font-size:clamp(15px,3.6vw,22px);letter-spacing:2px;box-shadow:0 4px 0 #b9791a;white-space:nowrap;}
+  #preRunStart:active{transform:translateY(2px);box-shadow:0 2px 0 #b9791a;}
+  #preRunBack{padding:clamp(9px,2vh,14px) 14px;border-radius:13px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.22);color:#dcebff;font-size:clamp(11px,2.5vw,14px);letter-spacing:1.4px;white-space:nowrap;}
 
   #over{z-index:22;justify-content:center;background:rgba(6,10,18,.66);}
   .over-card{width:min(90vw,470px);max-height:100%;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:clamp(5px,1.3vh,11px);
@@ -279,31 +383,42 @@
   @media (orientation:landscape) and (max-height:560px){
     #garage{gap:5px;}
     .g-showcase{grid-template-columns:minmax(0,43%) minmax(0,1fr);grid-template-areas:"stage info" "stage actions";gap:5px 12px;align-items:center;}
-    .showcase-stage{grid-area:stage;height:clamp(102px,31vh,152px);--sc:.72;}
-    .sc-scale{transform:scale(.72);}
+    .showcase-stage{grid-area:stage;height:clamp(124px,35vh,176px);}
     .sc-info{grid-area:info;align-self:end;}
     .sc-actions{grid-area:actions;align-self:start;}
     .sc-stats{gap:3px;}
     .sc-actions{flex-wrap:nowrap;}
     #garageAction{min-height:clamp(36px,9vh,46px);padding:6px 12px;}
     #garageAdTrial{padding:7px 10px;}
-    #garageGrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));}
+    #garageGrid{grid-template-columns:repeat(auto-fill,minmax(142px,1fr));}
+    .pre-card{width:min(94vw,760px);gap:5px;padding:8px 14px;}
+    .pre-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+    .pre-note{display:none;}
+    .b-card{padding:5px 5px 6px;gap:2px;}
+    .b-icon{width:38px;height:30px;}
+    .b-desc{min-height:2.5em;}
+    .pre-title{font-size:16px;}
+    #preRunStart{padding:6px 12px;font-size:15px;}
+    #preRunBack{padding:6px 12px;}
   }
   @media (max-height:380px){
     #loading{gap:7px;}
     .brand{font-size:clamp(20px,5vw,38px);}
-    .logo{width:clamp(104px,31vh,160px);}
-    .load-logo{width:clamp(120px,31vh,170px);}
-    #menu .logo{width:clamp(96px,30vh,150px);}
+    .logo{width:clamp(104px,29vh,154px);}
+    .load-logo{width:clamp(114px,29vh,164px);}
+    #menu .logo{width:clamp(96px,27vh,146px);}
     .menu-mid{gap:4px;}
     .tag{font-size:9px;}
     #play{padding:7px 18px;font-size:clamp(17px,4vw,26px);}
     #menuGarage{padding:5px 22px;}
     .card{padding:5px 6px;}
-    .c-art{height:clamp(32px,10vh,46px);}
+    .c-art{height:clamp(48px,13.5vh,64px);}
     #garageGrid{gap:5px;}
     .over-card{gap:4px;padding:9px 16px;}
     #overDist{font-size:clamp(28px,8vh,46px);}
+    .pre-card{padding:8px 12px;gap:5px;}
+    .b-icon{width:36px;height:28px;}
+    .b-desc{min-height:2.4em;}
   }
 </style>
 </head>
@@ -312,7 +427,7 @@
 
 <div id="hud">
   <div class="hud-top">
-    <div class="hud-left"><div id="dist">0 m</div><div id="best">BEST 0 m</div></div>
+    <div class="hud-left"><div id="dist">0 m</div><div id="best">BEST 0 m</div><div id="boostTag" class="boost-tag hidden"></div></div>
     <div class="hud-right">
       <div id="coins">&#9679; 0</div>
       <button id="muteBtn" class="hud-btn" aria-label="Mute sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8c2 2 2 6 0 8M19 5c4 4 4 10 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -325,6 +440,7 @@
 <div id="controls" class="off">
   <button id="brakeBtn" class="ctrl" aria-label="Brake"><svg viewBox="0 0 24 24"><path d="M15 4 L7 12 L15 20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button id="gasBtn" class="ctrl" aria-label="Gas"><svg viewBox="0 0 24 24"><path d="M9 4 L17 12 L9 20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button id="turboBtn" class="empty" aria-label="Turbo"><span>TURBO</span><i><b id="turboFill"></b></i></button>
 </div>
 <div id="tapHint" class="tap-hint" style="display:none">TAP TO JUMP &#183; HOLD FOR HEIGHT</div>
 
@@ -334,33 +450,44 @@
     <div class="chip">&#9679; <b id="menuCoins">0</b></div>
   </div>
   <div class="menu-mid">
-    <svg class="logo" viewBox="0 0 200 130" aria-hidden="true">
+    <svg class="logo" viewBox="0 0 220 150" aria-hidden="true">
       <defs>
-        <linearGradient id="btSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd86e"/><stop offset=".5" stop-color="#ff9e4c"/><stop offset="1" stop-color="#e9583f"/></linearGradient>
-        <clipPath id="btClip"><rect x="10" y="10" width="180" height="110" rx="26"/></clipPath>
+        <linearGradient id="btSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd66b"/><stop offset=".48" stop-color="#ff9a4a"/><stop offset="1" stop-color="#e8553e"/></linearGradient>
+        <clipPath id="btClip"><circle cx="110" cy="75" r="55"/></clipPath>
       </defs>
-      <rect x="10" y="10" width="180" height="110" rx="26" fill="#132033"/>
+      <circle cx="110" cy="75" r="62" fill="#132033"/>
       <g clip-path="url(#btClip)">
-        <rect x="10" y="10" width="180" height="110" fill="url(#btSky)"/>
-        <circle class="logo-halo" cx="143" cy="45" r="27" fill="#fff3c4" opacity=".22"/>
-        <circle class="logo-sun" cx="143" cy="45" r="16" fill="#fff6d6"/>
-        <g class="logo-cloud" fill="#fff3c4" opacity=".2"><ellipse cx="58" cy="32" rx="18" ry="5"/><ellipse cx="76" cy="28" rx="11" ry="4"/></g>
-        <path d="M10 86 Q48 60 90 82 T190 74 V120 H10Z" fill="#8e362f" opacity=".85"/>
-        <path d="M10 98 Q58 78 104 94 T190 88 V120 H10Z" fill="#2a2038"/>
-        <path d="M10 108 Q66 96 122 104 T190 101 V120 H10Z" fill="#162033"/>
-        <path class="logo-trail" d="M20 77 H46 M28 68 H50" fill="none" stroke="#fff3c4" stroke-width="3" stroke-linecap="round" opacity=".5"/>
-        <g class="logo-wheel"><circle cx="64" cy="92" r="17" fill="none" stroke="#fff6e2" stroke-width="6"/><path d="M64 92 L64 79 M64 92 L54 86 M64 92 L55 101" stroke="#fff6e2" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><circle cx="64" cy="92" r="4" fill="#ffd24a"/></g>
-        <g class="logo-wheel"><circle cx="134" cy="92" r="17" fill="none" stroke="#fff6e2" stroke-width="6"/><path d="M134 92 L134 79 M134 92 L124 86 M134 92 L125 101" stroke="#fff6e2" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><circle cx="134" cy="92" r="4" fill="#ffd24a"/></g>
-        <path d="M64 92 L88 80 L112 80 L134 92 M88 80 L98 64 L116 66 L112 80 M116 66 L122 80" fill="none" stroke="#fff6e2" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M116 66 L134 92" stroke="#fff6e2" stroke-width="5" stroke-linecap="round"/>
-        <path d="M98 64 L116 66" stroke="#e8483a" stroke-width="7" stroke-linecap="round"/>
-        <path d="M116 66 L124 57" stroke="#132033" stroke-width="4" stroke-linecap="round"/>
-        <path d="M97 64 L112 53 L124 60" fill="none" stroke="#fff6e2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M98 64 L108 77 L102 88" fill="none" stroke="#fff6e2" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="120" cy="45" r="10" fill="#fff6e2"/>
-        <path d="M111 44 A10 10 0 0 1 129 42 L132 44 L127 47 Z" fill="#e8483a"/>
+        <rect x="54" y="20" width="112" height="110" fill="url(#btSky)"/>
+        <circle class="logo-halo" cx="145" cy="49" r="25" fill="#fff3c4" opacity=".22"/>
+        <circle class="logo-sun" cx="145" cy="49" r="14.5" fill="#fff6d6"/>
+        <path d="M131 49H159M133 54H157M136 59H154" stroke="#ffad55" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+        <g class="logo-cloud" fill="#fff3c4" opacity=".24"><ellipse cx="77" cy="38" rx="15" ry="4.2"/><ellipse cx="92" cy="34" rx="9" ry="3.2"/><ellipse cx="142" cy="34" rx="10" ry="3"/></g>
+        <path d="M52 97 L78 72 L96 89 L118 66 L141 92 L156 79 L170 88 V134 H52Z" fill="#7d3144" opacity=".9"/>
+        <path d="M52 108 Q82 91 112 103 T170 99 V134 H52Z" fill="#2a2038"/>
+        <path d="M52 117 Q92 107 132 114 T170 111 V134 H52Z" fill="#162033"/>
+        <path class="logo-trail" d="M59 114 Q84 102 111 112" fill="none" stroke="#ffe6b0" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+        <g class="logo-wheel">
+          <circle cx="88" cy="100" r="14" fill="none" stroke="#fff6e2" stroke-width="5"/>
+          <path d="M88 100V88M88 100L78 95M88 100L79 109M88 100L97 109M88 100L98 95" stroke="#fff6e2" stroke-width="1.4" stroke-linecap="round" opacity=".65"/>
+          <circle cx="88" cy="100" r="3.2" fill="#ffd24a"/>
+        </g>
+        <g class="logo-wheel">
+          <circle cx="132" cy="100" r="14" fill="none" stroke="#fff6e2" stroke-width="5"/>
+          <path d="M132 100V88M132 100L122 95M132 100L123 109M132 100L141 109M132 100L142 95" stroke="#fff6e2" stroke-width="1.4" stroke-linecap="round" opacity=".65"/>
+          <circle cx="132" cy="100" r="3.2" fill="#ffd24a"/>
+        </g>
+        <path d="M88 100 L101 86 L117 86 L132 100 M101 86 L107 76 L119 78 L117 86 M119 78 L123 88" fill="none" stroke="#fff6e2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M117 86 L132 100" stroke="#fff6e2" stroke-width="4.2" stroke-linecap="round"/>
+        <path d="M101 86 L117 86" stroke="#e8483a" stroke-width="5.6" stroke-linecap="round"/>
+        <path d="M119 78 L126 71" stroke="#132033" stroke-width="3.6" stroke-linecap="round"/>
+        <path d="M123 88 L108 72 L100 79" fill="none" stroke="#fff6e2" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M108 72 L103 87 L105 97" fill="none" stroke="#fff6e2" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="105" cy="66" r="6.8" fill="#fff6e2"/>
+        <path d="M98 65 A6.8 6.8 0 0 1 111 63 L114 66 L109 68 Z" fill="#e8483a"/>
+        <rect class="logo-sheen" x="-20" y="10" width="24" height="130" fill="#fff" opacity=".22"/>
       </g>
-      <rect x="10" y="10" width="180" height="110" rx="26" fill="none" stroke="#fff6e2" stroke-opacity=".18" stroke-width="2"/>
+      <circle cx="110" cy="75" r="62" fill="none" stroke="#fff6e2" stroke-opacity=".24" stroke-width="2.4"/>
+      <circle cx="110" cy="75" r="57.2" fill="none" stroke="#ffd24a" stroke-opacity=".32" stroke-width="1.2" stroke-dasharray="2 7" stroke-linecap="round"/>
     </svg>
     <div class="brand">BLOCKY TRAILS</div>
     <div class="tag">ENDLESS MOTO RUN</div>
@@ -376,7 +503,7 @@
   <div class="g-top">
     <div class="g-title">GARAGE</div>
     <div class="g-right">
-      <button id="adBonus" style="display:none">&#9654; +250</button>
+      <button id="adBonus" style="display:none">&#9654; +400</button>
       <div class="g-coins">&#9679; <span id="garageCoins">0</span></div>
       <button id="garageClose" aria-label="Close">&#10005;</button>
     </div>
@@ -384,6 +511,7 @@
   <div class="g-tabs">
     <button id="tabBikes" class="tab on">BIKES</button>
     <button id="tabSeasons" class="tab">SEASONS</button>
+    <button id="tabParts" class="tab">PARTS</button>
   </div>
   <div class="g-showcase">
     <div id="showcaseStage" class="showcase-stage bikes"></div>
@@ -398,6 +526,21 @@
     </div>
   </div>
   <div id="garageGrid"></div>
+</div>
+
+<div id="preRun" class="overlay hidden">
+  <div class="pre-card">
+    <div class="pre-head">
+      <div><div class="pre-kicker">NEXT RUN</div><div class="pre-title">PRE-RUN SETUP</div></div>
+      <div class="g-coins">&#9679; <span id="preRunCoins">0</span></div>
+    </div>
+    <div class="pre-note">Pick one booster for this run. Watch a quick ad or pay coins. Boosters are used up when the run starts.</div>
+    <div id="preRunList" class="pre-list"></div>
+    <div class="pre-actions">
+      <button id="preRunBack">BACK</button>
+      <button id="preRunStart">START RIDE</button>
+    </div>
+  </div>
 </div>
 
 <div id="over" class="overlay hidden">
@@ -416,33 +559,44 @@
 </div>
 
 <div id="loading">
-  <svg class="logo load-logo" viewBox="0 0 200 130" aria-hidden="true">
+  <svg class="logo load-logo" viewBox="0 0 220 150" aria-hidden="true">
     <defs>
-      <linearGradient id="btSky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd86e"/><stop offset=".5" stop-color="#ff9e4c"/><stop offset="1" stop-color="#e9583f"/></linearGradient>
-      <clipPath id="btClip2"><rect x="10" y="10" width="180" height="110" rx="26"/></clipPath>
+      <linearGradient id="btSky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd66b"/><stop offset=".48" stop-color="#ff9a4a"/><stop offset="1" stop-color="#e8553e"/></linearGradient>
+      <clipPath id="btClip2"><circle cx="110" cy="75" r="55"/></clipPath>
     </defs>
-    <rect x="10" y="10" width="180" height="110" rx="26" fill="#132033"/>
+    <circle cx="110" cy="75" r="62" fill="#132033"/>
     <g clip-path="url(#btClip2)">
-      <rect x="10" y="10" width="180" height="110" fill="url(#btSky2)"/>
-      <circle class="logo-halo" cx="143" cy="45" r="27" fill="#fff3c4" opacity=".22"/>
-      <circle class="logo-sun" cx="143" cy="45" r="16" fill="#fff6d6"/>
-      <g class="logo-cloud" fill="#fff3c4" opacity=".2"><ellipse cx="58" cy="32" rx="18" ry="5"/><ellipse cx="76" cy="28" rx="11" ry="4"/></g>
-      <path d="M10 86 Q48 60 90 82 T190 74 V120 H10Z" fill="#8e362f" opacity=".85"/>
-      <path d="M10 98 Q58 78 104 94 T190 88 V120 H10Z" fill="#2a2038"/>
-      <path d="M10 108 Q66 96 122 104 T190 101 V120 H10Z" fill="#162033"/>
-      <path class="logo-trail" d="M20 77 H46 M28 68 H50" fill="none" stroke="#fff3c4" stroke-width="3" stroke-linecap="round" opacity=".5"/>
-      <g class="logo-wheel"><circle cx="64" cy="92" r="17" fill="none" stroke="#fff6e2" stroke-width="6"/><path d="M64 92 L64 79 M64 92 L54 86 M64 92 L55 101" stroke="#fff6e2" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><circle cx="64" cy="92" r="4" fill="#ffd24a"/></g>
-      <g class="logo-wheel"><circle cx="134" cy="92" r="17" fill="none" stroke="#fff6e2" stroke-width="6"/><path d="M134 92 L134 79 M134 92 L124 86 M134 92 L125 101" stroke="#fff6e2" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><circle cx="134" cy="92" r="4" fill="#ffd24a"/></g>
-      <path d="M64 92 L88 80 L112 80 L134 92 M88 80 L98 64 L116 66 L112 80 M116 66 L122 80" fill="none" stroke="#fff6e2" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M116 66 L134 92" stroke="#fff6e2" stroke-width="5" stroke-linecap="round"/>
-      <path d="M98 64 L116 66" stroke="#e8483a" stroke-width="7" stroke-linecap="round"/>
-      <path d="M116 66 L124 57" stroke="#132033" stroke-width="4" stroke-linecap="round"/>
-      <path d="M97 64 L112 53 L124 60" fill="none" stroke="#fff6e2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M98 64 L108 77 L102 88" fill="none" stroke="#fff6e2" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="120" cy="45" r="10" fill="#fff6e2"/>
-      <path d="M111 44 A10 10 0 0 1 129 42 L132 44 L127 47 Z" fill="#e8483a"/>
+      <rect x="54" y="20" width="112" height="110" fill="url(#btSky2)"/>
+      <circle class="logo-halo" cx="145" cy="49" r="25" fill="#fff3c4" opacity=".22"/>
+      <circle class="logo-sun" cx="145" cy="49" r="14.5" fill="#fff6d6"/>
+      <path d="M131 49H159M133 54H157M136 59H154" stroke="#ffad55" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+      <g class="logo-cloud" fill="#fff3c4" opacity=".24"><ellipse cx="77" cy="38" rx="15" ry="4.2"/><ellipse cx="92" cy="34" rx="9" ry="3.2"/><ellipse cx="142" cy="34" rx="10" ry="3"/></g>
+      <path d="M52 97 L78 72 L96 89 L118 66 L141 92 L156 79 L170 88 V134 H52Z" fill="#7d3144" opacity=".9"/>
+      <path d="M52 108 Q82 91 112 103 T170 99 V134 H52Z" fill="#2a2038"/>
+      <path d="M52 117 Q92 107 132 114 T170 111 V134 H52Z" fill="#162033"/>
+      <path class="logo-trail" d="M59 114 Q84 102 111 112" fill="none" stroke="#ffe6b0" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+      <g class="logo-wheel">
+        <circle cx="88" cy="100" r="14" fill="none" stroke="#fff6e2" stroke-width="5"/>
+        <path d="M88 100V88M88 100L78 95M88 100L79 109M88 100L97 109M88 100L98 95" stroke="#fff6e2" stroke-width="1.4" stroke-linecap="round" opacity=".65"/>
+        <circle cx="88" cy="100" r="3.2" fill="#ffd24a"/>
+      </g>
+      <g class="logo-wheel">
+        <circle cx="132" cy="100" r="14" fill="none" stroke="#fff6e2" stroke-width="5"/>
+        <path d="M132 100V88M132 100L122 95M132 100L123 109M132 100L141 109M132 100L142 95" stroke="#fff6e2" stroke-width="1.4" stroke-linecap="round" opacity=".65"/>
+        <circle cx="132" cy="100" r="3.2" fill="#ffd24a"/>
+      </g>
+      <path d="M88 100 L101 86 L117 86 L132 100 M101 86 L107 76 L119 78 L117 86 M119 78 L123 88" fill="none" stroke="#fff6e2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M117 86 L132 100" stroke="#fff6e2" stroke-width="4.2" stroke-linecap="round"/>
+      <path d="M101 86 L117 86" stroke="#e8483a" stroke-width="5.6" stroke-linecap="round"/>
+      <path d="M119 78 L126 71" stroke="#132033" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M123 88 L108 72 L100 79" fill="none" stroke="#fff6e2" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M108 72 L103 87 L105 97" fill="none" stroke="#fff6e2" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="105" cy="66" r="6.8" fill="#fff6e2"/>
+      <path d="M98 65 A6.8 6.8 0 0 1 111 63 L114 66 L109 68 Z" fill="#e8483a"/>
+      <rect class="logo-sheen" x="-20" y="10" width="24" height="130" fill="#fff" opacity=".22"/>
     </g>
-    <rect x="10" y="10" width="180" height="110" rx="26" fill="none" stroke="#fff6e2" stroke-opacity=".18" stroke-width="2"/>
+    <circle cx="110" cy="75" r="62" fill="none" stroke="#fff6e2" stroke-opacity=".24" stroke-width="2.4"/>
+    <circle cx="110" cy="75" r="57.2" fill="none" stroke="#ffd24a" stroke-opacity=".32" stroke-width="1.2" stroke-dasharray="2 7" stroke-linecap="round"/>
   </svg>
   <div class="brand">BLOCKY TRAILS</div>
   <div class="tag">ENDLESS MOTO RUN</div>
@@ -500,13 +654,14 @@ window.addEventListener('error', function () {
 
   var CONFIG = {
     R: 10.8, halfBase: 21.6, wheelDrop: 7.2,
-    G: 1500,
-    DRIVE: 880, BRAKE: 1180,
-    MAX_FWD: 760, MAX_BACK: 190, DRAG: 0.26,
-    SETTLE_K: 0.16, SETTLE_DAMP: 3.2,
+    G: 1050,
+    DRIVE: 900, BRAKE: 1180,
+    MAX_FWD: 770, MAX_BACK: 190, DRAG: 0.24,
+    SETTLE_K: 0.13, SETTLE_DAMP: 2.5,
     AIR_SPIN: 20, MAX_OMEGA: 10,
-    JUMP: 630, COYOTE: 0.11, JUMP_HOLD: 0.20, JUMP_HOLD_G: 0.55,
-    RESTITUTION: 0.05,
+    JUMP: 590, COYOTE: 0.12, JUMP_HOLD: 0.22, JUMP_HOLD_G: 0.54,
+    TURBO_ACCEL: 1080, TURBO_TOP: 1.22,
+    RESTITUTION: 0.06,
     M: 1, I: 300
   };
 
@@ -873,6 +1028,7 @@ window.addEventListener('error', function () {
     mods = mods || {};
     return {
       power: mods.power || 1, top: mods.top || 1, jump: mods.jump || 1,
+      grip: mods.grip || 1, air: mods.air || 1, soft: mods.soft || 0,
       jumpHeld: false, justJumped: false, coyote: 0, jumpT: 0, airSpin: 0,
       pos: { x: g.x, y: g.y - CONFIG.R - CONFIG.wheelDrop },
       vel: { x: 0, y: 0 },
@@ -915,23 +1071,33 @@ window.addEventListener('error', function () {
 
     b.vel.y += gRate * dt;
 
+    var grip = b.grip || 1;
+    var soft = b.soft || 0;
+    var turbo = !!input.turbo;
     if (b.grounded) {
-      if (input.gas) b.vel.x += C.DRIVE * (b.power || 1) * dt;
-      else if (input.brake) b.vel.x -= C.BRAKE * dt;
+      if (input.gas) b.vel.x += C.DRIVE * (b.power || 1) * grip * dt;
+      else if (input.brake) b.vel.x -= C.BRAKE * grip * dt;
       else b.vel.x -= b.vel.x * C.DRAG * dt;
+      if (turbo) b.vel.x += C.TURBO_ACCEL * (b.power || 1) * dt;
       var target = Math.atan(stage.groundSlope(b.pos.x));
       if (input.gas) target -= 0.055 * (b.power || 1);
       else if (input.brake) target += 0.05;
-      b.omega += wrap(target - b.theta) * C.SETTLE_K;
-      b.omega -= b.omega * C.SETTLE_DAMP * dt;
+      var settleK = C.SETTLE_K / (1 + 0.08 * soft);
+      var settleDamp = C.SETTLE_DAMP / (1 + 0.06 * soft);
+      b.omega += wrap(target - b.theta) * settleK;
+      b.omega -= b.omega * settleDamp * dt;
     } else {
-      if (input.gas) { b.omega -= C.AIR_SPIN * dt; b.airSpin -= dt; }
-      if (input.brake) { b.omega += C.AIR_SPIN * dt; b.airSpin += dt; }
+      var spin = C.AIR_SPIN * (b.air || 1);
+      if (input.gas) { b.omega -= spin * dt; b.airSpin -= dt; }
+      if (input.brake) { b.omega += spin * dt; b.airSpin += dt; }
+      if (turbo) b.vel.x += C.TURBO_ACCEL * 0.5 * dt;
       b.omega -= b.omega * (input.gas || input.brake ? 0.25 : 1.6) * dt;
     }
 
-    b.vel.x = clamp(b.vel.x, -C.MAX_BACK, C.MAX_FWD * (b.top || 1));
-    b.omega = clamp(b.omega, -C.MAX_OMEGA, C.MAX_OMEGA);
+    var topLimit = C.MAX_FWD * (b.top || 1) * (turbo ? C.TURBO_TOP : 1);
+    var maxOm = C.MAX_OMEGA * (1 + 0.06 * Math.max(0, (b.air || 1) - 1));
+    b.vel.x = clamp(b.vel.x, -C.MAX_BACK, topLimit);
+    b.omega = clamp(b.omega, -maxOm, maxOm);
 
     b.theta += b.omega * dt;
     b.pos.x += b.vel.x * dt;
@@ -982,10 +1148,11 @@ window.addEventListener('error', function () {
       var gapAhead = gy1 === null;
       var dropAhead = gapAhead ? 120 : (gy1 - gy0) - stage.groundSlope(b.pos.x) * dir * look;
       var conv = dropAhead / look;
-      if (conv > 0.065 || gapAhead) {
-        var pop = clamp(speed * Math.max(0, conv - 0.035) * 0.9 + (gapAhead ? speed * 0.14 : 0), 70, 290);
+      if (conv > 0.045 || gapAhead) {
+        var pop = clamp(speed * Math.max(0, conv - 0.02) * 1.0 + (gapAhead ? speed * 0.16 : 0), 80, 310);
+        pop *= (1 + 0.05 * soft);
         b.vel.y -= pop;
-        b.omega = clamp(b.omega - 0.9 * dir, -1.8, 1.8);
+        b.omega = clamp(b.omega - 0.85 * dir, -2.0, 2.0);
         b.grounded = false;
         b.coyote = 0;
         b.launchCool = 0.22;
@@ -1020,30 +1187,30 @@ window.addEventListener('error', function () {
 
   var BIKES = [
     { name: 'TRAIL', cost: 0, chassis: 0, speed: 1.00, accel: 1.00, jump: 1.00, tint: 0xffffff, hue: 0 },
-    { name: 'DUNE', cost: 750, chassis: 5, speed: 1.04, accel: 1.08, jump: 1.03, tint: 0xffffff, hue: 0 },
-    { name: 'RUSTLER', cost: 1600, chassis: 1, speed: 1.02, accel: 1.12, jump: 1.04, tint: 0xffffff, hue: 0 },
-    { name: 'VIPER', cost: 2800, chassis: 2, speed: 1.08, accel: 1.13, jump: 1.05, tint: 0xffffff, hue: 0 },
-    { name: 'STORM', cost: 4200, chassis: 3, speed: 1.11, accel: 1.17, jump: 1.07, tint: 0xffffff, hue: 0 },
-    { name: 'BLAZE', cost: 6000, chassis: 6, speed: 1.13, accel: 1.21, jump: 1.06, tint: 0xffe2c4, hue: -12 },
-    { name: 'EMBER', cost: 8500, chassis: 7, speed: 1.16, accel: 1.25, jump: 1.09, tint: 0xffffff, hue: 0 },
-    { name: 'FROST', cost: 12000, chassis: 4, speed: 1.14, accel: 1.23, jump: 1.14, tint: 0xbfe8ff, hue: 170 },
-    { name: 'MONSOON', cost: 16500, chassis: 5, speed: 1.19, accel: 1.27, jump: 1.12, tint: 0xb8ffd8, hue: 95 },
-    { name: 'TITAN', cost: 22000, chassis: 1, speed: 1.21, accel: 1.33, jump: 1.12, tint: 0xffcf8a, hue: 20 },
-    { name: 'PHANTOM', cost: 30000, chassis: 7, speed: 1.27, accel: 1.28, jump: 1.17, tint: 0xc9b0ff, hue: 260 },
-    { name: 'APEX', cost: 42000, chassis: 0, speed: 1.32, accel: 1.36, jump: 1.21, tint: 0xffd24a, hue: 45 }
+    { name: 'DUNE', cost: 3200, chassis: 5, speed: 1.04, accel: 1.08, jump: 1.03, tint: 0xffffff, hue: 0 },
+    { name: 'RUSTLER', cost: 7000, chassis: 1, speed: 1.02, accel: 1.12, jump: 1.04, tint: 0xffffff, hue: 0 },
+    { name: 'VIPER', cost: 12500, chassis: 2, speed: 1.08, accel: 1.13, jump: 1.05, tint: 0xffffff, hue: 0 },
+    { name: 'STORM', cost: 19000, chassis: 3, speed: 1.11, accel: 1.17, jump: 1.07, tint: 0xffffff, hue: 0 },
+    { name: 'BLAZE', cost: 28000, chassis: 6, speed: 1.13, accel: 1.21, jump: 1.06, tint: 0xffe2c4, hue: -12 },
+    { name: 'EMBER', cost: 40000, chassis: 7, speed: 1.16, accel: 1.25, jump: 1.09, tint: 0xffffff, hue: 0 },
+    { name: 'FROST', cost: 55000, chassis: 4, speed: 1.14, accel: 1.23, jump: 1.14, tint: 0xbfe8ff, hue: 170 },
+    { name: 'MONSOON', cost: 75000, chassis: 5, speed: 1.19, accel: 1.27, jump: 1.12, tint: 0xb8ffd8, hue: 95 },
+    { name: 'TITAN', cost: 100000, chassis: 1, speed: 1.21, accel: 1.33, jump: 1.12, tint: 0xffcf8a, hue: 20 },
+    { name: 'PHANTOM', cost: 135000, chassis: 7, speed: 1.27, accel: 1.28, jump: 1.17, tint: 0xc9b0ff, hue: 260 },
+    { name: 'APEX', cost: 180000, chassis: 0, speed: 1.32, accel: 1.36, jump: 1.21, tint: 0xffd24a, hue: 45 }
   ];
   var LEGACY_BIKES = ['TRAIL', 'DUNE', 'STORM', 'EMBER'];
   var SEASONS = [
     { name: 'DESERT', cost: 0, theme: 0 },
-    { name: 'CITY', cost: 1000, theme: 1 },
-    { name: 'LAVA', cost: 2600, theme: 2 },
-    { name: 'SNOW', cost: 5600, theme: 3 },
-    { name: 'CANYON', cost: 8500, theme: 4 },
-    { name: 'COAST', cost: 12000, theme: 5 },
-    { name: 'BLOSSOM', cost: 16000, theme: 7 },
-    { name: 'AUTUMN', cost: 21000, theme: 8 },
-    { name: 'STORM', cost: 27000, theme: 6 },
-    { name: 'GLACIER', cost: 35000, theme: 9 }
+    { name: 'CITY', cost: 4500, theme: 1 },
+    { name: 'LAVA', cost: 10000, theme: 2 },
+    { name: 'SNOW', cost: 20000, theme: 3 },
+    { name: 'CANYON', cost: 33000, theme: 4 },
+    { name: 'COAST', cost: 50000, theme: 5 },
+    { name: 'BLOSSOM', cost: 70000, theme: 7 },
+    { name: 'AUTUMN', cost: 95000, theme: 8 },
+    { name: 'STORM', cost: 125000, theme: 6 },
+    { name: 'GLACIER', cost: 165000, theme: 9 }
   ];
   var BIKE_TRAITS = ['ALL-ROUNDER', 'HEAVY DUTY', 'DIRT SPRINT', 'STREET SPORT', 'ICE RUNNER', 'RALLY', 'CRUISER', 'STEALTH'];
   var WEATHERS = {
@@ -1059,7 +1226,21 @@ window.addEventListener('error', function () {
     glacier: { label: 'FROST FALL', kind: 'frost', color: '#eaffff', color2: '#bfe6ff' }
   };
   var MILESTONES = [100, 250, 500, 750, 1000, 1500, 2000, 3000, 4000, 5000, 7500, 10000, 15000, 20000];
-  var REVIVE_COINS = 250;
+  var REVIVE_COINS = 500;
+  var AD_COINS = 400;
+  var PARTS = [
+    { id: 'engine', name: 'ENGINE', desc: 'MORE POWER & TOP SPEED', max: 4, costs: [3000, 6500, 13000, 26000], color: '#ffb15c' },
+    { id: 'turbo', name: 'TURBO', desc: 'FASTER CHARGE & LONGER BOOST', max: 4, costs: [2600, 5800, 12000, 24000], color: '#ff7b5a' },
+    { id: 'suspension', name: 'SUSPENSION', desc: 'SOFTER LANDINGS & LOOSER RIDE', max: 4, costs: [2400, 5200, 10500, 21000], color: '#8fe0c0' },
+    { id: 'tires', name: 'TIRES', desc: 'BETTER GRIP & AIR SPIN', max: 4, costs: [2000, 4400, 9000, 18000], color: '#9fd4ff' },
+    { id: 'magnet', name: 'MAGNET', desc: 'WIDER COIN PICKUP RANGE', max: 4, costs: [1600, 3600, 7400, 15000], color: '#ffe27a' }
+  ];
+  var BOOSTERS = [
+    { id: 'turbo', name: 'QUICK TURBO', desc: 'Start with a full turbo tank', coins: 600, color: '#ffb15c' },
+    { id: 'magnet', name: 'COIN MAGNET', desc: 'Bigger pickup range all run', coins: 450, color: '#9fd4ff' },
+    { id: 'air', name: 'AIR MASTER', desc: 'More jump, spin and control', coins: 500, color: '#ffd07a' },
+    { id: 'shield', name: 'SAVE SHIELD', desc: 'Survive one crash per run', coins: 800, color: '#8fe0a8' }
+  ];
 
   function col(hex) { return parseInt(hex.slice(1), 16); }
   function milestoneTarget(i) {
@@ -1082,12 +1263,19 @@ window.addEventListener('error', function () {
   }
   function normalizeSave(s) {
     s = s || {};
+    var parts = [], pi;
+    for (pi = 0; pi < PARTS.length; pi++) {
+      var pv = Array.isArray(s.parts) ? (s.parts[pi] | 0) : 0;
+      parts.push(Math.max(0, Math.min(PARTS[pi].max, pv)));
+    }
     var ownedBikes = cleanOwned(s.ownedBikes, BIKES.length);
     var ownedSeasons = cleanOwned(s.ownedSeasons, SEASONS.length);
     var bi = s.bike | 0;
     if (ownedBikes.indexOf(bi) < 0) bi = 0;
     var si = s.season | 0;
     if (ownedSeasons.indexOf(si) < 0) si = 0;
+    var pb = null;
+    for (var bj = 0; bj < BOOSTERS.length; bj++) if (s.pendingBooster === BOOSTERS[bj].id) pb = BOOSTERS[bj].id;
     return {
       best: Math.max(0, s.best | 0),
       bank: Math.max(0, s.bank | 0),
@@ -1096,6 +1284,8 @@ window.addEventListener('error', function () {
       ownedBikes: ownedBikes,
       ownedSeasons: ownedSeasons,
       runs: Math.max(0, s.runs | 0),
+      parts: parts,
+      pendingBooster: pb,
       muted: !!s.muted
     };
   }
@@ -1425,13 +1615,17 @@ window.addEventListener('error', function () {
     var s = loadSave();
     this.best = s.best; this.bank = s.bank; this.bikeIndex = s.bike; this.seasonIndex = s.season;
     this.ownedBikes = s.ownedBikes; this.ownedSeasons = s.ownedSeasons; this.runs = s.runs;
+    this.parts = s.parts || PARTS.map(function () { return 0; });
+    this.pendingBooster = s.pendingBooster || null; this.runBooster = null; this.shieldUsed = false;
+    this.turboMax = 1; this.turboCharge = 0.2; this.padTurbo = false; this.keyTurbo = false;
+    this.runMods = null; this.preRunOpen = false; this.preRunFrom = 'menu'; this.partPreview = 0;
     this.state = 'menu';
     this.acc = 0; this.airRot = 0; this.prevAir = 0; this.flips = 0;
     this.maxX = 120; this.checkpoint = 120; this.runCoins = 0; this.coinPickups = 0;
     this.milestoneIdx = 0; this.beatBest = false; this.revived = false;
     this.ptrs = new Map(); this.pointerGas = false; this.pointerBrake = false;
     this.keyGas = false; this.keyBrake = false; this.keyJump = false;
-    this.padGas = false; this.padBrake = false; this.padJump = false;
+    this.padGas = false; this.padBrake = false; this.padJump = false; this.padTurbo = false;
     this.jumpBuf = 0; this.trialBike = -1; this.runBikeIndex = this.bikeIndex;
     this.runDoubled = false; this.doubledAmount = 0; this.perfects = 0; this.dustT = 0;
     this.previewKind = 'bikes'; this.previewIndex = this.bikeIndex;
@@ -1450,7 +1644,7 @@ window.addEventListener('error', function () {
     try { if (this.sound && this.sound.add && AU.music) this.music = this.sound.add('music', { loop: true, volume: 0 }); } catch (e) { this.music = null; }
 
     this.seed = (Math.random() * 1e9) | 0;
-    this.newRun();
+    this.newRun(false);
     this.state = 'menu';
     this.showMenu('start');
     window.__ride = this;
@@ -1483,9 +1677,27 @@ window.addEventListener('error', function () {
     return BIKES[idx] || BIKES[0];
   };
 
+  Ride.prototype.partLevel = function (i) {
+    return (this.parts && this.parts[i]) ? Math.max(0, Math.min(PARTS[i] ? PARTS[i].max : 4, this.parts[i] | 0)) : 0;
+  };
+
   Ride.prototype.bikeMods = function () {
     var bk = this.runBike();
-    return { power: bk.accel, top: bk.speed, jump: bk.jump };
+    var pl = this.parts || [0, 0, 0, 0, 0];
+    var eng = pl[0] | 0, turb = pl[1] | 0, susp = pl[2] | 0, tires = pl[3] | 0, mag = pl[4] | 0;
+    var airBoost = this.runBooster === 'air';
+    var magBoost = this.runBooster === 'magnet';
+    return {
+      power: bk.accel * (1 + 0.045 * eng) * (airBoost ? 1.08 : 1),
+      top: bk.speed * (1 + 0.03 * eng),
+      jump: bk.jump * (1 + 0.02 * susp) * (airBoost ? 1.08 : 1),
+      grip: 1 + 0.055 * tires,
+      air: (1 + 0.10 * tires) * (airBoost ? 1.35 : 1),
+      soft: susp + (airBoost ? 0.7 : 0),
+      magnet: (1 + 0.18 * mag) * (magBoost ? 2.1 : 1),
+      turboGain: 1 + 0.18 * turb,
+      turboDrain: 1 / (1 + 0.16 * turb)
+    };
   };
 
   Ride.prototype.applyBikeSprite = function (bk) {
@@ -1495,13 +1707,26 @@ window.addEventListener('error', function () {
     else this.chassis.clearTint();
   };
 
-  Ride.prototype.newRun = function () {
+  Ride.prototype.newRun = function (consumeBooster) {
+    if (consumeBooster !== false) {
+      var hadPending = !!this.pendingBooster;
+      this.runBooster = this.pendingBooster || null;
+      this.pendingBooster = null;
+      this.shieldUsed = false;
+      this.turboCharge = this.runBooster === 'turbo' ? 1 : 0.2;
+      if (hadPending) this.save();
+    } else {
+      this.shieldUsed = false;
+      this.turboCharge = 0.2;
+    }
+    this.padTurbo = false; this.keyTurbo = false;
+    this._ht = -1; this._htc = '';
     this.runCoins = 0; this.coinPickups = 0; this.checkpoint = 120; this.maxX = 120;
     this.milestoneIdx = 0; this.beatBest = false; this.revived = false;
     this.flips = 0; this.airRot = 0; this.prevAir = 0; this.crashT = 0; this.acc = 0;
     this.runDoubled = false; this.doubledAmount = 0; this.perfects = 0; this.dustT = 0; this.jumpBuf = 0;
-    this.padGas = this.padBrake = this.padJump = false;
-    this.keyGas = this.keyBrake = this.keyJump = false;
+    this.padGas = this.padBrake = this.padJump = false; this.padTurbo = false;
+    this.keyGas = this.keyBrake = this.keyJump = false; this.keyTurbo = false;
     this.pointerGas = this.pointerBrake = false;
     if (this.ptrs) this.ptrs.clear();
     if (this.tapPtrs) this.tapPtrs.clear();
@@ -1536,7 +1761,8 @@ window.addEventListener('error', function () {
     this.trialBike = -1;
     var bk = BIKES[this.runBikeIndex] || BIKES[0];
     this.applyBikeSprite(bk);
-    this.bike = P.createBike(120, this.stage, this.bikeMods());
+    this.runMods = this.bikeMods();
+    this.bike = P.createBike(120, this.stage, this.runMods);
 
     var cam = this.cameras.main;
     cam.setBounds(0, -700, Math.ceil(this.stage.length + 900), 2800);
@@ -1592,7 +1818,8 @@ window.addEventListener('error', function () {
     return {
       gas: this.pointerGas || this.keyGas || this.padGas,
       brake: this.pointerBrake || this.keyBrake || this.padBrake,
-      jump: this.keyJump || this.padJump || this.jumpBuf > 0
+      jump: this.keyJump || this.padJump || this.jumpBuf > 0,
+      turbo: (this.padTurbo || this.keyTurbo) && this.turboCharge > 0.001
     };
   };
 
@@ -1636,20 +1863,22 @@ window.addEventListener('error', function () {
         self.unlockAudio();
         if (!e.repeat && !self.keyJump && self.state === 'ride') { self.jumpBuf = 0.14; self.hideTapHint(); }
         self.keyJump = true;
-      } else gameKey = false;
+      } else if (c === 'ShiftLeft' || c === 'ShiftRight' || c === 'KeyX') self.keyTurbo = true;
+      else gameKey = false;
       if (gameKey) e.preventDefault();
       if (e.repeat) return;
       if (c === 'Escape' || c === 'KeyP') {
         if (self.state === 'ride') self.pauseGame();
         else if (self.state === 'paused') self.startOrResume();
-      } else if (c === 'Enter' && self.state === 'menu') self.startOrResume();
-      else if (c === 'KeyR' && self.state === 'over') self.retryRun();
+      } else if (c === 'Enter' && self.state === 'menu') self.onPlayClick();
+      else if (c === 'KeyR' && self.state === 'over') self.onRetryClick();
     });
     window.addEventListener('keyup', function (e) {
       var c = e.code || e.key;
       if (c === 'ArrowRight' || c === 'KeyD') self.keyGas = false;
       else if (c === 'ArrowLeft' || c === 'KeyA') self.keyBrake = false;
       else if (c === 'Space' || c === 'ArrowUp' || c === 'KeyW') self.keyJump = false;
+      else if (c === 'ShiftLeft' || c === 'ShiftRight' || c === 'KeyX') self.keyTurbo = false;
     });
     window.addEventListener('blur', function () { self.clearInput(); });
   };
@@ -1706,9 +1935,10 @@ window.addEventListener('error', function () {
         var sr = Math.min(1.45, Math.abs(b.vel.x) / 760);
         var gas = this.pointerGas || this.keyGas || this.padGas;
         var brake = this.pointerBrake || this.keyBrake || this.padBrake;
-        f = 48 + sr * 108 + (gas ? 26 : 0) + (b.grounded ? 0 : 16);
-        ff = 260 + sr * 1150 + (gas ? 520 : 0);
-        gain = 0.020 + sr * 0.020 + (gas ? 0.038 : 0) + (brake ? 0.010 : 0);
+        var turboOn = (this.padTurbo || this.keyTurbo) && this.turboCharge > 0.001 && this.state === 'ride';
+        f = 48 + sr * 108 + (gas ? 26 : 0) + (b.grounded ? 0 : 16) + (turboOn ? 24 : 0);
+        ff = 260 + sr * 1150 + (gas ? 520 : 0) + (turboOn ? 760 : 0);
+        gain = 0.020 + sr * 0.020 + (gas ? 0.038 : 0) + (brake ? 0.010 : 0) + (turboOn ? 0.030 : 0);
         if (!b.grounded) gain *= 0.72;
       }
       e.o1.frequency.setTargetAtTime(f, now, 0.055);
@@ -1807,9 +2037,11 @@ window.addEventListener('error', function () {
     this.dom = {
       hud: id('hud'), dist: id('dist'), best: id('best'), coins: id('coins'), pauseBtn: id('pauseBtn'), muteBtn: id('muteBtn'),
       controls: id('controls'), brakeBtn: id('brakeBtn'), gasBtn: id('gasBtn'), tapHint: id('tapHint'),
+      turboBtn: id('turboBtn'), turboFill: id('turboFill'), boostTag: id('boostTag'),
+      preRun: id('preRun'), preRunCoins: id('preRunCoins'), preRunList: id('preRunList'), preRunBack: id('preRunBack'), preRunStart: id('preRunStart'),
       menu: id('menu'), menuBest: id('menuBest'), menuCoins: id('menuCoins'), play: id('play'), menuGarage: id('menuGarage'),
       garage: id('garage'), garageCoins: id('garageCoins'), garageGrid: id('garageGrid'), garageClose: id('garageClose'),
-      tabBikes: id('tabBikes'), tabSeasons: id('tabSeasons'), adBonus: id('adBonus'),
+      tabBikes: id('tabBikes'), tabSeasons: id('tabSeasons'), tabParts: id('tabParts'), adBonus: id('adBonus'),
       showcaseStage: id('showcaseStage'), showcaseName: id('showcaseName'), showcaseBadge: id('showcaseBadge'),
       showcaseStats: id('showcaseStats'), showcaseNote: id('showcaseNote'), garageAction: id('garageAction'), garageAdTrial: id('garageAdTrial'),
       over: id('over'), overBadge: id('overBadge'), overDist: id('overDist'), overCoins: id('overCoins'),
@@ -1817,20 +2049,28 @@ window.addEventListener('error', function () {
       toast: id('toast')
     };
 
-    this.dom.play.addEventListener('click', function () { self.startOrResume(); });
+    this.dom.play.addEventListener('click', function () { self.onPlayClick(); });
     this.dom.menuGarage.addEventListener('click', function () { self.openGarage('menu'); });
     this.dom.pauseBtn.addEventListener('click', function () { self.pauseGame(); });
     if (this.dom.muteBtn) this.dom.muteBtn.addEventListener('click', function () { self.toggleSound(); });
-    this.dom.retry.addEventListener('click', function () { self.retryRun(); });
+    this.dom.retry.addEventListener('click', function () { self.onRetryClick(); });
     this.dom.overGarage.addEventListener('click', function () { self.openGarage('over'); });
     this.dom.revive.addEventListener('click', function () { self.reviveRun(); });
     if (this.dom.doubleCoins) this.dom.doubleCoins.addEventListener('click', function () { self.watchDoubleCoins(); });
     this.dom.garageClose.addEventListener('click', function () { self.closeGarage(); });
     this.dom.tabBikes.addEventListener('click', function () { self.switchGarageTab('bikes'); });
     this.dom.tabSeasons.addEventListener('click', function () { self.switchGarageTab('seasons'); });
+    if (this.dom.tabParts) this.dom.tabParts.addEventListener('click', function () { self.switchGarageTab('parts'); });
     this.dom.adBonus.addEventListener('click', function () { self.watchAdCoins(); });
     if (this.dom.garageAction) this.dom.garageAction.addEventListener('click', function () { self.garageAction(); });
     if (this.dom.garageAdTrial) this.dom.garageAdTrial.addEventListener('click', function () { self.watchAdTrial(); });
+    if (this.dom.preRunBack) this.dom.preRunBack.addEventListener('click', function () { self.closePreRun(); });
+    if (this.dom.preRunStart) this.dom.preRunStart.addEventListener('click', function () { self.startFromPreRun(); });
+    if (this.dom.preRunList) this.dom.preRunList.addEventListener('click', function (e) {
+      var t = e.target, buy = (t && t.closest) ? t.closest('[data-buy]') : null;
+      if (!buy) return;
+      self.buyBooster(buy.getAttribute('data-buy'), buy.getAttribute('data-via') === 'ad', buy);
+    });
     if (this.dom.showcaseStage) {
       this.dom.showcaseStage.addEventListener('click', function () { self.triggerFlip(); });
       this.dom.showcaseStage.addEventListener('animationend', function (e) {
@@ -1855,6 +2095,7 @@ window.addEventListener('error', function () {
     }
     hold(this.dom.brakeBtn, function () { self.padBrake = true; }, function () { self.padBrake = false; });
     hold(this.dom.gasBtn, function () { self.padGas = true; }, function () { self.padGas = false; });
+    hold(this.dom.turboBtn, function () { self.padTurbo = true; }, function () { self.padTurbo = false; });
     this.updateMuteButton();
   };
 
@@ -1865,7 +2106,8 @@ window.addEventListener('error', function () {
 
   Ride.prototype.showMenu = function (mode) {
     if (mode === 'pause') this.state = 'paused';
-    this.garageOpen = false;
+    this.garageOpen = false; this.preRunOpen = false;
+    if (this.dom.preRun) this.dom.preRun.classList.add('hidden');
     this.dom.over.classList.add('hidden');
     this.dom.garage.classList.add('hidden');
     this.dom.menu.classList.remove('hidden');
@@ -1889,6 +2131,15 @@ window.addEventListener('error', function () {
       this.dom.tapHint.style.display = 'none';
       this.tapHintSeen = true;
     }
+  };
+
+  Ride.prototype.onPlayClick = function () {
+    if (this.state === 'paused') this.startOrResume();
+    else if (this.state === 'menu') this.openPreRun('menu');
+  };
+
+  Ride.prototype.onRetryClick = function () {
+    if (this.state === 'over') this.openPreRun('over');
   };
 
   Ride.prototype.startOrResume = function () {
@@ -1993,9 +2244,9 @@ window.addEventListener('error', function () {
     if (from === 'over') this.dom.over.classList.add('hidden');
     else this.dom.menu.classList.add('hidden');
     this.dom.garage.classList.remove('hidden');
-    if (this.garageTab !== 'bikes' && this.garageTab !== 'seasons') this.garageTab = 'bikes';
+    if (this.garageTab !== 'bikes' && this.garageTab !== 'seasons' && this.garageTab !== 'parts') this.garageTab = 'bikes';
     this.previewKind = this.garageTab;
-    this.previewIndex = this.garageTab === 'bikes' ? this.bikeIndex : this.seasonIndex;
+    this.previewIndex = this.garageTab === 'bikes' ? this.bikeIndex : this.garageTab === 'seasons' ? this.seasonIndex : (this.partPreview | 0);
     this.unlockAudio();
     this.playSfx('ui');
     this.renderGarage(false);
@@ -2020,7 +2271,7 @@ window.addEventListener('error', function () {
     if (this.garageTab === kind) return;
     this.garageTab = kind;
     this.previewKind = kind;
-    this.previewIndex = kind === 'bikes' ? this.bikeIndex : this.seasonIndex;
+    this.previewIndex = kind === 'bikes' ? this.bikeIndex : kind === 'seasons' ? this.seasonIndex : (this.partPreview | 0);
     this.playSfx('ui');
     this.renderGarage(true);
   };
@@ -2028,6 +2279,7 @@ window.addEventListener('error', function () {
   Ride.prototype.selectGarage = function (kind, i) {
     this.previewKind = kind;
     this.previewIndex = i;
+    if (kind === 'parts') this.partPreview = i;
     this.playSfx('ui');
     this.renderGarage(true);
   };
@@ -2045,25 +2297,267 @@ window.addEventListener('error', function () {
   };
 
   Ride.prototype.seasonMiniSvg = function (th) {
-    return '<svg class="c-season" viewBox="0 0 120 48" preserveAspectRatio="none" aria-hidden="true">' +
-      '<rect width="120" height="48" fill="' + th.sky[0] + '"/>' +
-      '<rect y="12" width="120" height="36" fill="' + th.sky[1] + '"/>' +
-      '<circle cx="88" cy="15" r="9" fill="' + th.sun + '"/>' +
-      '<path d="M0 39 L20 24 L38 35 L60 19 L84 37 L102 27 L120 37 V48 H0Z" fill="' + th.far + '"/>' +
-      '<path d="M0 45 Q22 35 44 42 T84 39 T120 43 V48 H0Z" fill="' + th.mid + '"/>' +
-      '<rect y="45" width="120" height="3" fill="' + th.cap + '"/>' +
+    var wx = WEATHERS[th.key] || { kind: 'drift', color: th.cap2 || '#ffe2b0' };
+    var dots = '', i, x, y;
+    if (wx.kind === 'rain') {
+      for (i = 0; i < 9; i++) { x = (i * 37 + 14) % 130; y = (i * 23 + 6) % 38; dots += '<line x1="' + x + '" y1="' + y + '" x2="' + (x - 3) + '" y2="' + (y + 8) + '" stroke="' + wx.color + '" stroke-width="1" stroke-opacity=".55"/>'; }
+    } else if (wx.kind === 'twinkle') {
+      for (i = 0; i < 9; i++) { x = (i * 41 + 9) % 136; y = 8 + (i * 17) % 28; dots += '<circle cx="' + x + '" cy="' + y + '" r="' + (0.8 + (i % 2) * 0.6) + '" fill="' + wx.color + '" opacity=".75"/>'; }
+    } else if (wx.kind === 'rise') {
+      for (i = 0; i < 8; i++) { x = (i * 47 + 13) % 136; y = 22 + (i * 13) % 24; dots += '<circle cx="' + x + '" cy="' + y + '" r="1" fill="' + wx.color + '" opacity=".8"/>'; }
+    } else {
+      for (i = 0; i < 8; i++) { x = (i * 53 + 11) % 138; y = 6 + (i * 19) % 34; dots += '<circle cx="' + x + '" cy="' + y + '" r="1.2" fill="' + (i % 2 ? wx.color2 || wx.color : wx.color) + '" opacity=".7"/>'; }
+    }
+    var far = '', mid = '', trail = '';
+    if (th.key === 'city') {
+      far = '<path d="M64 42V16h10v10h8V8h12v18h9V22h11v20z" fill="' + th.far + '"/>';
+    } else if (th.key === 'lava' || th.key === 'storm') {
+      far = '<path d="M58 44l8-24 5 14 7-19 9 29z" fill="' + th.far + '"/>';
+    } else if (th.key === 'coast') {
+      far = '<path d="M44 44c2-17 4-23 8-25 3 8 3 15 2 25zM52 44c1-12 4-18 7-20 2 7 1 13-1 20z" fill="' + th.far + '"/>';
+      trail = '<path d="M84 45c10-4 22-4 34 0" fill="none" stroke="' + th.sun + '" stroke-width="2" opacity=".45"/>';
+    } else if (th.key === 'snow' || th.key === 'desert') {
+      far = '<path d="M58 42V30h28v12zM66 30l6-12 6 12z" fill="' + th.far + '"/>';
+    } else if (th.key === 'blossom' || th.key === 'autumn') {
+      far = '<path d="M62 44c1-10 3-16 8-18 5 2 7 8 8 18zM72 28c7-5 13-5 18 0-6 2-12 2-18 0z" fill="' + th.far + '"/>';
+    } else if (th.key === 'glacier') {
+      far = '<path d="M58 44l10-22 7 12 5-16 10 26z" fill="' + (th.cap2 || th.far) + '" opacity=".7"/>';
+    } else {
+      far = '<path d="M58 42c4-8 10-10 16-5l10-8 14 13z" fill="' + th.far + '"/>';
+    }
+    return '<svg class="c-season" viewBox="0 0 150 56" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<rect width="150" height="56" fill="' + th.sky[0] + '"/>' +
+      '<rect y="12" width="150" height="44" fill="' + th.sky[1] + '"/>' +
+      '<rect y="30" width="150" height="26" fill="' + th.sky[2] + '" opacity=".45"/>' +
+      '<circle cx="112" cy="17" r="16" fill="' + th.sun + '" opacity=".16"/>' +
+      '<circle cx="112" cy="17" r="9" fill="' + th.sun + '"/>' +
+      '<g fill="' + th.cloud + '" opacity=".24"><ellipse cx="34" cy="14" rx="16" ry="4"/><ellipse cx="46" cy="11" rx="9" ry="3"/></g>' +
+      far +
+      '<path d="M-4 45 L20 25 L38 39 L58 20 L84 43 L104 29 L130 44 L156 31 V58 H-4Z" fill="' + th.far + '"/>' +
+      '<path d="M-4 52 Q22 40 44 48 T88 44 T132 50 T156 46 V58 H-4Z" fill="' + th.mid + '"/>' +
+      '<path d="M-4 55 Q46 49 88 53 T156 52 V58 H-4Z" fill="' + (th.fill || th.mid) + '"/>' +
+      '<rect y="53" width="150" height="3.2" fill="' + th.cap + '"/>' +
+      '<rect y="53" width="150" height="1.1" fill="' + (th.cap2 || th.accent) + '" opacity=".8"/>' +
+      trail +
+      '<g pointer-events="none">' + dots + '</g>' +
       '</svg>';
   };
 
+  Ride.prototype.bikeRigSvg = function (bk, forShow) {
+    var cls = forShow ? 'bike-art sc-bike' : 'bike-art mini-bike';
+    return '<svg class="' + cls + '" viewBox="0 0 300 190" preserveAspectRatio="xMidYMid meet" aria-hidden="true" style="--hue:' + (bk.hue || 0) + 'deg">' +
+      '<ellipse class="ba-shadow" cx="150" cy="171" rx="96" ry="8" fill="#000"/>' +
+      '<g class="sc-wheel ba-wheel sc-rear">' +
+        '<image href="' + A.wheel + '" x="29" y="85" width="81" height="81"/>' +
+      '</g>' +
+      '<g class="sc-wheel ba-wheel sc-front">' +
+        '<image href="' + A.wheel + '" x="191" y="85" width="81" height="81"/>' +
+      '</g>' +
+      '<image class="sc-chassis ba-chassis" href="' + A.chassis[bk.chassis] + '" x="35" y="45" width="231" height="108"/>' +
+      '<g class="sc-rider ba-rider" transform="translate(119 26) scale(1.6)">' +
+        '<g class="ba-rider-bob">' +
+          '<circle cx="23" cy="10" r="8" fill="#f6f1e6"/><path d="M15 10a8 8 0 0 1 16-1l4 3-5 2z" fill="#e04a3a"/>' +
+          '<path d="M16 18c-4 2-5 9-3 14l5 2 2-10 3 10 6-1-2-14c-1-4-7-5-11-1z" fill="#16283f"/>' +
+          '<path d="M18 32l-5 6 4 2 4-6zM24 34l2 7 4-1-2-8z" fill="#16283f"/>' +
+          '<path d="M17 22l-7 5 2 3 8-4z" fill="#16283f"/>' +
+        '</g>' +
+      '</g>' +
+    '</svg>';
+  };
+
   Ride.prototype.bikeMiniHtml = function (bk) {
-    return '<div class="c-art mini-art"><span class="mini-bike" style="--hue:' + bk.hue + 'deg">' +
-      '<img class="mb-w mb-r" src="' + A.wheel + '" alt="">' +
-      '<img class="mb-ch" src="' + A.chassis[bk.chassis] + '" alt="">' +
-      '<img class="mb-w mb-f" src="' + A.wheel + '" alt="">' +
-      '</span></div>';
+    return '<div class="c-art mini-art">' + this.bikeRigSvg(bk, false) + '</div>';
+  };
+
+
+  Ride.prototype.partIconSvg = function (id) {
+    if (id === 'engine') {
+      return '<svg class="part-icon" viewBox="0 0 64 48" aria-hidden="true">' +
+        '<rect x="14" y="16" width="36" height="22" rx="4" fill="#223b5c" stroke="#9fd4ff" stroke-width="2"/>' +
+        '<rect x="20" y="10" width="13" height="9" rx="2" fill="#314f73"/>' +
+        '<rect x="22" y="20" width="10" height="14" rx="2" fill="#0b1524" stroke="#9fd4ff" stroke-opacity=".5"/>' +
+        '<rect class="pi-pulse" x="25" y="22" width="4" height="10" rx="1.5" fill="#d7ebff"/>' +
+        '<circle class="pi-spin" cx="44" cy="27" r="8" fill="#0b1524" stroke="#ffb15c" stroke-width="2"/>' +
+        '<path d="M44 20v14M37 27h14" stroke="#ffb15c" stroke-width="1.4" opacity=".8"/>' +
+        '<path d="M50 18h8v5h-8zM50 31h8v5h-8z" fill="#ffb15c"/>' +
+        '</svg>';
+    }
+    if (id === 'turbo') {
+      return '<svg class="part-icon" viewBox="0 0 64 48" aria-hidden="true">' +
+        '<path d="M8 20h10l6-9h18l6 9h8v20H8z" fill="#223b5c" stroke="#ff9d6c" stroke-width="2"/>' +
+        '<circle cx="30" cy="26" r="13" fill="#0b1524" stroke="#ffd0bc" stroke-width="2"/>' +
+        '<g class="pi-spin"><path d="M30 26V14M30 26L39 32M30 26L21 32" stroke="#ffb15c" stroke-width="3" stroke-linecap="round"/></g>' +
+        '<circle cx="30" cy="26" r="3" fill="#fff2d8"/>' +
+        '<path class="pi-pulse" d="M10 27l8-3-6 6 8-3" fill="none" stroke="#ffd24a" stroke-width="2" stroke-linecap="round"/>' +
+        '</svg>';
+    }
+    if (id === 'suspension') {
+      return '<svg class="part-icon" viewBox="0 0 64 48" aria-hidden="true">' +
+        '<rect x="22" y="6" width="20" height="6" rx="3" fill="#314f73"/>' +
+        '<path d="M32 12v10" stroke="#dfe9f5" stroke-width="3"/>' +
+        '<path class="pi-pulse" d="M22 20l20 4-20 5 20 5-20 4" fill="none" stroke="#8fe0c0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M32 38v4" stroke="#dfe9f5" stroke-width="3"/>' +
+        '<path d="M16 42h32" stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"/>' +
+        '</svg>';
+    }
+    if (id === 'tires') {
+      return '<svg class="part-icon" viewBox="0 0 64 48" aria-hidden="true">' +
+        '<g class="pi-spin"><circle cx="32" cy="25" r="15" fill="#0b1524" stroke="#9fd4ff" stroke-width="5"/>' +
+        '<circle cx="32" cy="25" r="7" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2"/>' +
+        '<path d="M32 10v30M17 25h30M21 14l22 22M43 14L21 36" stroke="#fff" stroke-opacity=".35" stroke-width="1.4"/></g>' +
+        '<circle cx="32" cy="25" r="3.4" fill="#ffd24a"/>' +
+        '<path d="M6 42h52" stroke="#fff" stroke-opacity=".25" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 7"/>' +
+        '</svg>';
+    }
+    return '<svg class="part-icon" viewBox="0 0 64 48" aria-hidden="true">' +
+      '<g transform="rotate(-22 28 24)"><path d="M16 6v18a12 12 0 0 0 24 0V6" fill="none" stroke="#e85a4a" stroke-width="9"/>' +
+      '<rect x="11" y="4" width="10" height="9" fill="#eef5ff"/><rect x="35" y="4" width="10" height="9" fill="#eef5ff"/></g>' +
+      '<circle class="pi-pulse" cx="36" cy="24" r="10" fill="none" stroke="#ffe27a" stroke-width="2"/>' +
+      '<circle class="pi-pulse" cx="36" cy="24" r="15" fill="none" stroke="#ffe27a" stroke-width="1.4" opacity=".6"/>' +
+      '<circle cx="52" cy="14" r="4" fill="#ffd24a"/><circle cx="56" cy="27" r="3" fill="#ffd24a" opacity=".8"/>' +
+      '</svg>';
+  };
+
+  Ride.prototype.partArtSvg = function (id, lvl, col) {
+    var lv = lvl | 0;
+    if (id === 'engine') {
+      return '<ellipse cx="160" cy="158" rx="84" ry="8" fill="#000" opacity=".42"/>' +
+        '<g class="pt-bob">' +
+          '<rect x="94" y="74" width="120" height="64" rx="12" fill="#223b5c" stroke="#fff" stroke-opacity=".22" stroke-width="2"/>' +
+          '<rect x="110" y="58" width="42" height="28" rx="6" fill="#314f73" stroke="#fff" stroke-opacity=".18" stroke-width="2"/>' +
+          '<rect x="120" y="88" width="34" height="40" rx="5" fill="#0b1524" stroke="' + col + '" stroke-width="2"/>' +
+          '<rect class="pt-piston" x="132" y="92" width="10" height="30" rx="4" fill="#e6f2ff"/>' +
+          '<circle cx="190" cy="106" r="24" fill="#0b1524" stroke="#fff" stroke-opacity=".28" stroke-width="2.5"/>' +
+          '<g class="pt-fan">' +
+            '<path d="M190 106 L196 86 L190 91 L184 86 Z" fill="' + col + '"/>' +
+            '<path d="M190 106 L196 86 L190 91 L184 86 Z" fill="' + col + '" transform="rotate(90 190 106)"/>' +
+            '<path d="M190 106 L196 86 L190 91 L184 86 Z" fill="' + col + '" opacity=".75" transform="rotate(180 190 106)"/>' +
+            '<path d="M190 106 L196 86 L190 91 L184 86 Z" fill="' + col + '" opacity=".75" transform="rotate(270 190 106)"/>' +
+          '</g>' +
+          '<circle cx="190" cy="106" r="5" fill="#fff"/>' +
+          '<path d="M214 90h26v12h-26zM214 112h26v12h-26z" fill="' + col + '"/>' +
+          '<path d="M82 96h12M82 112h12" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".28"/>' +
+          '<circle class="pt-spark" cx="238" cy="84" r="3" fill="#fff6c8"/>' +
+          '<circle class="pt-spark" cx="246" cy="108" r="2.4" fill="' + col + '"/>' +
+        '</g>';
+    }
+    if (id === 'turbo') {
+      return '<ellipse cx="160" cy="158" rx="88" ry="8" fill="#000" opacity=".42"/>' +
+        '<g class="pt-bob">' +
+          '<path d="M84 104h26l14-18h14v52H110l-14-18H84z" fill="#223b5c" stroke="#fff" stroke-opacity=".22" stroke-width="2"/>' +
+          '<path class="pt-speed" d="M74 94h22M66 108h26M78 122h18" stroke="' + col + '" stroke-width="4" stroke-linecap="round" opacity=".6"/>' +
+          '<circle cx="176" cy="100" r="50" fill="#101f34" stroke="#fff" stroke-opacity=".28" stroke-width="3"/>' +
+          '<circle cx="176" cy="100" r="39" fill="#0a1424" stroke="' + col + '" stroke-opacity=".55" stroke-width="2"/>' +
+          '<g class="pt-fan">' +
+            '<path d="M176 100 L184 64 Q176 54 166 62 Z" fill="' + col + '"/>' +
+            '<path d="M176 100 L184 64 Q176 54 166 62 Z" fill="' + col + '" opacity=".82" transform="rotate(60 176 100)"/>' +
+            '<path d="M176 100 L184 64 Q176 54 166 62 Z" fill="' + col + '" opacity=".68" transform="rotate(120 176 100)"/>' +
+            '<path d="M176 100 L184 64 Q176 54 166 62 Z" fill="' + col + '" opacity=".82" transform="rotate(180 176 100)"/>' +
+            '<path d="M176 100 L184 64 Q176 54 166 62 Z" fill="' + col + '" opacity=".68" transform="rotate(240 176 100)"/>' +
+            '<path d="M176 100 L184 64 Q176 54 166 62 Z" fill="' + col + '" opacity=".82" transform="rotate(300 176 100)"/>' +
+          '</g>' +
+          '<circle cx="176" cy="100" r="11" fill="#223b5c" stroke="#fff" stroke-width="2.5"/>' +
+          '<circle cx="176" cy="100" r="4" fill="#fff"/>' +
+          '<path d="M230 86h20v28h-20z" fill="' + col + '" opacity=".85"/>' +
+          '<path d="M252 82h10v36h-10z" fill="' + col + '" opacity=".45"/>' +
+        '</g>';
+    }
+    if (id === 'suspension') {
+      return '<ellipse cx="160" cy="164" rx="76" ry="7" fill="#000" opacity=".42"/>' +
+        '<rect x="132" y="30" width="56" height="12" rx="5" fill="#314f73" stroke="#fff" stroke-opacity=".22" stroke-width="2"/>' +
+        '<path d="M160 42v42" stroke="#dfe9f5" stroke-width="6" stroke-linecap="round" opacity=".7"/>' +
+        '<g class="pt-coil"><path d="M132 48 L188 57 L132 68 L188 79 L132 90 L188 101 L132 112 L188 122 L132 132 L188 140" fill="none" stroke="' + col + '" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>' +
+        '<g class="pt-bob">' +
+          '<path d="M160 132 L126 146 M160 132 L194 146" stroke="#fff" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"/>' +
+          '<g class="pt-wheel"><circle cx="160" cy="144" r="24" fill="#0b1524" stroke="#fff6e2" stroke-width="7"/>' +
+          '<path d="M160 144V124M160 144L142 154M160 144L178 154" stroke="#fff6e2" stroke-width="2" stroke-linecap="round" opacity=".6"/></g>' +
+          '<circle cx="160" cy="144" r="5" fill="' + col + '"/>' +
+        '</g>' +
+        '<path d="M74 158h172" stroke="#fff" stroke-opacity=".2" stroke-width="3" stroke-linecap="round"/>' +
+        '<path d="M70 66l-12 10 12 10M250 66l12 10-12 10" fill="none" stroke="' + col + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>';
+    }
+    if (id === 'tires') {
+      return '<ellipse cx="160" cy="162" rx="92" ry="8" fill="#000" opacity=".42"/>' +
+        '<g class="pt-bob">' +
+          '<g class="pt-wheel"><circle cx="118" cy="122" r="34" fill="#0b1524" stroke="#fff6e2" stroke-width="8"/>' +
+          '<circle cx="118" cy="122" r="21" fill="none" stroke="' + col + '" stroke-width="3"/><path d="M118 122V94M118 122L94 136M118 122L142 136" stroke="#fff6e2" stroke-width="3" stroke-linecap="round" opacity=".6"/></g>' +
+          '<circle cx="118" cy="122" r="7" fill="' + col + '"/>' +
+          '<g class="pt-wheel"><circle cx="202" cy="122" r="34" fill="#0b1524" stroke="#fff6e2" stroke-width="8"/>' +
+          '<circle cx="202" cy="122" r="21" fill="none" stroke="' + col + '" stroke-width="3"/><path d="M202 122V94M202 122L178 136M202 122L226 136" stroke="#fff6e2" stroke-width="3" stroke-linecap="round" opacity=".6"/></g>' +
+          '<circle cx="202" cy="122" r="7" fill="' + col + '"/>' +
+        '</g>' +
+        '<g class="pt-speed" stroke="' + col + '" stroke-width="3.4" stroke-linecap="round" opacity=".55"><path d="M64 108h22M54 122h26M68 136h18"/></g>' +
+        '<path d="M54 158h212" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round" stroke-dasharray="8 10"/>';
+    }
+    return '<ellipse cx="160" cy="162" rx="84" ry="8" fill="#000" opacity=".42"/>' +
+      '<g class="pt-bob">' +
+        '<circle class="pt-wave" cx="166" cy="108" r="38" fill="none" stroke="' + col + '" stroke-width="2.4"/>' +
+        '<circle class="pt-wave w2" cx="166" cy="108" r="52" fill="none" stroke="' + col + '" stroke-width="2"/>' +
+        '<circle class="pt-wave w3" cx="166" cy="108" r="66" fill="none" stroke="' + col + '" stroke-width="1.6"/>' +
+        '<g transform="rotate(-22 154 100)">' +
+          '<path d="M126 56V96A28 28 0 0 0 182 96V56" fill="none" stroke="#e85a4a" stroke-width="22"/>' +
+          '<rect x="115" y="48" width="22" height="16" rx="2" fill="#eef5ff"/>' +
+          '<rect x="171" y="48" width="22" height="16" rx="2" fill="#eef5ff"/>' +
+        '</g>' +
+        '<circle class="pt-coin" cx="244" cy="86" r="10" fill="#ffd24a" stroke="#fff6d8" stroke-width="2.4"/>' +
+        '<circle class="pt-coin c2" cx="256" cy="112" r="8" fill="#ffd24a" stroke="#fff6d8" stroke-width="2.2"/>' +
+        '<circle class="pt-coin c3" cx="238" cy="132" r="7" fill="#ffd24a" stroke="#fff6d8" stroke-width="2"/>' +
+      '</g>';
+  };
+
+  Ride.prototype.partStats = function (p, lvl) {
+    var lv = lvl | 0, pct = p.max ? Math.round(lv / p.max * 100) : 0;
+    if (p.id === 'engine') return [
+      { label: 'POWER', value: '+' + Math.round(lv * 4.5) + '%', pct: pct },
+      { label: 'TOP', value: '+' + (lv * 3) + '%', pct: pct }
+    ];
+    if (p.id === 'turbo') return [
+      { label: 'CHARGE', value: '+' + (lv * 18) + '%', pct: pct },
+      { label: 'BOOST', value: '+' + Math.round((1 - 1 / (1 + 0.16 * lv)) * 100) + '%', pct: pct }
+    ];
+    if (p.id === 'suspension') return [
+      { label: 'SOFT', value: '+' + (lv * 8) + '%', pct: pct },
+      { label: 'POP', value: '+' + (lv * 5) + '%', pct: pct }
+    ];
+    if (p.id === 'tires') return [
+      { label: 'GRIP', value: '+' + Math.round(lv * 5.5) + '%', pct: pct },
+      { label: 'SPIN', value: '+' + (lv * 10) + '%', pct: pct }
+    ];
+    return [
+      { label: 'RANGE', value: '+' + (lv * 18) + '%', pct: pct },
+      { label: 'PICKUP', value: String(Math.round(30 * (1 + 0.18 * lv))), pct: pct }
+    ];
+  };
+
+  Ride.prototype.partShowcaseHtml = function (p, lvl) {
+    var lv = lvl | 0, col = p.color || '#9fd4ff';
+    var pips = '', k;
+    for (k = 0; k <= p.max; k++) pips += '<rect x="' + (232 + k * 13) + '" y="16" width="9" height="5" rx="2.5" fill="' + (k <= lv ? col : '#ffffff') + '" opacity="' + (k <= lv ? '.95' : '.18') + '"/>';
+    return '<span class="sc-stage-tag">SPARE PARTS</span>' +
+      '<svg class="pt-scene" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+        '<defs><radialGradient id="ptBg" cx="50%" cy="54%" r="64%">' +
+          '<stop offset="0" stop-color="' + col + '" stop-opacity=".26"/>' +
+          '<stop offset=".56" stop-color="#17304f" stop-opacity=".52"/>' +
+          '<stop offset="1" stop-color="#070d18"/>' +
+        '</radialGradient></defs>' +
+        '<rect width="320" height="190" fill="#0b1524"/>' +
+        '<rect width="320" height="190" fill="url(#ptBg)"/>' +
+        '<g stroke="' + col + '" stroke-width="1" opacity=".14"><path d="M0 42H320M0 72H320M0 102H320M0 132H320M0 160H320M60 0V190M120 0V190M180 0V190M240 0V190M300 0V190"/></g>' +
+        '<circle class="pt-ring" cx="160" cy="96" r="68" fill="none" stroke="' + col + '" stroke-width="2.4"/>' +
+        '<circle class="pt-glow" cx="160" cy="96" r="68" fill="' + col + '" opacity=".16"/>' +
+        this.partArtSvg(p.id, lv, col) +
+        '<g>' + pips + '</g>' +
+      '</svg>' +
+      '<span class="sc-sheen"></span><span class="sc-vignette"></span>';
   };
 
   Ride.prototype.cardHtml = function (kind, i, item, owned, selected, current) {
+    if (kind === 'parts') {
+      var lvl = this.partLevel(i), p = PARTS[i], pips = '', k;
+      for (k = 0; k < p.max; k++) pips += '<i class="' + (k < lvl ? 'on' : '') + '"></i>';
+      var pfoot = lvl >= p.max ? '<span class="c-max">MAX LEVEL</span>' : '<span class="c-price">\u25CF ' + p.costs[lvl] + '</span>';
+      return '<div class="c-art mini-part">' + this.partIconSvg(p.id) + '</div><div class="c-name">' + p.name + '</div><div class="c-foot">' + pfoot + '</div><div class="c-pips">' + pips + '</div>';
+    }
     var art;
     if (kind === 'bikes') {
       art = this.bikeMiniHtml(item);
@@ -2092,28 +2586,25 @@ window.addEventListener('error', function () {
         '<linearGradient id="scRidgeA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#352a4b"/><stop offset="1" stop-color="#171b2d"/></linearGradient>' +
       '</defs>' +
       '<rect width="480" height="190" fill="url(#scSkyA)"/>' +
-      '<circle class="sc-sun" cx="356" cy="74" r="34" fill="' + accent + '" opacity=".86"/>' +
-      '<circle class="sc-sun-halo" cx="356" cy="74" r="58" fill="' + accent + '" opacity=".13"/>' +
+      '<circle class="sc-sun" cx="366" cy="66" r="38" fill="' + accent + '" opacity=".86"/>' +
+      '<circle class="sc-sun-halo" cx="366" cy="66" r="64" fill="' + accent + '" opacity=".13"/>' +
       '<g class="sc-clouds"><ellipse cx="76" cy="42" rx="42" ry="9" fill="#ffd9c0" opacity=".13"/><ellipse cx="124" cy="53" rx="28" ry="7" fill="#ffd9c0" opacity=".09"/><ellipse cx="412" cy="35" rx="34" ry="8" fill="#ffd9c0" opacity=".09"/></g>' +
       '<path class="sc-far" d="M-20 133 L52 108 L104 127 L166 94 L224 124 L292 101 L350 126 L414 108 L500 128 V190 H-20Z" fill="#2b2944"/>' +
       '<path class="sc-mid" d="M-20 156 Q70 130 140 149 T286 139 T430 150 T500 146 V190 H-20Z" fill="url(#scRidgeA)"/>' +
       '<path d="M0 183 Q120 169 240 174 T480 170 V190 H0Z" fill="#0b1220" opacity=".8"/>' +
       '<path d="M40 179 Q160 168 270 172 T450 169" fill="none" stroke="#ffd9b0" stroke-width="2" opacity=".18"/>' +
+      '<path d="M336 184 Q390 172 442 178" fill="none" stroke="#060b14" stroke-width="4" opacity=".55"/>' +
     '</svg>' +
+    '<span class="sc-spot"></span><span class="sc-floor-ring"></span>' +
     '<span class="sc-glow" style="--accent:' + accent + '"></span>' +
+    '<span class="sc-stage-tag">BIKE SHOWROOM</span>' +
+    '<span class="sc-sheen"></span><span class="sc-vignette"></span>' +
     '<span class="sc-dust d1"></span><span class="sc-dust d2"></span><span class="sc-dust d3"></span>' +
     '<div class="sc-scale"><div class="showcase-rig' + (this.scFlipNext ? ' flip' : '') + '">' +
       '<span class="sc-puff p1"></span><span class="sc-puff p2"></span><span class="sc-puff p3"></span>' +
       '<span class="sc-beam"></span>' +
-      '<img class="sc-wheel sc-rear" src="' + A.wheel + '" alt="">' +
-      '<img class="sc-wheel sc-front" src="' + A.wheel + '" alt="">' +
-      '<img class="sc-chassis" src="' + A.chassis[bk.chassis] + '" alt="" style="--hue:' + bk.hue + 'deg">' +
-      '<svg class="sc-rider" viewBox="0 0 40 54" aria-hidden="true">' +
-      '<circle cx="23" cy="10" r="8" fill="#f6f1e6"/><path d="M15 10a8 8 0 0 1 16-1l4 3-5 2z" fill="#e04a3a"/>' +
-      '<path d="M16 18c-4 2-5 9-3 14l5 2 2-10 3 10 6-1-2-14c-1-4-7-5-11-1z" fill="#16283f"/>' +
-      '<path d="M18 32l-5 6 4 2 4-6zM24 34l2 7 4-1-2-8z" fill="#16283f"/>' +
-      '<path d="M17 22l-7 5 2 3 8-4z" fill="#16283f"/>' +
-      '</svg></div></div>';
+      this.bikeRigSvg(bk, true) +
+    '</div></div>';
   };
 
   Ride.prototype.seasonWeatherLabel = function (th) {
@@ -2182,32 +2673,91 @@ window.addEventListener('error', function () {
     return s;
   };
 
+  Ride.prototype.seasonLandmarkHtml = function (th) {
+    var k = th.key, far = th.far, mid = th.mid, cap = th.cap, cap2 = th.cap2 || th.accent;
+    var o = '';
+    if (k === 'city') {
+      o += '<g class="se-landmark" fill="' + far + '">' +
+        '<path d="M18 124V74h18v18h12V56h20v28h14V68h18v34h12V48h22v56h10v20H18z"/>' +
+        '<g fill="' + cap2 + '" opacity=".5"><rect x="77" y="62" width="4" height="5"/><rect x="86" y="72" width="4" height="5"/><rect x="125" y="56" width="4" height="5"/><rect x="134" y="66" width="4" height="5"/><rect x="146" y="76" width="4" height="5"/></g>' +
+        '</g>' +
+        '<path d="M46 30V66M46 42h16v-9H46M46 53h12v-7H46" fill="none" stroke="' + mid + '" stroke-width="3" opacity=".55" class="se-crane"/>';
+    } else if (k === 'lava') {
+      o += '<g class="se-landmark" fill="' + far + '">' +
+        '<path d="M12 130l17-66 11 30 9-46 13 52 10-28 13 58z"/>' +
+        '<path d="M112 130l12-44 8 18 10-34 12 40 7-16 10 36z" opacity=".75"/>' +
+        '<path d="M29 64l3 9 4-9M54 48l4 14 4-8M82 68l3 8 4-8" stroke="' + cap2 + '" stroke-width="2" opacity=".8"/></g>' +
+        '<path class="se-lava-glow" d="M0 137Q70 128 138 135T320 132V150H0Z" fill="' + cap2 + '" opacity=".22"/>';
+    } else if (k === 'coast') {
+      o += '<g class="se-landmark">' +
+        '<path d="M20 132c1-32 4-54 10-66 4 2 5 10 5 20 1-13 3-21 7-24 4 5 4 19 2 32 3-10 6-14 9-14 2 8 0 26-3 52z" fill="' + far + '"/>' +
+        '<path d="M38 132c1-24 3-38 7-47 4 3 4 14 3 24 2-9 5-13 8-13 1 10-1 24-3 36z" fill="' + mid + '"/>' +
+        '<path d="M2 139Q70 129 132 136T320 133V150H0Z" fill="' + mid + '" opacity=".65"/>' +
+        '<path class="se-swell" d="M0 139Q50 133 100 139T200 138T320 140" fill="none" stroke="' + cap2 + '" stroke-width="1.6" opacity=".5"/></g>';
+    } else if (k === 'desert' || k === 'canyon') {
+      o += '<g class="se-landmark" fill="' + far + '">' +
+        '<path d="M24 132c1-14 2-26 4-34 2-5 8-5 10 0 2-8 9-8 11 0 2 8 3 20 4 34zM38 92c1-4 3-8 5-10 2 2 4 6 5 10z"/>' +
+        '<path d="M116 132l12-48q4-12 8 0l12 48zM128 84l8-22 8 22z" opacity=".65"/>' +
+        '</g>' +
+        '<path d="M0 138Q60 130 128 136T320 134V150H0Z" fill="' + mid + '"/>';
+    } else if (k === 'snow' || k === 'glacier') {
+      o += '<g class="se-landmark">' +
+        '<path d="M16 132l18-52 18 52zM27 106l7-26 7 26z" fill="' + far + '"/>' +
+        '<path d="M46 132l13-36 13 36z" fill="' + mid + '" opacity=".9"/>' +
+        '<path d="M112 132l15-42 7 44zM220 132l12-34 8 36z" fill="' + (cap2) + '" opacity=".35"/>' +
+        '</g>' +
+        '<path d="M0 137Q80 127 160 136T320 133V150H0Z" fill="' + mid + '"/>';
+    } else if (k === 'blossom' || k === 'autumn') {
+      o += '<g class="se-landmark">' +
+        '<path d="M28 132c0-22 2-38 5-48l6 52z" fill="' + far + '"/>' +
+        '<path d="M20 86c4-20 16-30 34-24-2 8-10 14-20 16 10 2 18 8 22 16-14 4-28 2-36-8zM22 104c12-12 28-14 42-6-8 10-22 14-36 10 8 4 14 10 16 16-10 2-18-4-22-20z" fill="' + far + '"/>' +
+        '<path d="M44 96c14-16 34-18 48-6-8 12-24 16-40 12 8 4 14 10 16 16-12 2-20-8-24-22z" fill="' + mid + '" opacity=".85"/>' +
+        '<path d="M24 82c8-6 18-8 26-4M30 102c8-4 16-4 22 0" fill="none" stroke="' + cap2 + '" stroke-width="2" opacity=".45"/>' +
+        '</g>' +
+        '<path d="M0 138Q70 130 140 137T320 134V150H0Z" fill="' + mid + '"/>';
+    } else {
+      o += '<g class="se-landmark" fill="' + far + '">' +
+        '<path d="M24 132V92l5-24 4 24v40zM38 132V96l4-18 4 18v36z" opacity=".8"/>' +
+        '<path d="M112 132l9-38 6 16 6-28 9 50z" opacity=".55"/>' +
+        '</g>' +
+        '<path d="M0 138Q70 129 140 136T320 133V150H0Z" fill="' + mid + '"/>';
+    }
+    return o;
+  };
+
   Ride.prototype.showcaseSeasonHtml = function (th) {
-    return '<svg class="sc-season-art" viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+    return '<span class="sc-stage-tag">SEASON SCENE</span>' +
+      '<svg class="sc-season-art" viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
       '<defs>' +
         '<linearGradient id="scSeasonSky" x1="0" y1="0" x2="0" y2="1">' +
-          '<stop offset="0" stop-color="' + th.sky[0] + '"/><stop offset=".4" stop-color="' + th.sky[1] + '"/>' +
-          '<stop offset=".74" stop-color="' + th.sky[2] + '"/><stop offset="1" stop-color="' + th.sky[3] + '"/>' +
+          '<stop offset="0" stop-color="' + th.sky[0] + '"/><stop offset=".38" stop-color="' + th.sky[1] + '"/>' +
+          '<stop offset=".72" stop-color="' + th.sky[2] + '"/><stop offset="1" stop-color="' + th.sky[3] + '"/>' +
         '</linearGradient>' +
-        '<linearGradient id="scSeasonHaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + th.sky[3] + '" stop-opacity="0"/><stop offset="1" stop-color="' + th.sky[3] + '" stop-opacity=".42"/></linearGradient>' +
+        '<linearGradient id="scSeasonHaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + th.sky[3] + '" stop-opacity="0"/><stop offset="1" stop-color="' + th.sky[3] + '" stop-opacity=".46"/></linearGradient>' +
       '</defs>' +
       '<rect width="320" height="150" fill="url(#scSeasonSky)"/>' +
-      '<circle class="se-halo" cx="234" cy="43" r="46" fill="' + th.sun + '" opacity=".16"/>' +
-      '<circle class="se-sun" cx="234" cy="43" r="28" fill="' + th.sun + '" opacity=".95"/>' +
-      '<g class="se-clouds"><ellipse cx="66" cy="35" rx="36" ry="8" fill="' + th.cloud + '" opacity=".24"/><ellipse cx="94" cy="42" rx="22" ry="6" fill="' + th.cloud + '" opacity=".16"/><ellipse cx="286" cy="24" rx="26" ry="6" fill="' + th.cloud + '" opacity=".14"/></g>' +
-      '<path class="se-far" d="M-20 111 L36 76 L62 96 L102 58 L138 97 L174 68 L214 103 L250 78 L286 99 L340 82 V150 H-20Z" fill="' + th.far + '"/>' +
-      '<path class="se-mid" d="M-20 130 Q38 104 82 122 T166 113 T250 124 T340 116 V150 H-20Z" fill="' + th.mid + '"/>' +
+      '<circle class="se-halo" cx="238" cy="44" r="54" fill="' + th.sun + '" opacity=".18"/>' +
+      '<circle class="se-sun" cx="238" cy="44" r="30" fill="' + th.sun + '" opacity=".96"/>' +
+      '<path d="M214 38H262M217 46H259M222 54H254" stroke="' + th.sky[2] + '" stroke-width="3" stroke-linecap="round" opacity=".35"/>' +
+      '<g class="se-clouds"><ellipse cx="66" cy="35" rx="40" ry="8.5" fill="' + th.cloud + '" opacity=".26"/><ellipse cx="96" cy="42" rx="24" ry="6" fill="' + th.cloud + '" opacity=".17"/><ellipse cx="286" cy="24" rx="28" ry="6" fill="' + th.cloud + '" opacity=".15"/><ellipse cx="176" cy="24" rx="20" ry="4.5" fill="' + th.cloud + '" opacity=".12"/></g>' +
+      '<g class="se-stars" fill="' + th.sun + '" opacity=".55"><circle cx="30" cy="24" r="1.2" class="se-twinkle"/><circle cx="70" cy="14" r="1" class="se-twinkle" style="animation-delay:-.7s"/><circle cx="120" cy="22" r="1.3" class="se-twinkle" style="animation-delay:-1.2s"/><circle cx="172" cy="15" r="1" class="se-twinkle" style="animation-delay:-.4s"/><circle cx="290" cy="52" r="1.1" class="se-twinkle" style="animation-delay:-.9s"/></g>' +
+      '<path class="se-far" d="M-20 112 L36 76 L62 96 L102 58 L138 97 L174 68 L214 103 L250 78 L286 99 L340 82 V150 H-20Z" fill="' + th.far + '"/>' +
+      '<path class="se-mid" d="M-20 132 Q38 104 82 122 T166 113 T250 124 T340 116 V150 H-20Z" fill="' + th.mid + '"/>' +
+      this.seasonLandmarkHtml(th) +
       '<path d="M0 141 Q70 128 150 137 T320 134 V150 H0Z" fill="' + (th.fill || th.mid) + '"/>' +
       '<rect y="141" width="320" height="9" fill="' + th.cap + '"/>' +
-      '<rect y="141" width="320" height="2.5" fill="' + (th.cap2 || th.accent) + '" opacity=".75"/>' +
+      '<rect y="141" width="320" height="2.5" fill="' + th.cap2 + '" opacity=".78"/>' +
+      '<path class="se-trail" d="M0 146 Q80 140 160 146 T320 145" fill="none" stroke="' + (th.cap2 || '#fff') + '" stroke-width="1.6" stroke-dasharray="7 10" opacity=".55"/>' +
       '<rect width="320" height="150" fill="url(#scSeasonHaze)"/>' +
       this.seasonWeatherHtml(th) +
-      '</svg>';
+      '</svg>' +
+      '<span class="sc-spot"></span><span class="sc-sheen"></span><span class="sc-vignette"></span>';
   };
 
   Ride.prototype.renderShowcase = function (flip) {
     var self = this, kind = this.previewKind, idx = this.previewIndex;
     if (kind === 'bikes') { idx = Math.max(0, Math.min(BIKES.length - 1, idx | 0 || 0)); }
+    else if (kind === 'parts') { idx = Math.max(0, Math.min(PARTS.length - 1, idx | 0 || 0)); }
     else { kind = 'seasons'; idx = Math.max(0, Math.min(SEASONS.length - 1, idx | 0 || 0)); }
     this.previewKind = kind; this.previewIndex = idx;
     var st = this.dom.showcaseStage;
@@ -2221,7 +2771,40 @@ window.addEventListener('error', function () {
     this.scFlipNext = !!flip;
     if (badge) { badge.style.display = 'none'; badge.className = 'sc-badge'; }
 
-    if (kind === 'bikes') {
+    if (kind === 'parts') {
+      var pp = PARTS[idx], plvl = this.partLevel(idx);
+      if (st) {
+        st.className = 'showcase-stage parts';
+        st.innerHTML = this.partShowcaseHtml(pp, plvl);
+        st.style.background = '';
+      }
+      if (this.dom.showcaseName) this.dom.showcaseName.textContent = pp.name;
+      if (badge) { badge.textContent = 'LV ' + plvl + '/' + pp.max; badge.className = 'sc-badge owned'; badge.style.display = ''; }
+      if (statsEl) {
+        var prows = this.partStats(pp, plvl), pout = '';
+        for (var pri = 0; pri < prows.length; pri++) {
+          pout += '<div class="stat"><span>' + prows[pri].label + '</span><i><b style="width:' + Math.max(4, prows[pri].pct) + '%;background:' + pp.color + '"></b></i><em>' + prows[pri].value + '</em></div>';
+        }
+        statsEl.innerHTML = pout;
+      }
+      if (noteEl) noteEl.textContent = pp.desc + ' \u00B7 ' + (plvl >= pp.max ? 'MAX LEVEL' : 'NEXT LV ' + (plvl + 1));
+      if (action) {
+        action.classList.remove('buy', 'poor', 'equipped');
+        if (plvl >= pp.max) {
+          action.disabled = true;
+          action.textContent = 'MAX LEVEL';
+          action.classList.add('equipped');
+        } else {
+          var pcost = pp.costs[plvl];
+          action.disabled = false;
+          action.textContent = 'UPGRADE  \u25CF ' + pcost;
+          action.classList.add('buy');
+          if (this.bank < pcost) action.classList.add('poor');
+        }
+      }
+      if (adBtn) { adBtn.style.display = 'none'; adBtn.disabled = false; }
+      if (this.dom.garage) this.dom.garage.style.background = 'linear-gradient(180deg, rgba(9,15,25,.82), rgba(8,13,22,.97)), radial-gradient(120% 80% at 50% 0%, #24446a 0%, #0b1420 70%)';
+    } else if (kind === 'bikes') {
       var bk = BIKES[idx];
       var owned = this.ownedBikes.indexOf(idx) >= 0;
       var equipped = this.state === 'menu'
@@ -2248,7 +2831,7 @@ window.addEventListener('error', function () {
           '<div class="stat"><span>ACCEL</span><i><b style="width:' + ac + '%"></b></i><em>' + ac + '</em></div>' +
           '<div class="stat"><span>AIR</span><i><b style="width:' + jm + '%"></b></i><em>' + jm + '</em></div>';
       }
-      if (noteEl) noteEl.textContent = (BIKE_TRAITS[bk.chassis] || 'TRAIL CLASS') + ' \u00B7 ' + (bk.cost >= 30000 ? 'FLAGSHIP' : bk.cost >= 16000 ? 'PRO CLASS' : bk.cost >= 6000 ? 'SPORT CLASS' : 'TRAIL CLASS');
+      if (noteEl) noteEl.textContent = (BIKE_TRAITS[bk.chassis] || 'TRAIL CLASS') + ' \u00B7 ' + (bk.cost >= 135000 ? 'FLAGSHIP' : bk.cost >= 55000 ? 'PRO CLASS' : bk.cost >= 19000 ? 'SPORT CLASS' : 'TRAIL CLASS');
       if (action) {
         action.classList.remove('buy', 'poor');
         action.classList.toggle('equipped', equipped);
@@ -2297,7 +2880,7 @@ window.addEventListener('error', function () {
           '<div class="stat"><span>GROUND</span><i><b style="width:100%;background:' + th.cap + '"></b></i></div>' +
           '<div class="stat"><span>MOOD</span><i><b style="width:100%;background:' + th.far + '"></b></i></div>';
       }
-      if (noteEl) noteEl.textContent = this.seasonWeatherLabel(th) + ' \u00B7 ' + (se.cost >= 21000 ? 'LEGENDARY' : se.cost >= 8500 ? 'RARE' : 'CLASSIC');
+      if (noteEl) noteEl.textContent = this.seasonWeatherLabel(th) + ' \u00B7 ' + (se.cost >= 125000 ? 'LEGENDARY' : se.cost >= 33000 ? 'RARE' : 'CLASSIC');
       if (action) {
         action.classList.remove('buy', 'poor');
         action.classList.toggle('equipped', active);
@@ -2324,6 +2907,7 @@ window.addEventListener('error', function () {
     this.dom.garageCoins.textContent = this.bank;
     this.dom.tabBikes.classList.toggle('on', this.garageTab === 'bikes');
     this.dom.tabSeasons.classList.toggle('on', this.garageTab === 'seasons');
+    if (this.dom.tabParts) this.dom.tabParts.classList.toggle('on', this.garageTab === 'parts');
     var ads = window.BLAds;
     var adOk = !!(ads && ads.rewardedAvailable && ads.rewardedAvailable());
     this.dom.adBonus.style.display = adOk ? '' : 'none';
@@ -2331,18 +2915,20 @@ window.addEventListener('error', function () {
 
     if (this.previewKind !== this.garageTab) {
       this.previewKind = this.garageTab;
-      this.previewIndex = this.garageTab === 'bikes' ? this.bikeIndex : this.seasonIndex;
+      this.previewIndex = this.garageTab === 'bikes' ? this.bikeIndex : this.garageTab === 'seasons' ? this.seasonIndex : (this.partPreview | 0);
     }
     grid.innerHTML = '';
-    var list = this.garageTab === 'bikes' ? BIKES : SEASONS;
+    var isParts = this.garageTab === 'parts';
+    var list = isParts ? PARTS : this.garageTab === 'bikes' ? BIKES : SEASONS;
+    if (isParts && (this.previewIndex < 0 || this.previewIndex >= list.length)) this.previewIndex = 0;
     var ownedArr = this.garageTab === 'bikes' ? this.ownedBikes : this.ownedSeasons;
     var sel = this.garageTab === 'bikes' ? this.bikeIndex : this.seasonIndex;
     for (var i = 0; i < list.length; i++) {
-      var owned = ownedArr.indexOf(i) >= 0;
+      var owned = isParts ? true : ownedArr.indexOf(i) >= 0;
       var prev = this.previewIndex === i;
-      var current = sel === i && owned && !(this.garageTab === 'bikes' && this.trialBike >= 0);
+      var current = !isParts && sel === i && owned && !(this.garageTab === 'bikes' && this.trialBike >= 0);
       var btn = document.createElement('button');
-      btn.className = 'card' + (owned ? ' owned' : ' locked') + (current ? ' on' : '') + (prev ? ' prev' : '');
+      btn.className = isParts ? ('card part-card' + (prev ? ' prev' : '')) : ('card' + (owned ? ' owned' : ' locked') + (current ? ' on' : '') + (prev ? ' prev' : ''));
       btn.setAttribute('data-i', String(i));
       btn.setAttribute('data-kind', this.garageTab);
       btn.innerHTML = this.cardHtml(this.garageTab, i, list[i], owned, prev, current);
@@ -2355,7 +2941,8 @@ window.addEventListener('error', function () {
   };
 
   Ride.prototype.garageAction = function () {
-    if (this.previewKind === 'bikes') this.equipOrBuyBike(this.previewIndex);
+    if (this.previewKind === 'parts') this.upgradePart(this.previewIndex);
+    else if (this.previewKind === 'bikes') this.equipOrBuyBike(this.previewIndex);
     else this.equipOrBuySeason(this.previewIndex);
   };
 
@@ -2380,7 +2967,7 @@ window.addEventListener('error', function () {
     this.bikeIndex = i;
     this.trialBike = -1;
     this.save();
-    if (this.state === 'menu') this.newRun();
+    if (this.state === 'menu') this.newRun(false);
     this.previewIndex = i;
     this.renderGarage(true);
   };
@@ -2405,8 +2992,33 @@ window.addEventListener('error', function () {
     }
     this.seasonIndex = i;
     this.save();
-    if (this.state === 'menu') this.newRun();
+    if (this.state === 'menu') this.newRun(false);
     this.previewIndex = i;
+    this.renderGarage(true);
+  };
+
+  Ride.prototype.upgradePart = function (i) {
+    var p = PARTS[i];
+    if (!p) return;
+    var lvl = this.partLevel(i);
+    if (lvl >= p.max) {
+      this.toast(p.name + ' MAXED');
+      this.playSfx('ui');
+      return;
+    }
+    var cost = p.costs[lvl];
+    if (this.bank < cost) {
+      this.toast('NEED ' + (cost - this.bank) + ' MORE');
+      this.playSfx('ui');
+      return;
+    }
+    this.bank -= cost;
+    this.parts[i] = lvl + 1;
+    this.partPreview = i;
+    this.playSfx('buy', 0.7);
+    this.vibe(18);
+    this.toast(p.name + ' LV ' + (lvl + 1) + '/' + p.max, 1500);
+    this.save();
     this.renderGarage(true);
   };
 
@@ -2415,8 +3027,8 @@ window.addEventListener('error', function () {
     if (!ads || !ads.rewardedAvailable || !ads.rewardedAvailable()) return;
     this.dom.adBonus.disabled = true;
     ads.showRewarded(function () {
-      self.bank += 250; self.save(); self.playSfx('buy', 0.6);
-      self.toast('+250');
+      self.bank += AD_COINS; self.save(); self.playSfx('buy', 0.6);
+      self.toast('+' + AD_COINS);
       self.dom.adBonus.disabled = false;
       self.renderGarage(false);
     }, function () {
@@ -2447,7 +3059,165 @@ window.addEventListener('error', function () {
     });
   };
 
+  /* ---------------- pre-run boosters ---------------- */
+
+  Ride.prototype.boosterById = function (id) {
+    for (var i = 0; i < BOOSTERS.length; i++) if (BOOSTERS[i].id === id) return BOOSTERS[i];
+    return null;
+  };
+
+  Ride.prototype.boosterIconSvg = function (id) {
+    if (id === 'turbo') return this.partIconSvg('turbo');
+    if (id === 'magnet') return this.partIconSvg('magnet');
+    if (id === 'air') {
+      return '<svg class="part-icon" viewBox="0 0 64 48" aria-hidden="true">' +
+        '<path d="M6 34c12-12 28-14 46-7M4 24c14-11 32-12 52-4M10 42c10-6 22-7 34-3" fill="none" stroke="#ffd07a" stroke-width="3" stroke-linecap="round" opacity=".8"/>' +
+        '<path class="pi-pulse" d="M30 15l8-9 4 10 10-2-7 9 7 3-13 2z" fill="#fff2c8"/>' +
+        '<circle cx="47" cy="30" r="2.4" fill="#ffd07a"/><circle cx="20" cy="18" r="1.8" fill="#ffd07a" opacity=".8"/>' +
+        '</svg>';
+    }
+    return '<svg class="part-icon" viewBox="0 0 64 48" aria-hidden="true">' +
+      '<path d="M32 4l22 8v12c0 12-9 19-22 22C19 43 10 36 10 24V12z" fill="#173149" stroke="#8fe0a8" stroke-width="3"/>' +
+      '<path class="pi-pulse" d="M21 24l8 8 15-16" fill="none" stroke="#c8ffd8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '</svg>';
+  };
+
+  Ride.prototype.openPreRun = function (from) {
+    if (this.preRunOpen) return;
+    if (this.state !== 'menu' && this.state !== 'over') return;
+    this.preRunFrom = this.state === 'over' ? 'over' : 'menu';
+    this.preRunOpen = true;
+    if (this.preRunFrom === 'over') this.dom.over.classList.add('hidden');
+    else this.dom.menu.classList.add('hidden');
+    if (this.dom.preRun) this.dom.preRun.classList.remove('hidden');
+    this.unlockAudio();
+    this.playSfx('ui');
+    this.renderPreRun();
+    this.syncMusic();
+  };
+
+  Ride.prototype.closePreRun = function () {
+    if (!this.preRunOpen) return;
+    this.preRunOpen = false;
+    if (this.dom.preRun) this.dom.preRun.classList.add('hidden');
+    this.playSfx('ui');
+    if (this.preRunFrom === 'over') {
+      this.dom.over.classList.remove('hidden');
+      this.updateReviveButton();
+      this.updateDoubleCoinsButton();
+    } else {
+      this.dom.menu.classList.remove('hidden');
+      this.setRunChrome(false);
+    }
+    this.syncMusic();
+  };
+
+  Ride.prototype.renderPreRun = function () {
+    var list = this.dom && this.dom.preRunList;
+    if (!list) return;
+    if (this.dom.preRunCoins) this.dom.preRunCoins.textContent = this.bank;
+    var ads = window.BLAds;
+    var adOk = !!(ads && ads.rewardedAvailable && ads.rewardedAvailable());
+    var html = '';
+    for (var i = 0; i < BOOSTERS.length; i++) {
+      var b = BOOSTERS[i];
+      var selected = this.pendingBooster === b.id;
+      html += '<div class="b-card' + (selected ? ' on' : '') + '" data-id="' + b.id + '">' +
+        '<div class="b-icon">' + this.boosterIconSvg(b.id) + '</div>' +
+        '<div class="b-name">' + b.name + '</div>' +
+        '<div class="b-desc">' + b.desc + '</div>' +
+        '<div class="b-state">' + (selected ? 'READY FOR THIS RUN' : adOk ? 'ONE QUICK AD' : 'COINS ONLY') + '</div>' +
+        '<div class="b-btns">' +
+          (adOk ? '<button class="b-ad" data-buy="' + b.id + '" data-via="ad">\u25B6 AD</button>' : '') +
+          '<button class="b-coin" data-buy="' + b.id + '" data-via="coins"' + (this.bank < b.coins ? ' disabled' : '') + '>\u25CF ' + b.coins + '</button>' +
+        '</div>' +
+      '</div>';
+    }
+    list.innerHTML = html;
+  };
+
+  Ride.prototype.buyBooster = function (id, viaAd, btn) {
+    if (!this.preRunOpen) return;
+    var b = this.boosterById(id), self = this;
+    if (!b) return;
+    if (this.pendingBooster === id) { this.toast(b.name + ' READY', 1100); return; }
+    function activate() {
+      self.pendingBooster = id;
+      self.playSfx('buy', 0.65);
+      self.vibe(12);
+      self.toast(b.name + ' READY', 1400);
+      self.renderPreRun();
+    }
+    if (viaAd) {
+      var ads = window.BLAds;
+      if (!ads || !ads.rewardedAvailable || !ads.rewardedAvailable()) { this.toast('NO AD'); return; }
+      if (btn) btn.disabled = true;
+      ads.showRewarded(activate, function () {
+        if (btn) btn.disabled = false;
+        self.toast('NO AD');
+      });
+    } else {
+      if (this.bank < b.coins) {
+        this.toast('NEED ' + (b.coins - this.bank) + ' MORE');
+        this.playSfx('ui');
+        return;
+      }
+      this.bank -= b.coins;
+      this.save();
+      activate();
+    }
+  };
+
+  Ride.prototype.startFromPreRun = function () {
+    if (!this.preRunOpen) return;
+    var from = this.preRunFrom;
+    this.preRunOpen = false;
+    if (this.dom.preRun) this.dom.preRun.classList.add('hidden');
+    this.playSfx('ui');
+    if (from === 'over') {
+      if (this.state !== 'over') { this.showMenu('start'); return; }
+      this.retryRun();
+    } else {
+      if (this.state !== 'menu') { this.showMenu('start'); return; }
+      this.startOrResume();
+    }
+  };
+
   /* ---------------- run flow ---------------- */
+
+  Ride.prototype.gainTurbo = function (amount) {
+    if (this.state !== 'ride') return;
+    var m = this.runMods || {};
+    var gain = amount * (m.turboGain || 1);
+    this.turboCharge = Math.min(this.turboMax, Math.max(0, this.turboCharge + gain));
+  };
+
+  Ride.prototype.consumeShield = function () {
+    var b = this.bike, st = this.stage;
+    if (!b || !st) return;
+    this.shieldUsed = true;
+    var sg = st.safeGround(b.pos.x);
+    b.pos.x = sg.x;
+    b.pos.y = sg.y - P.CONFIG.R - P.CONFIG.wheelDrop - 4;
+    b.theta = Math.atan(st.groundSlope(sg.x));
+    b.omega = 0;
+    b.vel.x = Math.max(110, Math.min(260, Math.abs(b.vel.x) * 0.5));
+    b.vel.y = -90;
+    b.grounded = false; b.fell = false; b.airTime = 0; b.airSpin = 0; b.jumpHeld = false; b.coyote = 0;
+    this.airRot = 0; this.prevAir = 0; this.acc = 0; this.crashT = 0;
+    this.turboCharge = Math.max(this.turboCharge, this.runBooster === 'turbo' ? 0.65 : 0.25);
+    this.sus = 0; this.susV = 0; this.crashAnim = null; this.riderFly = null;
+    if (this.rider) { this.rider.setPosition(0, -2); this.rider.setRotation(0); }
+    if (this.chassis) this.chassis.y = 0;
+    this.clearInput();
+    this.turboCharge = Math.max(this.turboCharge, 0.3);
+    this.playSfx('revive', 0.55);
+    this.vibe(18);
+    this.spark(b.pos.x, b.pos.y, 0xffe27a, 18);
+    this.toast('SHIELD SAVED!', 1300);
+    this.saveT = 1.0;
+    this.snapCamera();
+  };
 
   Ride.prototype.fixed = function (dt) {
     var b = this.bike, st = this.stage;
@@ -2456,7 +3226,16 @@ window.addEventListener('error', function () {
 
     if (this.jumpBuf > 0 && b.grounded && b.jumpHeld && !this.keyJump && !this.padJump) b.jumpHeld = false;
     var input = this.getInput();
+    var mods = this.runMods || this.bikeMods();
     var wasGrounded = b.grounded, prevAir = b.airTime;
+    if (input.turbo) {
+      var hadTurbo = this.turboCharge;
+      this.turboCharge = Math.max(0, this.turboCharge - dt * 0.30 * (mods.turboDrain || 1));
+      if (hadTurbo > 0.001 && this.turboCharge <= 0.001) {
+        this.toast('TURBO EMPTY', 700);
+        this.playSfx('ui');
+      }
+    }
     P.stepBike(b, input, dt, st);
 
     if (b.justJumped) {
@@ -2486,17 +3265,21 @@ window.addEventListener('error', function () {
     if (!wasGrounded && b.grounded && prevAir > 0.10) {
       var landSlope = Math.atan(st.groundSlope(b.pos.x));
       var rel = Math.abs(P.wrap(b.theta - landSlope));
+      var soft = mods.soft || 0;
+      var crashLimit = 2.0 + Math.min(0.55, 0.085 * soft);
+      var roughLimit = 0.80 + Math.min(0.16, 0.032 * soft);
       // A wipeout only ends the run when the bike is truly thrown over.
-      if (rel > 2.0) { this.crash(); return; }
+      if (rel > crashLimit) { this.crash(); return; }
       this.susV = Math.min(16, this.susV + Math.min(9, 1.8 + (b.landImpact || 0) / 85 + rel * 2.0));
       var lgy = st.groundY(b.pos.x);
       if (lgy !== null) this.emitDust(b.pos.x, lgy, Math.min(14, 5 + Math.round(rel * 6)));
-      var rough = rel > 0.80;
+      var rough = rel > roughLimit;
       var flips = Math.round(Math.abs(this.airRot) / (2 * Math.PI));
       var flipped = !rough && flips >= 1 && prevAir > 0.3;
       if (flipped) {
         var bonus = 25 * flips;
         this.bank += bonus; this.runCoins += bonus; this.flips += flips;
+        this.gainTurbo(0.24 * flips);
         this.playSfx('flip', 0.55);
         this.toast((flips > 1 ? flips + 'X FLIP' : 'FLIP') + '  +' + bonus);
         this.spark(b.pos.x, b.pos.y, 0xffe27a, 14);
@@ -2504,6 +3287,7 @@ window.addEventListener('error', function () {
       }
       if (!rough && rel < 0.20 && prevAir > 0.30) {
         this.bank += 10; this.runCoins += 10; this.perfects++;
+        this.gainTurbo(0.14);
         this.saveT = 1.0;
         this.spark(b.pos.x, b.pos.y, 0x7bf0a0, 9);
         if (!flipped) {
@@ -2534,7 +3318,7 @@ window.addEventListener('error', function () {
       if (rel2 < 0.32 && Math.abs(b.vel.x) > 120 && b.pos.x > this.checkpoint + 260) {
         this.checkpoint = b.pos.x;
       }
-      if (rel2 > 2.0 && Math.abs(b.vel.x) < 45) { this.crash(); return; }
+      if (rel2 > (2.0 + Math.min(0.55, 0.085 * (mods.soft || 0))) && Math.abs(b.vel.x) < 45) { this.crash(); return; }
       this.dustT -= dt;
       if (this.dustT <= 0 && Math.abs(b.vel.x) > 110) {
         this.dustT = 0.065;
@@ -2565,11 +3349,13 @@ window.addEventListener('error', function () {
 
   Ride.prototype.collectCoins = function () {
     var b = this.bike, cs = this.stage.coins;
+    var mods = this.runMods || this.bikeMods();
+    var pickup = 30 * (mods.magnet || 1);
     for (var i = this.pruneCoin; i < cs.length; i++) {
       var c = cs[i];
       if (c.taken) continue;
       var dx = c.x - b.pos.x, dy = c.y - b.pos.y;
-      if (dx * dx + dy * dy < 30 * 30) {
+      if (dx * dx + dy * dy < pickup * pickup) {
         c.taken = true;
         this.bank++; this.runCoins++; this.coinPickups++;
         this.saveT = 1.2;
@@ -2586,13 +3372,14 @@ window.addEventListener('error', function () {
           this.toast('STREAK  +15');
           this.playSfx('milestone', 0.4);
         }
-        if (dx > 30) break;
+        if (dx > pickup) break;
       }
     }
   };
 
   Ride.prototype.crash = function () {
     if (this.state !== 'ride') return;
+    if (this.runBooster === 'shield' && !this.shieldUsed) { this.consumeShield(); return; }
     this.state = 'crash'; this.crashT = 1.15;
     var b = this.bike;
     this.hideTapHint();
@@ -2615,7 +3402,7 @@ window.addEventListener('error', function () {
   Ride.prototype.save = function () {
     writeSave({
       best: Math.floor(this.best), bank: this.bank, bike: this.bikeIndex, season: this.seasonIndex,
-      ownedBikes: this.ownedBikes, ownedSeasons: this.ownedSeasons, runs: this.runs, muted: this.muted
+      ownedBikes: this.ownedBikes, ownedSeasons: this.ownedSeasons, runs: this.runs, parts: this.parts, pendingBooster: this.pendingBooster || null, muted: this.muted
     });
   };
 
@@ -2792,18 +3579,23 @@ window.addEventListener('error', function () {
 
     this.bikeC.setPosition(b.pos.x, b.pos.y);
     this.bikeC.setRotation(b.theta);
-    this.wheelR.setRotation(b.rollVis);
-    this.wheelF.setRotation(b.rollVis);
     var gas = this.pointerGas || this.keyGas || this.padGas;
     var brake = this.pointerBrake || this.keyBrake || this.padBrake;
     var lean = (gas ? 1 : 0) - (brake ? 1 : 0);
     var crashing = this.state === 'crash', sus = this.sus || 0;
+    var airborne = !b.grounded && !crashing;
+    var droop = airborne ? 3.2 + Math.min(2.8, Math.abs(b.vel.y) * 0.011) : 0;
+    var chatter = (b.grounded && this.state === 'ride' && Math.abs(b.vel.x) > 120) ? Math.sin(t * 0.06 + b.pos.x * 0.11) * 0.45 : 0;
+    this.wheelR.setPosition(-27, 9 + droop + chatter);
+    this.wheelF.setPosition(27, 9 + droop - chatter);
+    this.wheelR.setRotation(b.rollVis);
+    this.wheelF.setRotation(b.rollVis);
     var flyActive = crashing && this.riderFly && this.riderFly.active;
     if (!flyActive) {
       this.rider.setRotation(lean * 0.06 + (b.grounded ? 0 : -0.04));
       this.rider.y = -2 + (b.grounded ? 0 : 1.5) + sus * 4.2;
     }
-    this.chassis.y = sus * 5.0 + ((b.grounded && this.state === 'ride' && Math.abs(b.vel.x) > 120) ? Math.sin(t * 0.06 + b.pos.x * 0.11) * 0.35 : 0);
+    this.chassis.y = sus * 5.0 + ((b.grounded && this.state === 'ride' && Math.abs(b.vel.x) > 120) ? Math.sin(t * 0.06 + b.pos.x * 0.11) * 0.35 : 0) + (airborne ? -1.2 : 0);
 
     var gy = this.stage.groundY(b.pos.x);
     if (gy !== null) {
@@ -2883,12 +3675,44 @@ window.addEventListener('error', function () {
     }
   };
 
+  Ride.prototype.updateBoostTag = function () {
+    var el = this.dom && this.dom.boostTag;
+    if (!el) return;
+    var r = this.runBooster, text = '', cls = 'boost-tag';
+    if (r === 'turbo') { text = 'TURBO START'; cls += ' turbo'; }
+    else if (r === 'magnet') { text = 'MAGNET ON'; cls += ' magnet'; }
+    else if (r === 'air') { text = 'AIR MASTER'; cls += ' air'; }
+    else if (r === 'shield') {
+      if (this.shieldUsed) { text = 'SHIELD USED'; cls += ' shield used'; }
+      else { text = 'SHIELD READY'; cls += ' shield'; }
+    } else if (this.turboCharge >= 0.99) { text = 'TURBO READY'; cls += ' turbo'; }
+    if (this._hbt === text + '|' + cls) return;
+    this._hbt = text + '|' + cls;
+    if (!text) { el.className = 'boost-tag hidden'; el.textContent = ''; }
+    else { el.className = cls; el.textContent = text; }
+  };
+
+  Ride.prototype.updateTurboUi = function () {
+    var btn = this.dom && this.dom.turboBtn;
+    if (!btn) return;
+    var pct = Math.round(Math.max(0, Math.min(1, this.turboCharge)) * 100);
+    if (this._ht !== pct) {
+      this._ht = pct;
+      if (this.dom.turboFill) this.dom.turboFill.style.width = pct + '%';
+    }
+    var active = this.state === 'ride' && (this.padTurbo || this.keyTurbo) && this.turboCharge > 0.001;
+    var cls = active ? 'active' : pct <= 0 ? 'empty' : pct >= 99 ? 'ready' : '';
+    if (this._htc !== cls) { this._htc = cls; btn.className = cls; }
+  };
+
   Ride.prototype.updateHud = function () {
     var d = Math.floor(this.distance());
     var best = Math.floor(Math.max(this.best, d));
     if (this._hd !== d) { this._hd = d; this.dom.dist.textContent = d + ' m'; }
     if (this._hb !== best) { this._hb = best; this.dom.best.textContent = 'BEST ' + best + ' m'; }
     if (this._hc !== this.bank) { this._hc = this.bank; this.dom.coins.textContent = '\u25CF ' + this.bank; }
+    this.updateTurboUi();
+    this.updateBoostTag();
   };
 
   /* ---------------- loop ---------------- */

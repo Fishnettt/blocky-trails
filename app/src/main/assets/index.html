@@ -470,7 +470,7 @@
   <button id="turboBtn" class="empty" aria-label="Turbo"><span>TURBO</span><i><b id="turboFill"></b></i></button>
   <div id="jumpMeter" class="jump-meter" aria-label="Jump charge"><span>JUMP</span><i><b id="jumpFill"></b></i></div>
 </div>
-<div id="tapHint" class="tap-hint" style="display:none">TAP TO JUMP &#183; HOLD FOR HEIGHT</div>
+<div id="tapHint" class="tap-hint" style="display:none">TAP TO JUMP &#183; BRAKE TO DIVE</div>
 
 <div id="menu" class="overlay">
   <div class="menu-top">
@@ -480,22 +480,26 @@
   <div class="menu-mid">
     <svg class="logo" viewBox="0 0 240 176" aria-hidden="true">
       <defs>
-        <linearGradient id="btSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#254a70"/><stop offset=".55" stop-color="#13263f"/><stop offset="1" stop-color="#0a1525"/></linearGradient>
-        <linearGradient id="btSun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset=".55" stop-color="#ff9a3d"/><stop offset="1" stop-color="#e54b32"/></linearGradient>
-        <radialGradient id="btHalo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd36b" stop-opacity=".46"/><stop offset=".58" stop-color="#ff9a3d" stop-opacity=".2"/><stop offset="1" stop-color="#ff9a3d" stop-opacity="0"/></radialGradient>
-        <clipPath id="btDisc"><circle cx="120" cy="86" r="61"/></clipPath>
+        <linearGradient id="btSky" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#315b83"/><stop offset=".48" stop-color="#142a47"/><stop offset="1" stop-color="#080f1d"/></linearGradient>
+        <linearGradient id="btSun" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".5" stop-color="#ff9a3d"/><stop offset="1" stop-color="#df4534"/></linearGradient>
+        <radialGradient id="btHalo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd36b" stop-opacity=".5"/><stop offset=".62" stop-color="#ff8a3d" stop-opacity=".18"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient>
+        <clipPath id="btShield"><path d="M120 8 L214 42 L194 132 L120 170 L46 132 L26 42 Z"/></clipPath>
       </defs>
-      <circle cx="120" cy="91" r="70" fill="#040a14" opacity=".45"/>
-      <circle cx="120" cy="86" r="70" fill="url(#btSky)" stroke="#fff3d6" stroke-width="4.5"/>
-      <circle cx="120" cy="86" r="65.5" fill="none" stroke="#ffd24a" stroke-width="2" stroke-dasharray="4 6" opacity=".55"/>
-      <g clip-path="url(#btDisc)">
-        <circle cx="120" cy="86" r="48" fill="url(#btHalo)"/>
-        <circle class="logo-sun" cx="120" cy="86" r="35" fill="url(#btSun)"/>
-        <path d="M55 88 H185 M58 96 H182" stroke="#ffe3a8" stroke-width="1.4" opacity=".22"/>
-        <path d="M48 120 L84 88 L102 106 L130 75 L158 102 L192 116 V158 H48 Z" fill="#1c3654"/>
-        <path d="M48 132 L80 111 L106 126 L136 102 L192 136 V158 H48 Z" fill="#0b182a"/>
-        <path d="M58 141 C86 137 102 132 121 131 C143 130 158 123 186 115" fill="none" stroke="#ffb347" stroke-width="2.6" stroke-linecap="round" opacity=".72"/>
-        <g stroke="#ffd24a" stroke-width="2.6" stroke-linecap="round" opacity=".72"><path d="M62 68 L82 60"/><path d="M57 81 L77 73"/><path d="M66 101 L83 95"/></g>
+      <path d="M120 8 L214 42 L194 132 L120 170 L46 132 L26 42 Z" transform="translate(0 5)" fill="#02060d" opacity=".55"/>
+      <path d="M120 8 L214 42 L194 132 L120 170 L46 132 L26 42 Z" fill="url(#btSky)" stroke="#fff3d6" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M120 20 L202 49 L184 123 L120 157 L56 123 L38 49 Z" fill="none" stroke="#ffd24a" stroke-width="2" stroke-dasharray="5 7" stroke-linejoin="round" opacity=".55"/>
+      <g clip-path="url(#btShield)">
+        <circle cx="120" cy="82" r="58" fill="url(#btHalo)"/>
+        <circle class="logo-sun" cx="120" cy="82" r="35" fill="url(#btSun)"/>
+        <path d="M62 82 H178 M68 91 H172" stroke="#ffe3a8" stroke-width="1.6" opacity=".22"/>
+        <g stroke="#ffd24a" stroke-width="3" stroke-linecap="round" opacity=".8">
+          <path d="M73 57 L92 49"/><path d="M67 71 L88 62"/><path d="M75 94 L94 88"/>
+        </g>
+        <path d="M35 124 L78 84 L101 104 L129 69 L164 103 L205 120 V176 H35 Z" fill="#1d3b5c"/>
+        <path d="M35 136 L73 111 L103 128 L137 99 L205 140 V176 H35 Z" fill="#0a1729"/>
+        <path d="M42 145 C78 139 99 134 123 132 C150 130 174 121 202 112" fill="none" stroke="#ffb347" stroke-width="2.8" stroke-linecap="round" opacity=".8"/>
+        <path d="M174 42 L194 58 L184 65 L170 51 Z" fill="#ffd24a" opacity=".7"/>
+        <path d="M54 52 L68 46 L61 59 Z" fill="#ffd24a" opacity=".5"/>
         <circle cx="100" cy="122" r="14" fill="#0b1729" stroke="#fff6e2" stroke-width="5"/>
         <circle cx="156" cy="114" r="14" fill="#0b1729" stroke="#fff6e2" stroke-width="5"/>
         <circle cx="100" cy="122" r="4.2" fill="#ffd24a"/>
@@ -515,6 +519,7 @@
         <path d="M144 72 L149 75 L148 79 L143 78 Z" fill="#0b182a"/>
         <rect class="logo-sheen" x="-40" y="0" width="30" height="190" fill="#fff" opacity="0" transform="skewX(-18)"/>
       </g>
+      <path d="M120 8 L152 20 M120 8 L88 20" fill="none" stroke="#ffd24a" stroke-width="3" stroke-linecap="round" opacity=".8"/>
     </svg>
     <div class="brand">BLOCKY <span>TRAILS</span></div>
     <div class="tag">ENDLESS MOTO RUN</div>
@@ -587,24 +592,26 @@
 <div id="loading">
   <svg class="logo load-logo" viewBox="0 0 240 176" aria-hidden="true">
       <defs>
-        <linearGradient id="btSky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#254a70"/><stop offset=".55" stop-color="#13263f"/><stop offset="1" stop-color="#0a1525"/></linearGradient>
-        <linearGradient id="btSun2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset=".55" stop-color="#ff9a3d"/><stop offset="1" stop-color="#e54b32"/></linearGradient>
-        <radialGradient id="btHalo2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd36b" stop-opacity=".46"/><stop offset=".58" stop-color="#ff9a3d" stop-opacity=".2"/><stop offset="1" stop-color="#ff9a3d" stop-opacity="0"/></radialGradient>
-        <clipPath id="btDisc2"><circle cx="120" cy="86" r="61"/></clipPath>
+        <linearGradient id="btSky2" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#315b83"/><stop offset=".48" stop-color="#142a47"/><stop offset="1" stop-color="#080f1d"/></linearGradient>
+        <linearGradient id="btSun2" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".5" stop-color="#ff9a3d"/><stop offset="1" stop-color="#df4534"/></linearGradient>
+        <radialGradient id="btHalo2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd36b" stop-opacity=".5"/><stop offset=".62" stop-color="#ff8a3d" stop-opacity=".18"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient>
+        <clipPath id="btShield2"><path d="M120 8 L214 42 L194 132 L120 170 L46 132 L26 42 Z"/></clipPath>
       </defs>
-      <circle cx="120" cy="91" r="70" fill="#040a14" opacity=".45"/>
-      <circle cx="120" cy="86" r="70" fill="url(#btSky2)" stroke="#fff3d6" stroke-width="4.5"/>
-      <circle cx="120" cy="86" r="65.5" fill="none" stroke="#ffd24a" stroke-width="2" stroke-dasharray="4 6" opacity=".55"/>
-      <g clip-path="url(#btDisc2)">
-        <circle cx="120" cy="86" r="48" fill="url(#btHalo2)"/>
-        <circle class="logo-sun" cx="120" cy="86" r="35" fill="url(#btSun2)"/>
-        <path d="M55 88 H185 M58 96 H182" stroke="#ffe3a8" stroke-width="1.4" opacity=".22"/>
-        <path d="M48 120 L84 88 L102 106 L130 75 L158 102 L192 116 V158 H48 Z" fill="#1c3654"/>
-        <path d="M84 88 L76 95 L81 98 L87 94 L92 98 L97 91 Z" fill="#fff3d6" opacity=".8"/>
-        <path d="M130 75 L120 85 L126 88 L132 83 L139 87 L144 80 Z" fill="#fff3d6" opacity=".8"/>
-        <path d="M48 132 L80 111 L106 126 L136 102 L192 136 V158 H48 Z" fill="#0b182a"/>
-        <path d="M58 141 C86 137 102 132 121 131 C143 130 158 123 186 115" fill="none" stroke="#ffb347" stroke-width="2.6" stroke-linecap="round" opacity=".72"/>
-        <g stroke="#ffd24a" stroke-width="2.6" stroke-linecap="round" opacity=".72"><path d="M62 68 L82 60"/><path d="M57 81 L77 73"/><path d="M66 101 L83 95"/></g>
+      <path d="M120 8 L214 42 L194 132 L120 170 L46 132 L26 42 Z" transform="translate(0 5)" fill="#02060d" opacity=".55"/>
+      <path d="M120 8 L214 42 L194 132 L120 170 L46 132 L26 42 Z" fill="url(#btSky2)" stroke="#fff3d6" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M120 20 L202 49 L184 123 L120 157 L56 123 L38 49 Z" fill="none" stroke="#ffd24a" stroke-width="2" stroke-dasharray="5 7" stroke-linejoin="round" opacity=".55"/>
+      <g clip-path="url(#btShield2)">
+        <circle cx="120" cy="82" r="58" fill="url(#btHalo2)"/>
+        <circle class="logo-sun" cx="120" cy="82" r="35" fill="url(#btSun2)"/>
+        <path d="M62 82 H178 M68 91 H172" stroke="#ffe3a8" stroke-width="1.6" opacity=".22"/>
+        <g stroke="#ffd24a" stroke-width="3" stroke-linecap="round" opacity=".8">
+          <path d="M73 57 L92 49"/><path d="M67 71 L88 62"/><path d="M75 94 L94 88"/>
+        </g>
+        <path d="M35 124 L78 84 L101 104 L129 69 L164 103 L205 120 V176 H35 Z" fill="#1d3b5c"/>
+        <path d="M35 136 L73 111 L103 128 L137 99 L205 140 V176 H35 Z" fill="#0a1729"/>
+        <path d="M42 145 C78 139 99 134 123 132 C150 130 174 121 202 112" fill="none" stroke="#ffb347" stroke-width="2.8" stroke-linecap="round" opacity=".8"/>
+        <path d="M174 42 L194 58 L184 65 L170 51 Z" fill="#ffd24a" opacity=".7"/>
+        <path d="M54 52 L68 46 L61 59 Z" fill="#ffd24a" opacity=".5"/>
         <circle cx="100" cy="122" r="14" fill="#0b1729" stroke="#fff6e2" stroke-width="5"/>
         <circle cx="156" cy="114" r="14" fill="#0b1729" stroke="#fff6e2" stroke-width="5"/>
         <circle cx="100" cy="122" r="4.2" fill="#ffd24a"/>
@@ -624,6 +631,7 @@
         <path d="M144 72 L149 75 L148 79 L143 78 Z" fill="#0b182a"/>
         <rect class="logo-sheen" x="-40" y="0" width="30" height="190" fill="#fff" opacity="0" transform="skewX(-18)"/>
       </g>
+      <path d="M120 8 L152 20 M120 8 L88 20" fill="none" stroke="#ffd24a" stroke-width="3" stroke-linecap="round" opacity=".8"/>
     </svg>
   <div class="brand">BLOCKY <span>TRAILS</span></div>
   <div class="tag">ENDLESS MOTO RUN</div>
@@ -681,12 +689,12 @@ window.addEventListener('error', function () {
 
   var CONFIG = {
     R: 10.8, halfBase: 21.6, wheelDrop: 7.2,
-    G: 670,
+    G: 0, CONTACT_SLOP: 3.0, AIR_DIVE: 760, MAX_VY: 980,
     DRIVE: 900, BRAKE: 1180,
     MAX_FWD: 770, MAX_BACK: 190, DRAG: 0.24,
     SETTLE_K: 0.15, SETTLE_DAMP: 2.65,
     AIR_SPIN: 22, MAX_OMEGA: 10,
-    JUMP: 545, COYOTE: 0.14, JUMP_HOLD: 0.24, JUMP_HOLD_G: 0.50,
+    JUMP: 545,
     TURBO_ACCEL: 1080, TURBO_TOP: 1.22,
     RESTITUTION: 0.09,
     M: 1, I: 300
@@ -1068,34 +1076,23 @@ window.addEventListener('error', function () {
 
   function stepBike(b, input, dt, stage) {
     var C = CONFIG;
-    var gRate = C.G;
     var wasGrounded = b.grounded;
     var preVy = b.vel.y;
     b.justJumped = false;
     b.landImpact = 0;
     b.wasGrounded = wasGrounded;
 
-    if (b.grounded) b.coyote = C.COYOTE; else b.coyote = Math.max(0, b.coyote - dt);
     if (input.jump) {
-      if (!b.jumpHeld && (b.grounded || b.coyote > 0)) {
+      if (!b.jumpHeld && b.grounded) {
         b.vel.y = -C.JUMP * (b.jump || 1);
         b.pos.y -= 2.2;
         b.grounded = false;
-        b.coyote = 0;
         b.airTime = 0;
-        b.jumpT = 0;
         b.airSpin = 0;
         b.justJumped = true;
       }
       b.jumpHeld = true;
     } else b.jumpHeld = false;
-
-    if (!b.grounded) {
-      if (input.jump && b.vel.y < 0 && b.jumpT < C.JUMP_HOLD) gRate = C.G * C.JUMP_HOLD_G;
-      b.jumpT += dt;
-    }
-
-    b.vel.y += gRate * dt;
 
     var grip = b.grip || 1;
     var soft = b.soft || 0;
@@ -1113,9 +1110,17 @@ window.addEventListener('error', function () {
       b.omega += wrap(target - b.theta) * settleK;
       b.omega -= b.omega * settleDamp * dt;
     } else {
+      // Zero gravity, manual air control: gas pitches back, brake pitches
+      // forward and dives, turbo gives forward thrust. No automatic falling.
       var spin = C.AIR_SPIN * (b.air || 1);
       if (input.gas) { b.omega -= spin * dt; b.airSpin -= dt; }
-      if (input.brake) { b.omega += spin * dt; b.airSpin += dt; }
+      if (input.brake) {
+        b.airSpin += dt; b.vel.y += C.AIR_DIVE * dt;
+        // Braking pitches the nose down into a dive and stops adding rotation
+        // once the nose is past the dive attitude.
+        if (wrap(b.theta) < 0.38) b.omega += spin * dt;
+        else if (b.omega > 0) b.omega *= Math.max(0, 1 - 28 * dt);
+      }
       if (turbo) b.vel.x += C.TURBO_ACCEL * 0.5 * dt;
       b.omega -= b.omega * (input.gas || input.brake ? 0.25 : 1.6) * dt;
     }
@@ -1123,6 +1128,7 @@ window.addEventListener('error', function () {
     var topLimit = C.MAX_FWD * (b.top || 1) * (turbo ? C.TURBO_TOP : 1);
     var maxOm = C.MAX_OMEGA * (1 + 0.06 * Math.max(0, (b.air || 1) - 1));
     b.vel.x = clamp(b.vel.x, -C.MAX_BACK, topLimit);
+    b.vel.y = clamp(b.vel.y, -C.MAX_VY, C.MAX_VY);
     b.omega = clamp(b.omega, -maxOm, maxOm);
 
     b.theta += b.omega * dt;
@@ -1130,6 +1136,7 @@ window.addEventListener('error', function () {
     b.pos.y += b.vel.y * dt;
 
     var wheels = [{ x: C.halfBase, y: C.wheelDrop }, { x: -C.halfBase, y: C.wheelDrop }];
+    var slop = C.CONTACT_SLOP;
     b.grounded = false;
     for (var it = 0; it < 4; it++) {
       for (var k = 0; k < wheels.length; k++) {
@@ -1139,15 +1146,17 @@ window.addEventListener('error', function () {
         var gy = stage.groundY(wx);
         if (gy === null) continue;
         var pen = (wy + C.R) - gy;
-        if (pen <= 0) continue;
+        if (pen < -slop) continue;
         b.grounded = true;
 
         var sl = stage.groundSlope(wx);
         var inv = 1 / Math.sqrt(1 + sl * sl);
         var nx = sl * inv, ny = -inv;
 
-        b.pos.x += nx * pen * 0.5;
-        b.pos.y += ny * pen * 0.5;
+        if (pen > 0) {
+          b.pos.x += nx * pen * 0.5;
+          b.pos.y += ny * pen * 0.5;
+        }
 
         var rx = rel.x, ry = rel.y;
         var vcx = b.vel.x - b.omega * ry;
@@ -1264,7 +1273,7 @@ window.addEventListener('error', function () {
     { id: 'turbo', name: 'QUICK TURBO', desc: 'Start with a full turbo tank', coins: 600, color: '#ffb15c' },
     { id: 'magnet', name: 'COIN MAGNET', desc: 'Bigger pickup range all run', coins: 450, color: '#9fd4ff' },
     { id: 'air', name: 'AIR MASTER', desc: 'More jump, spin and faster jump refill', coins: 500, color: '#ffd07a' },
-    { id: 'shield', name: 'SAVE SHIELD', desc: 'First tire-save: +50 coins', coins: 800, color: '#8fe0a8' }
+    { id: 'shield', name: 'SAVE SHIELD', desc: 'Survive one crash per run', coins: 800, color: '#8fe0a8' }
   ];
 
   function col(hex) { return parseInt(hex.slice(1), 16); }
@@ -1651,9 +1660,9 @@ window.addEventListener('error', function () {
     this.ptrs = new Map(); this.pointerGas = false; this.pointerBrake = false;
     this.keyGas = false; this.keyBrake = false; this.keyJump = false;
     this.padGas = false; this.padBrake = false; this.padJump = false; this.padTurbo = false;
-    this.jumpBuf = 0; this.trialBike = -1; this.runBikeIndex = this.bikeIndex;
+    this.jumpTap = false; this.trialBike = -1; this.runBikeIndex = this.bikeIndex;
     this.jumpMax = 1; this.jumpCharge = 1; this.jumpLock = false; this._jumpDenyT = 0;
-    this.runDoubled = false; this.doubledAmount = 0; this.perfects = 0; this.dustT = 0;
+    this.runDoubled = false; this.doubledAmount = 0; this.perfects = 0; this.dustT = 0; this.jumpTap = false;
     this.previewKind = 'bikes'; this.previewIndex = this.bikeIndex;
     this.sparks = []; this.dust = []; this.crashT = 0; this.saveT = 0; this.bannerT = 0; this.pruneT = 0; this.autoSaveT = 0;
     this.sus = 0; this.susV = 0; this.crashAnim = null; this.riderFly = null;
@@ -1755,14 +1764,13 @@ window.addEventListener('error', function () {
     this.runCoins = 0; this.coinPickups = 0; this.checkpoint = 120; this.maxX = 120;
     this.milestoneIdx = 0; this.beatBest = false; this.revived = false;
     this.flips = 0; this.airRot = 0; this.prevAir = 0; this.crashT = 0; this.acc = 0;
-    this.runDoubled = false; this.doubledAmount = 0; this.perfects = 0; this.dustT = 0; this.jumpBuf = 0;
+    this.runDoubled = false; this.doubledAmount = 0; this.perfects = 0; this.dustT = 0;
     this.padGas = this.padBrake = this.padJump = false; this.padTurbo = false;
     this.keyGas = this.keyBrake = this.keyJump = false; this.keyTurbo = false;
     this.pointerGas = this.pointerBrake = false;
     if (this.ptrs) this.ptrs.clear();
     if (this.tapPtrs) this.tapPtrs.clear();
     this.sus = 0; this.susV = 0; this.crashAnim = null; this.riderFly = null;
-    this.tireSaveCool = 0; this.tireSaves = 0;
     this.jumpCharge = this.jumpMax = 1; this.jumpLock = false;
     if (this.rider) { this.rider.setPosition(0, -2); this.rider.setRotation(0); }
     if (this.chassis) this.chassis.y = 0;
@@ -1871,7 +1879,7 @@ window.addEventListener('error', function () {
   };
 
   Ride.prototype.getInput = function () {
-    var pressed = this.keyJump || this.padJump || this.jumpBuf > 0;
+    var pressed = this.keyJump || this.padJump || this.jumpTap;
     var b = this.bike;
     if (!pressed) this.jumpLock = false;
     else if (b && b.grounded && !this.canJump()) this.jumpLock = true;
@@ -1888,7 +1896,7 @@ window.addEventListener('error', function () {
     this.padGas = this.padBrake = this.padJump = false;
     this.keyGas = this.keyBrake = this.keyJump = false;
     this.pointerGas = this.pointerBrake = false;
-    this.jumpBuf = 0; this.jumpLock = false;
+    this.jumpTap = false; this.jumpLock = false;
     if (this.ptrs) this.ptrs.clear();
     if (this.tapPtrs) this.tapPtrs.clear();
   };
@@ -1905,9 +1913,9 @@ window.addEventListener('error', function () {
         var bj = self.bike;
         var canStart = !bj || !bj.grounded || self.canJump();
         if (canStart) {
-          self.padJump = true; self.jumpBuf = 0.14; self.jumpLock = false; self.vibe(6);
+          self.padJump = true; self.jumpTap = true; self.jumpLock = false; self.vibe(6);
         } else {
-          self.padJump = false; self.jumpBuf = 0; self.jumpLock = true;
+          self.padJump = false; self.jumpTap = false; self.jumpLock = true;
           self.denyJump();
         }
       }
@@ -1931,7 +1939,7 @@ window.addEventListener('error', function () {
         self.unlockAudio();
         if (!e.repeat && !self.keyJump && self.state === 'ride') {
           var kb = self.bike;
-          if (!kb || !kb.grounded || self.canJump()) { self.jumpBuf = 0.14; self.jumpLock = false; self.hideTapHint(); self.keyJump = true; }
+          if (!kb || !kb.grounded || self.canJump()) { self.jumpTap = true; self.jumpLock = false; self.hideTapHint(); self.keyJump = true; }
           else { self.keyJump = false; self.jumpLock = true; self.denyJump(); }
         } else if (!e.repeat) self.keyJump = true;
       } else if (c === 'ShiftLeft' || c === 'ShiftRight' || c === 'KeyX') self.keyTurbo = true;
@@ -2223,7 +2231,7 @@ window.addEventListener('error', function () {
       this.state = 'ride';
       fresh = true;
     } else if (this.state === 'paused') {
-      this.state = 'ride'; this.acc = 0; this.jumpBuf = 0;
+      this.state = 'ride'; this.acc = 0;
     } else return;
     this.unlockAudio();
     this.dom.menu.classList.add('hidden');
@@ -3280,7 +3288,6 @@ window.addEventListener('error', function () {
     this.turboCharge = Math.max(this.turboCharge, this.runBooster === 'turbo' ? 0.65 : 0.25);
     this.jumpCharge = this.jumpMax = 1; this.jumpLock = false;
     this.sus = 0; this.susV = 0; this.crashAnim = null; this.riderFly = null;
-    this.tireSaveCool = 0; this.tireSaves = 0;
     if (this.rider) { this.rider.setPosition(0, -2); this.rider.setRotation(0); }
     if (this.chassis) this.chassis.y = 0;
     this.clearInput();
@@ -3299,12 +3306,11 @@ window.addEventListener('error', function () {
     this.syncWorld();
 
     if (this._jumpDenyT > 0) this._jumpDenyT = Math.max(0, this._jumpDenyT - dt);
-    if (this.jumpBuf > 0 && b.grounded && b.jumpHeld && !this.keyJump && !this.padJump) b.jumpHeld = false;
     var input = this.getInput();
     var mods = this.runMods || this.bikeMods();
     var wasGrounded = b.grounded, prevAir = b.airTime;
-    if (this.jumpBuf > 0 && b.grounded && !this.canJump()) {
-      this.jumpBuf = 0; this.jumpLock = true; this.denyJump();
+    if ((this.keyJump || this.padJump || this.jumpTap) && b.grounded && !this.canJump()) {
+      this.jumpLock = true; this.denyJump();
     }
     if (b.grounded && this.jumpCharge < this.jumpMax) {
       this.jumpCharge = Math.min(this.jumpMax, this.jumpCharge + dt * (mods.jumpRegen || 0.17));
@@ -3318,9 +3324,9 @@ window.addEventListener('error', function () {
       }
     }
     P.stepBike(b, input, dt, st);
+    this.jumpTap = false;
 
     if (b.justJumped) {
-      this.jumpBuf = 0;
       this.jumpCharge = Math.max(0, this.jumpCharge - (mods.jumpCost || 0.34));
       this.susV = Math.max(-5.5, this.susV - 3.0);
       this.playSfx('jump', 0.45, 0.95 + Math.random() * 0.1);
@@ -3331,7 +3337,6 @@ window.addEventListener('error', function () {
       var ngy = st.groundY(b.pos.x - 24);
       if (ngy !== null) this.emitDust(b.pos.x - 24, ngy, 2);
     }
-    if (this.jumpBuf > 0) this.jumpBuf = Math.max(0, this.jumpBuf - dt);
     if (b.pos.x > this.maxX) this.maxX = b.pos.x;
 
     var d = this.distance();
@@ -3349,16 +3354,12 @@ window.addEventListener('error', function () {
       var landSlope = Math.atan(st.groundSlope(b.pos.x));
       var rel = Math.abs(P.wrap(b.theta - landSlope));
       var soft = mods.soft || 0;
-      var roughLimit = 0.80 + Math.min(0.16, 0.032 * soft);
-      var wipeoutLimit = 2.45 + Math.min(0.85, 0.16 * soft);
-      // The tyres/suspension always fight to save the rider: even a full
-      // over-rotation gets snapped upright instead of ending the run.
-      if (rel > wipeoutLimit) { this.tireSave(rel, false); return; }
-      this.susV = Math.min(22, this.susV + Math.min(12, 2.2 + (b.landImpact || 0) / 62 + rel * 2.5 + soft * 0.35));
+      var crashLimit = 1.18 + Math.min(0.45, 0.09 * soft);
+      if (rel > crashLimit) { this.crash(1 + (rel - crashLimit) * 0.45); return; }
+      this.susV = Math.min(18, this.susV + Math.min(12, 2.0 + (b.landImpact || 0) / 62 + rel * 2.3 + soft * 0.35));
       var lgy = st.groundY(b.pos.x);
       if (lgy !== null) this.emitDust(b.pos.x, lgy, Math.min(16, 5 + Math.round(rel * 6)));
-      var rough = rel > roughLimit;
-      if (rel > 1.45) { this.tireSave(rel, false); return; }
+      var rough = rel > 0.80;
       var flips = Math.round(Math.abs(this.airRot) / (2 * Math.PI));
       var flipped = !rough && flips >= 1 && prevAir > 0.3;
       if (flipped) {
@@ -3382,30 +3383,28 @@ window.addEventListener('error', function () {
           this.toast('PERFECT  +10');
         }
       }
-      if (rough) {
-        // Stumble and recover -- never end the run while the rider is still on the bike.
-        b.theta = landSlope; b.omega = 0;
-        b.vel.x *= rel > 1.45 ? 0.56 : 0.74;
-        if (b.vel.y > 50) b.vel.y = 50;
-        this.spark(b.pos.x, b.pos.y, 0xffa34a, 10);
-        try { this.cameras.main.shake(90, 0.004); } catch (e) { }
-        this.vibe(14);
-        this.playSfx('wobble', 0.55);
-        this.playSfx('land', 0.42, 0.78);
-        if (rel > 1.18) this.toast('SAVED IT!', 800);
-      } else if (!flipped) {
-        this.playSfx('land', 0.45, 0.9 + Math.random() * 0.2);
+      if (!flipped) {
+        if (rough) {
+          // No auto-correction: the landing angle is whatever physics gives.
+          this.spark(b.pos.x, b.pos.y, 0xffa34a, 8);
+          try { this.cameras.main.shake(80, 0.003); } catch (e) { }
+          this.vibe(10);
+          this.playSfx('wobble', 0.5);
+          this.playSfx('land', 0.42, 0.78);
+        } else {
+          this.playSfx('land', 0.45, 0.9 + Math.random() * 0.2);
+        }
       }
       this.airRot = 0; this.prevAir = prevAir;
     }
-    if (b.fell) { this.tireSave(2.6, false); return; }
+    if (b.fell) { this.crash(0.9); return; }
 
     if (b.grounded) {
       var rel2 = Math.abs(P.wrap(b.theta - Math.atan(st.groundSlope(b.pos.x))));
       if (rel2 < 0.32 && Math.abs(b.vel.x) > 120 && b.pos.x > this.checkpoint + 260) {
         this.checkpoint = b.pos.x;
       }
-      if (rel2 > (2.45 + Math.min(0.85, 0.16 * (mods.soft || 0))) && Math.abs(b.vel.x) < 45) { this.tireSave(rel2, true); }
+      if (rel2 > (1.18 + Math.min(0.45, 0.09 * (mods.soft || 0))) && Math.abs(b.vel.x) < 45) { this.crash(0.85); return; }
       this.dustT -= dt;
       if (this.dustT <= 0 && Math.abs(b.vel.x) > 110) {
         this.dustT = 0.065;
@@ -3461,43 +3460,6 @@ window.addEventListener('error', function () {
         }
         if (dx > pickup) break;
       }
-    }
-  };
-
-  Ride.prototype.tireSave = function (rel, stationary) {
-    var b = this.bike, st = this.stage;
-    if (!b || !st) return;
-    var sg = st.safeGround(b.pos.x);
-    var slope = Math.atan(st.groundSlope(sg.x));
-    b.pos.x = sg.x;
-    b.pos.y = sg.y - P.CONFIG.R - P.CONFIG.wheelDrop - (stationary ? 1.5 : 0);
-    b.theta = slope; b.omega = 0;
-    var dir = b.vel.x >= 0 ? 1 : -1;
-    b.vel.x *= rel > 2.05 ? 0.54 : 0.68;
-    if (Math.abs(b.vel.x) < (stationary ? 125 : 95)) b.vel.x = dir * (stationary ? 125 : 95);
-    if (b.vel.y > 26) b.vel.y = 26;
-    b.grounded = true; b.fell = false; b.airTime = 0; b.launchCool = 0.20;
-    this.airRot = 0; this.prevAir = 0; this.tireSaveCool = 0.55; this.tireSaves = (this.tireSaves || 0) + 1;
-    this.sus = Math.max(this.sus || 0, 0.9); this.susV = 7.2;
-    var gy = st.groundY(b.pos.x);
-    if (gy !== null) this.emitDust(b.pos.x, gy, 12);
-    this.spark(b.pos.x, b.pos.y, 0xffc24a, 12);
-    this.spark(b.pos.x, b.pos.y, 0xff7a4a, 5);
-    try { this.cameras.main.shake(100, 0.0045); } catch (e) { }
-    this.vibe(14);
-    this.playSfx('wobble', 0.55);
-    this.playSfx('land', 0.36, 0.76);
-    var shieldPerk = this.runBooster === 'shield' && !this.shieldUsed;
-    if (shieldPerk) {
-      this.shieldUsed = true;
-      this.bank += 50; this.runCoins += 50;
-      this.jumpCharge = this.jumpMax = 1;
-      this.saveT = 1.0;
-      this.spark(b.pos.x, b.pos.y, 0x8ff0b3, 16);
-      this.playSfx('revive', 0.45);
-      this.toast('SHIELD SAVE  +50', 1100);
-    } else {
-      this.toast('TIRE SAVE!', 900);
     }
   };
 
@@ -3584,7 +3546,6 @@ window.addEventListener('error', function () {
     this.bike = P.createBike(ck, this.stage, this.bikeMods());
     this.airRot = 0; this.prevAir = 0; this.acc = 0; this.crashT = 0;
     this.sus = 0; this.susV = 0; this.crashAnim = null; this.riderFly = null;
-    this.tireSaveCool = 0; this.tireSaves = 0;
     if (this.rider) { this.rider.setPosition(0, -2); this.rider.setRotation(0); }
     if (this.chassis) this.chassis.y = 0;
     this.clearInput();

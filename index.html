@@ -19,10 +19,11 @@
   #loading{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,18px);
     background:radial-gradient(120% 90% at 50% 78%,#f09a45 0%,#c2554e 32%,#5e3162 62%,#1a2340 100%);transition:opacity .45s ease;}
   #loading.gone{opacity:0;pointer-events:none;}
-  .load-logo{width:clamp(168px,38vh,258px);height:auto;animation:float 2.4s ease-in-out infinite;filter:drop-shadow(0 9px 0 rgba(7,13,24,.4));}
+  .load-logo{width:clamp(176px,40vh,268px);height:auto;animation:float 2.4s ease-in-out infinite;filter:drop-shadow(0 9px 0 rgba(4,9,18,.44));}
   @keyframes float{0%,100%{transform:translateY(0) rotate(-1deg);}50%{transform:translateY(-8px) rotate(1deg);}}
-  .brand{font-size:clamp(22px,6vw,52px);letter-spacing:.14em;line-height:1;color:#fff7e8;text-shadow:0 3px 0 #0c1728,0 0 22px rgba(255,150,70,.25);}
-  .brand span{color:#ffd24a;text-shadow:0 3px 0 #5a2c18,0 0 20px rgba(255,150,70,.3);}
+  .brand{font-family:Impact,Haettenschweiler,"Arial Narrow Bold","sans-serif-black",sans-serif;font-weight:900;font-style:italic;font-size:clamp(26px,6.6vw,54px);letter-spacing:.015em;line-height:.95;color:#fff7e8;white-space:nowrap;
+    transform:skewX(-5deg);text-shadow:0 4px 0 #0a1626,0 0 24px rgba(255,150,70,.24);}
+  .brand span{color:#ffc23a;text-shadow:0 4px 0 #6a3417,0 0 22px rgba(255,130,50,.32);}
   .tag{display:flex;align-items:center;gap:10px;font-size:clamp(9px,2.2vw,13px);letter-spacing:4px;color:#ffe3b0;line-height:1;text-shadow:2px 2px 0 rgba(20,14,24,.55);white-space:nowrap;}
   .tag::before,.tag::after{content:"";display:block;width:clamp(16px,5vw,34px);height:2px;border-radius:99px;background:linear-gradient(90deg,rgba(255,226,160,0),rgba(255,226,160,.65),rgba(255,226,160,0));}
   .load-track{width:clamp(150px,30vw,260px);height:9px;border-radius:99px;background:rgba(10,14,26,.5);border:2px solid rgba(255,255,255,.3);overflow:hidden;}
@@ -34,12 +35,12 @@
   @keyframes blink{0%,100%{opacity:.25;}50%{opacity:1;}}
 
   /* ---------- logo art ---------- */
-  .logo{display:block;width:clamp(154px,35vh,228px);height:auto;overflow:visible;filter:drop-shadow(0 8px 0 rgba(7,13,24,.38)) drop-shadow(0 0 18px rgba(255,150,70,.12));}
-  .logo .logo-stripe{animation:logoStripe 6s ease-in-out infinite;}
-  .logo .logo-sheen{animation:logoSheen 5.2s ease-in-out infinite;}
-  .load-logo .logo-sheen{animation-duration:2.8s;}
-  @keyframes logoStripe{0%,100%{opacity:.9;}50%{opacity:1;}}
-  @keyframes logoSheen{0%,62%{transform:translateX(-215px) skewX(-18deg);opacity:0;}68%{opacity:.26;}84%{transform:translateX(215px) skewX(-18deg);opacity:0;}100%{opacity:0;}}
+  .logo{display:block;width:clamp(168px,37vh,246px);height:auto;overflow:visible;filter:drop-shadow(0 8px 0 rgba(4,9,18,.42)) drop-shadow(0 0 22px rgba(255,140,64,.14));}
+  .logo .logo-sun{animation:logoSun 4.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center;}
+  .logo .logo-sheen{animation:logoSheen 5.6s ease-in-out infinite;}
+  .load-logo .logo-sheen{animation-duration:2.9s;}
+  @keyframes logoSun{0%,100%{transform:scale(1);opacity:.95;}50%{transform:scale(1.05);opacity:1;}}
+  @keyframes logoSheen{0%,64%{transform:translateX(-230px) skewX(-18deg);opacity:0;}70%{opacity:.20;}86%{transform:translateX(230px) skewX(-18deg);opacity:0;}100%{opacity:0;}}
 
   /* ---------- hud ---------- */
   #hud{position:fixed;inset:0;z-index:10;pointer-events:none;display:none;font-size:16px;}
@@ -126,7 +127,7 @@
   #menuGarage:active{background:rgba(255,255,255,.15);}
 
   /* ---------- garage ---------- */
-  #garage{z-index:24;align-items:stretch;justify-content:flex-start;gap:clamp(5px,1.2vh,10px);background:linear-gradient(180deg,rgba(11,18,30,.95),rgba(8,13,22,.98));}
+  #garage{z-index:24;align-items:stretch;justify-content:flex-start;gap:clamp(4px,1vh,8px);overflow:hidden;min-height:0;background:linear-gradient(180deg,rgba(11,18,30,.95),rgba(8,13,22,.98));}
   .g-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto;}
   .g-title{font-size:clamp(15px,3.4vw,24px);letter-spacing:3px;color:#fff;flex:1 1 auto;min-width:0;white-space:nowrap;}
   .g-right{display:flex;align-items:center;gap:7px;}
@@ -141,7 +142,7 @@
   .tab.on{background:linear-gradient(180deg,#ffe27a,#ffc23a);border-color:#ffd24a;color:#172233;box-shadow:0 2px 0 #a96818;}
 
   .g-showcase{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-items:center;}
-  .showcase-stage{position:relative;width:100%;height:clamp(150px,30vh,214px);border-radius:18px;overflow:hidden;border:2px solid rgba(255,255,255,.14);
+  .showcase-stage{position:relative;width:100%;height:clamp(124px,22vh,176px);border-radius:18px;overflow:hidden;border:2px solid rgba(255,255,255,.14);
     background:radial-gradient(75% 95% at 50% 80%,#315474 0%,#182b43 55%,#0c1523 100%);box-shadow:inset 0 0 34px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.18);touch-action:manipulation;}
   .showcase-stage.bikes{background:radial-gradient(90% 110% at 50% 88%,#4a3d66 0%,#1d2340 48%,#080e1a 100%);}
   .sc-backdrop{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;}
@@ -239,14 +240,14 @@
   @keyframes seTwinkle{0%,100%{opacity:.12;}50%{opacity:.95;}}
   @keyframes seFlash{0%,7%,10%,100%{opacity:0;}8%,9%{opacity:.6;}72%{opacity:0;}73%{opacity:.38;}74%{opacity:0;}}
 
-  .sc-info{min-width:0;display:flex;flex-direction:column;gap:5px;}
+  .sc-info{min-width:0;display:flex;flex-direction:column;gap:4px;}
   .sc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
   #showcaseName{font-size:clamp(17px,4.4vw,26px);letter-spacing:3px;color:#fff;line-height:1;text-shadow:2px 2px 0 rgba(0,0,0,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .sc-badge{padding:3px 9px;border-radius:99px;font-size:clamp(8px,1.9vw,11px);letter-spacing:1.5px;line-height:1.35;white-space:nowrap;flex:0 0 auto;}
   .sc-badge.owned{background:rgba(111,229,152,.16);color:#8ff0b3;border:1px solid rgba(111,229,152,.5);}
   .sc-badge.locked{background:rgba(255,255,255,.08);color:#a9bed4;border:1px solid rgba(255,255,255,.22);}
   .sc-badge.trial{background:rgba(255,210,74,.16);color:#ffe27a;border:1px solid rgba(255,210,74,.55);}
-  .sc-stats{display:flex;flex-direction:column;gap:4px;}
+  .sc-stats{display:flex;flex-direction:column;gap:3px;}
   .stat{display:flex;align-items:center;gap:8px;font-size:clamp(8px,2vw,11px);letter-spacing:1px;color:#a9c1da;line-height:1;}
   .stat span{width:56px;flex:0 0 auto;white-space:nowrap;}
   .stat i{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.10);overflow:hidden;display:block;}
@@ -263,10 +264,11 @@
   #garageAdTrial:active{transform:scale(.97);}
   #garageAdTrial:disabled{opacity:.55;}
 
-  #garageGrid{flex:1 1 auto;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(122px,25vw,170px),1fr));gap:clamp(6px,1.2vh,10px);align-content:start;
-    padding:2px 2px 14px;touch-action:pan-y;-webkit-overflow-scrolling:touch;}
-  .card{appearance:none;border:2px solid rgba(255,255,255,.14);border-radius:13px;background:linear-gradient(180deg,rgba(35,54,82,.9),rgba(17,28,44,.94));color:#fff;padding:6px 8px;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:0;min-width:0;transition:border-color .15s ease,box-shadow .15s ease;}
+  #garageGrid{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(122px,25vw,170px),1fr));grid-auto-rows:max-content;gap:clamp(6px,1.1vh,9px);align-content:start;
+    padding:2px 2px 22px;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-padding-bottom:22px;scroll-snap-type:y proximity;
+    -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);}
+  .card{appearance:none;border:2px solid rgba(255,255,255,.14);border-radius:13px;background:linear-gradient(180deg,rgba(35,54,82,.9),rgba(17,28,44,.94));color:#fff;padding:6px 7px 7px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:0;min-width:0;overflow:hidden;scroll-snap-align:start;transition:border-color .15s ease,box-shadow .15s ease;}
   .card.prev{border-color:#ffd24a;animation:prevPulse 2.4s ease-in-out infinite;}
   @keyframes prevPulse{0%,100%{box-shadow:0 0 0 2px rgba(255,210,74,.2),0 4px 10px rgba(0,0,0,.25);}50%{box-shadow:0 0 0 3px rgba(255,210,74,.42),0 4px 14px rgba(0,0,0,.3);}}
   .card.on:not(.prev){border-color:rgba(125,227,164,.55);}
@@ -274,7 +276,7 @@
   .card:active{transform:scale(.985);}
   .card.prev .mini-season .c-season{animation:miniSeasonPan 4.8s ease-in-out infinite alternate;transform-origin:50% 62%;}
   @keyframes miniSeasonPan{from{transform:scale(1.04) translateX(-3px);}to{transform:scale(1.12) translateX(4px);}}
-  .c-art{width:100%;height:clamp(58px,13.5vh,76px);border-radius:10px;background:rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto;padding:3px 5px;}
+  .c-art{width:100%;height:clamp(48px,10.5vh,64px);border-radius:10px;background:rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto;padding:3px 5px;}
   .mini-art{background:radial-gradient(85% 100% at 50% 100%,rgba(255,210,74,.14),rgba(0,0,0,.2));}
   .mini-bike{position:relative;display:block;width:100%;height:100%;flex:0 0 auto;overflow:visible;}
   .mini-bike .ba-wheel{animation-duration:1.4s;}
@@ -383,20 +385,24 @@
   #overGarage{padding:clamp(8px,1.5vh,11px);border-radius:14px;background:linear-gradient(180deg,rgba(32,52,80,.9),rgba(14,24,40,.9));border:2px solid rgba(255,255,255,.2);color:#dcebff;font-size:clamp(11px,2.6vw,15px);letter-spacing:2px;}
 
   @media (orientation:landscape) and (max-height:560px){
-    #garage{gap:5px;}
-    .g-showcase{grid-template-columns:minmax(0,43%) minmax(0,1fr);grid-template-areas:"stage info" "stage actions";gap:5px 12px;align-items:center;}
+    #garage{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"top top" "tabs tabs" "show grid";column-gap:12px;row-gap:5px;align-items:stretch;gap:5px 12px;}
+    #garage .g-top{grid-area:top;}
+    #garage .g-tabs{grid-area:tabs;justify-self:center;margin-bottom:2px;}
+    #garage .g-showcase{grid-area:show;grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "info" "actions";gap:5px;align-content:start;align-self:start;min-height:0;}
+    #garageGrid{grid-area:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px;padding:2px 2px 16px;}
     .menu-actions{flex-direction:row;justify-content:center;width:min(86vw,430px);margin-top:2px;padding-top:2px;}
     #play{flex:1.25 1 0;width:auto;min-height:40px;padding:7px 12px;font-size:clamp(16px,4vw,22px);}
     #menuGarage{flex:0.75 1 0;width:auto;min-height:40px;padding:7px 12px;}
     .menu-mid{padding:2px 0;}
-    .showcase-stage{grid-area:stage;height:clamp(124px,35vh,176px);}
-    .sc-info{grid-area:info;align-self:end;}
-    .sc-actions{grid-area:actions;align-self:start;}
-    .sc-stats{gap:3px;}
-    .sc-actions{flex-wrap:nowrap;}
-    #garageAction{min-height:clamp(36px,9vh,46px);padding:6px 12px;}
-    #garageAdTrial{padding:7px 10px;}
-    #garageGrid{grid-template-columns:repeat(auto-fill,minmax(142px,1fr));}
+    .showcase-stage{grid-area:stage;height:clamp(88px,26vh,138px);}
+    .sc-info{grid-area:info;align-self:start;}
+    .sc-actions{grid-area:actions;align-self:start;flex-wrap:nowrap;}
+    .sc-note{display:none;}
+    .sc-stats{gap:2px;}
+    #garageAction{min-height:clamp(34px,9vh,44px);padding:5px 10px;font-size:clamp(12px,3vw,17px);}
+    #garageAdTrial{padding:6px 9px;font-size:clamp(10px,2.4vw,13px);}
+    .card{padding:5px 6px 6px;gap:2px;}
+    .c-art{height:clamp(44px,12vh,62px);}
     .pre-card{width:min(94vw,760px);gap:5px;padding:8px 14px;}
     .pre-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
     .pre-note{display:none;}
@@ -410,9 +416,10 @@
   @media (max-height:380px){
     #loading{gap:7px;}
     .brand{font-size:clamp(19px,4.6vw,34px);}
-    .logo{width:clamp(118px,30vh,166px);}
-    .load-logo{width:clamp(128px,31vh,176px);}
-    #menu .logo{width:clamp(104px,28vh,150px);}
+    .logo{width:clamp(124px,31vh,172px);}
+    .load-logo{width:clamp(134px,33vh,184px);}
+    #menu .logo{width:clamp(108px,29vh,156px);}
+    .brand{font-size:clamp(22px,5.4vw,38px);}
     .menu-actions{gap:6px;width:min(84vw,340px);}
     #play{min-height:40px;padding:7px 14px;font-size:clamp(17px,4vw,24px);box-shadow:0 4px 0 #a96818;}
     #menuGarage{min-height:34px;padding:5px 12px;}
@@ -459,24 +466,42 @@
     <div class="chip">&#9679; <b id="menuCoins">0</b></div>
   </div>
   <div class="menu-mid">
-    <svg class="logo" viewBox="0 0 240 168" aria-hidden="true">
+    <svg class="logo" viewBox="0 0 240 176" aria-hidden="true">
       <defs>
-        <linearGradient id="btCrestBG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3454"/><stop offset=".55" stop-color="#101d32"/><stop offset="1" stop-color="#0a1422"/></linearGradient>
-        <linearGradient id="btCrestSun" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffb347"/><stop offset=".55" stop-color="#ff7b3f"/><stop offset="1" stop-color="#e8483a"/></linearGradient>
-        <clipPath id="btCrestClip"><path d="M62 14 H178 L202 38 V112 L158 154 H82 L38 112 V38 Z"/></clipPath>
+        <linearGradient id="btSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#254a70"/><stop offset=".55" stop-color="#13263f"/><stop offset="1" stop-color="#0a1525"/></linearGradient>
+        <linearGradient id="btSun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset=".55" stop-color="#ff9a3d"/><stop offset="1" stop-color="#e54b32"/></linearGradient>
+        <radialGradient id="btHalo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd36b" stop-opacity=".46"/><stop offset=".58" stop-color="#ff9a3d" stop-opacity=".2"/><stop offset="1" stop-color="#ff9a3d" stop-opacity="0"/></radialGradient>
+        <clipPath id="btDisc"><circle cx="120" cy="86" r="61"/></clipPath>
       </defs>
-      <path d="M62 14 H178 L202 38 V112 L158 154 H82 L38 112 V38 Z" fill="url(#btCrestBG)" stroke="#fff3d6" stroke-width="5" stroke-linejoin="round"/>
-      <path d="M68 22 H172 L193 43 V108 L153 146 H87 L47 108 V43 Z" fill="none" stroke="#ffd24a" stroke-opacity=".5" stroke-width="1.8" stroke-linejoin="round"/>
-      <g clip-path="url(#btCrestClip)">
-        <path class="logo-stripe" d="M30 112 L212 36 V64 L30 142 Z" fill="url(#btCrestSun)" opacity=".94"/>
-        <path d="M30 126 L212 50 V58 L30 134 Z" fill="#fff3d6" opacity=".18"/>
-        <path d="M44 104 L202 38" stroke="#ffd88a" stroke-width="2" opacity=".45"/>
-        <path fill="#fff6e2" fill-rule="evenodd" d="M62 54 H104 L120 69 V80 L110 89 L124 100 V107 L108 120 H62 Z M78 68 H99 L104 73 V77 L99 82 H78 Z M78 94 H102 L108 100 V103 L102 109 H78 Z"/>
-        <path fill="#fff6e2" d="M128 54 H178 V70 H160 V120 H144 V70 H128 Z"/>
-        <g fill="#132238"><rect x="144" y="78" width="16" height="5"/><rect x="144" y="92" width="16" height="5"/><rect x="144" y="106" width="16" height="5"/></g>
-        <path d="M144 114 H160 V120 H144 Z" fill="#ffd24a"/>
-        <g class="logo-tread"><rect x="80" y="130" width="80" height="10" rx="5" fill="#ffd24a"/><g fill="#102033"><rect x="88" y="130" width="3.5" height="10"/><rect x="97" y="130" width="3.5" height="10"/><rect x="106" y="130" width="3.5" height="10"/><rect x="115" y="130" width="3.5" height="10"/><rect x="124" y="130" width="3.5" height="10"/><rect x="133" y="130" width="3.5" height="10"/><rect x="142" y="130" width="3.5" height="10"/><rect x="151" y="130" width="3.5" height="10"/></g></g>
-        <rect class="logo-sheen" x="-36" y="0" width="26" height="180" fill="#fff" opacity="0" transform="skewX(-18)"/>
+      <circle cx="120" cy="91" r="70" fill="#040a14" opacity=".45"/>
+      <circle cx="120" cy="86" r="70" fill="url(#btSky)" stroke="#fff3d6" stroke-width="4.5"/>
+      <circle cx="120" cy="86" r="65.5" fill="none" stroke="#ffd24a" stroke-width="2" stroke-dasharray="4 6" opacity=".55"/>
+      <g clip-path="url(#btDisc)">
+        <circle cx="120" cy="86" r="48" fill="url(#btHalo)"/>
+        <circle class="logo-sun" cx="120" cy="86" r="35" fill="url(#btSun)"/>
+        <path d="M55 88 H185 M58 96 H182" stroke="#ffe3a8" stroke-width="1.4" opacity=".22"/>
+        <path d="M48 120 L84 88 L102 106 L130 75 L158 102 L192 116 V158 H48 Z" fill="#1c3654"/>
+        <path d="M48 132 L80 111 L106 126 L136 102 L192 136 V158 H48 Z" fill="#0b182a"/>
+        <path d="M58 141 C86 137 102 132 121 131 C143 130 158 123 186 115" fill="none" stroke="#ffb347" stroke-width="2.6" stroke-linecap="round" opacity=".72"/>
+        <g stroke="#ffd24a" stroke-width="2.6" stroke-linecap="round" opacity=".72"><path d="M62 68 L82 60"/><path d="M57 81 L77 73"/><path d="M66 101 L83 95"/></g>
+        <circle cx="100" cy="122" r="14" fill="#0b1729" stroke="#fff6e2" stroke-width="5"/>
+        <circle cx="156" cy="114" r="14" fill="#0b1729" stroke="#fff6e2" stroke-width="5"/>
+        <circle cx="100" cy="122" r="4.2" fill="#ffd24a"/>
+        <circle cx="156" cy="114" r="4.2" fill="#ffd24a"/>
+        <path d="M100 122 L120 117 L125 120" fill="none" stroke="#fff6e2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M150 101 L156 114" fill="none" stroke="#fff6e2" stroke-width="5" stroke-linecap="round"/>
+        <path d="M105 103 L121 102 L124 109 L108 110 Z" fill="#fff6e2"/>
+        <path d="M110 108 L131 104 L141 108 L139 118 L130 123 L116 121 Z" fill="#fff6e2"/>
+        <path d="M113 124 L127 128 L136 125" fill="none" stroke="#ffb347" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M142 97 L156 96 L159 99" fill="none" stroke="#fff6e2" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M121 103 L114 112 L111 121" fill="none" stroke="#fff6e2" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M107 121 H115" fill="none" stroke="#fff6e2" stroke-width="5" stroke-linecap="round"/>
+        <path d="M119 102 L130 87 L137 81 L145 87 L145 95 L135 104 Z" fill="#fff6e2"/>
+        <path d="M140 88 L151 95 L156 98" fill="none" stroke="#fff6e2" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M124 92 L132 84 L137 90 L129 98 Z" fill="#ffb347"/>
+        <circle cx="141" cy="75" r="7.6" fill="#fff6e2"/>
+        <path d="M144 72 L149 75 L148 79 L143 78 Z" fill="#0b182a"/>
+        <rect class="logo-sheen" x="-40" y="0" width="30" height="190" fill="#fff" opacity="0" transform="skewX(-18)"/>
       </g>
     </svg>
     <div class="brand">BLOCKY <span>TRAILS</span></div>
@@ -548,24 +573,44 @@
 </div>
 
 <div id="loading">
-  <svg class="logo load-logo" viewBox="0 0 240 168" aria-hidden="true">
+  <svg class="logo load-logo" viewBox="0 0 240 176" aria-hidden="true">
       <defs>
-        <linearGradient id="btCrestBG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3454"/><stop offset=".55" stop-color="#101d32"/><stop offset="1" stop-color="#0a1422"/></linearGradient>
-        <linearGradient id="btCrestSun2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffb347"/><stop offset=".55" stop-color="#ff7b3f"/><stop offset="1" stop-color="#e8483a"/></linearGradient>
-        <clipPath id="btCrestClip2"><path d="M62 14 H178 L202 38 V112 L158 154 H82 L38 112 V38 Z"/></clipPath>
+        <linearGradient id="btSky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#254a70"/><stop offset=".55" stop-color="#13263f"/><stop offset="1" stop-color="#0a1525"/></linearGradient>
+        <linearGradient id="btSun2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset=".55" stop-color="#ff9a3d"/><stop offset="1" stop-color="#e54b32"/></linearGradient>
+        <radialGradient id="btHalo2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd36b" stop-opacity=".46"/><stop offset=".58" stop-color="#ff9a3d" stop-opacity=".2"/><stop offset="1" stop-color="#ff9a3d" stop-opacity="0"/></radialGradient>
+        <clipPath id="btDisc2"><circle cx="120" cy="86" r="61"/></clipPath>
       </defs>
-      <path d="M62 14 H178 L202 38 V112 L158 154 H82 L38 112 V38 Z" fill="url(#btCrestBG2)" stroke="#fff3d6" stroke-width="5" stroke-linejoin="round"/>
-      <path d="M68 22 H172 L193 43 V108 L153 146 H87 L47 108 V43 Z" fill="none" stroke="#ffd24a" stroke-opacity=".5" stroke-width="1.8" stroke-linejoin="round"/>
-      <g clip-path="url(#btCrestClip2)">
-        <path class="logo-stripe" d="M30 112 L212 36 V64 L30 142 Z" fill="url(#btCrestSun2)" opacity=".94"/>
-        <path d="M30 126 L212 50 V58 L30 134 Z" fill="#fff3d6" opacity=".18"/>
-        <path d="M44 104 L202 38" stroke="#ffd88a" stroke-width="2" opacity=".45"/>
-        <path fill="#fff6e2" fill-rule="evenodd" d="M62 54 H104 L120 69 V80 L110 89 L124 100 V107 L108 120 H62 Z M78 68 H99 L104 73 V77 L99 82 H78 Z M78 94 H102 L108 100 V103 L102 109 H78 Z"/>
-        <path fill="#fff6e2" d="M128 54 H178 V70 H160 V120 H144 V70 H128 Z"/>
-        <g fill="#132238"><rect x="144" y="78" width="16" height="5"/><rect x="144" y="92" width="16" height="5"/><rect x="144" y="106" width="16" height="5"/></g>
-        <path d="M144 114 H160 V120 H144 Z" fill="#ffd24a"/>
-        <g class="logo-tread"><rect x="80" y="130" width="80" height="10" rx="5" fill="#ffd24a"/><g fill="#102033"><rect x="88" y="130" width="3.5" height="10"/><rect x="97" y="130" width="3.5" height="10"/><rect x="106" y="130" width="3.5" height="10"/><rect x="115" y="130" width="3.5" height="10"/><rect x="124" y="130" width="3.5" height="10"/><rect x="133" y="130" width="3.5" height="10"/><rect x="142" y="130" width="3.5" height="10"/><rect x="151" y="130" width="3.5" height="10"/></g></g>
-        <rect class="logo-sheen" x="-36" y="0" width="26" height="180" fill="#fff" opacity="0" transform="skewX(-18)"/>
+      <circle cx="120" cy="91" r="70" fill="#040a14" opacity=".45"/>
+      <circle cx="120" cy="86" r="70" fill="url(#btSky2)" stroke="#fff3d6" stroke-width="4.5"/>
+      <circle cx="120" cy="86" r="65.5" fill="none" stroke="#ffd24a" stroke-width="2" stroke-dasharray="4 6" opacity=".55"/>
+      <g clip-path="url(#btDisc2)">
+        <circle cx="120" cy="86" r="48" fill="url(#btHalo2)"/>
+        <circle class="logo-sun" cx="120" cy="86" r="35" fill="url(#btSun2)"/>
+        <path d="M55 88 H185 M58 96 H182" stroke="#ffe3a8" stroke-width="1.4" opacity=".22"/>
+        <path d="M48 120 L84 88 L102 106 L130 75 L158 102 L192 116 V158 H48 Z" fill="#1c3654"/>
+        <path d="M84 88 L76 95 L81 98 L87 94 L92 98 L97 91 Z" fill="#fff3d6" opacity=".8"/>
+        <path d="M130 75 L120 85 L126 88 L132 83 L139 87 L144 80 Z" fill="#fff3d6" opacity=".8"/>
+        <path d="M48 132 L80 111 L106 126 L136 102 L192 136 V158 H48 Z" fill="#0b182a"/>
+        <path d="M58 141 C86 137 102 132 121 131 C143 130 158 123 186 115" fill="none" stroke="#ffb347" stroke-width="2.6" stroke-linecap="round" opacity=".72"/>
+        <g stroke="#ffd24a" stroke-width="2.6" stroke-linecap="round" opacity=".72"><path d="M62 68 L82 60"/><path d="M57 81 L77 73"/><path d="M66 101 L83 95"/></g>
+        <circle cx="100" cy="122" r="14" fill="#0b1729" stroke="#fff6e2" stroke-width="5"/>
+        <circle cx="156" cy="114" r="14" fill="#0b1729" stroke="#fff6e2" stroke-width="5"/>
+        <circle cx="100" cy="122" r="4.2" fill="#ffd24a"/>
+        <circle cx="156" cy="114" r="4.2" fill="#ffd24a"/>
+        <path d="M100 122 L120 117 L125 120" fill="none" stroke="#fff6e2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M150 101 L156 114" fill="none" stroke="#fff6e2" stroke-width="5" stroke-linecap="round"/>
+        <path d="M105 103 L121 102 L124 109 L108 110 Z" fill="#fff6e2"/>
+        <path d="M110 108 L131 104 L141 108 L139 118 L130 123 L116 121 Z" fill="#fff6e2"/>
+        <path d="M113 124 L127 128 L136 125" fill="none" stroke="#ffb347" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M142 97 L156 96 L159 99" fill="none" stroke="#fff6e2" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M121 103 L114 112 L111 121" fill="none" stroke="#fff6e2" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M107 121 H115" fill="none" stroke="#fff6e2" stroke-width="5" stroke-linecap="round"/>
+        <path d="M119 102 L130 87 L137 81 L145 87 L145 95 L135 104 Z" fill="#fff6e2"/>
+        <path d="M140 88 L151 95 L156 98" fill="none" stroke="#fff6e2" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M124 92 L132 84 L137 90 L129 98 Z" fill="#ffb347"/>
+        <circle cx="141" cy="75" r="7.6" fill="#fff6e2"/>
+        <path d="M144 72 L149 75 L148 79 L143 78 Z" fill="#0b182a"/>
+        <rect class="logo-sheen" x="-40" y="0" width="30" height="190" fill="#fff" opacity="0" transform="skewX(-18)"/>
       </g>
     </svg>
   <div class="brand">BLOCKY <span>TRAILS</span></div>
@@ -1005,7 +1050,7 @@ window.addEventListener('error', function () {
       theta: Math.atan(stage.groundSlope(g.x)),
       omega: 0,
       grounded: true, airTime: 0, rollVis: 0, fell: false,
-      launchCool: 0, landImpact: 0, wasGrounded: true
+      landImpact: 0, wasGrounded: true
     };
   }
 
@@ -1017,7 +1062,6 @@ window.addEventListener('error', function () {
     b.justJumped = false;
     b.landImpact = 0;
     b.wasGrounded = wasGrounded;
-    if (b.launchCool > 0) b.launchCool = Math.max(0, b.launchCool - dt);
 
     if (b.grounded) b.coyote = C.COYOTE; else b.coyote = Math.max(0, b.coyote - dt);
     if (input.jump) {
@@ -1108,24 +1152,23 @@ window.addEventListener('error', function () {
       }
     }
 
-    // Natural crest launches: when the terrain rolls away faster than the
-    // tangent line, let the bike pop off its suspension instead of gluing it
-    // to every bump and whoop.
-    if (b.grounded && !b.justJumped && b.launchCool <= 0 && Math.abs(b.vel.x) > 205) {
-      var dir = b.vel.x > 0 ? 1 : -1;
-      var speed = Math.abs(b.vel.x);
-      var look = 46, gy0 = stage.groundY(b.pos.x), gy1 = stage.groundY(b.pos.x + dir * look);
-      var gapAhead = gy1 === null;
-      var dropAhead = gapAhead ? 120 : (gy1 - gy0) - stage.groundSlope(b.pos.x) * dir * look;
-      var conv = dropAhead / look;
-      if (conv > 0.035 || gapAhead) {
-        var pop = clamp(speed * Math.max(0, conv - 0.015) * 1.04 + (gapAhead ? speed * 0.18 : 0), 86, 330);
-        pop *= (1 + 0.05 * soft);
-        b.vel.y -= pop;
-        b.omega = clamp(b.omega - 0.85 * dir, -2.0, 2.0);
-        b.grounded = false;
-        b.coyote = 0;
-        b.launchCool = 0.19;
+    // Keep the tyres planted over crests and dips unless the rider actually
+    // pressed jump or the ground disappears into a gap.
+    if (!b.grounded && wasGrounded && !b.justJumped && !input.jump) {
+      var stick = Infinity;
+      for (var sk = 0; sk < wheels.length; sk++) {
+        var sw = wheels[sk];
+        var sr = rotate(sw.x, sw.y, b.theta);
+        var sx = b.pos.x + sr.x, sy = b.pos.y + sr.y;
+        var sgy = stage.groundY(sx);
+        if (sgy === null) continue;
+        var sdy = sgy - (sy + C.R);
+        if (sdy > 0 && sdy < stick) stick = sdy;
+      }
+      if (stick <= 72) {
+        b.pos.y += stick;
+        b.grounded = true;
+        b.vel.y = clamp(stage.groundSlope(b.pos.x) * b.vel.x, -420, 420);
       }
     }
 

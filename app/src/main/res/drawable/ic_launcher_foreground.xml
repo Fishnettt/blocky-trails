@@ -5,42 +5,59 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Crest badge kept inside the adaptive-icon safe circle -->
+    <!-- Rider emblem: navy disc, sunset sun, mountain trail and cream moto silhouette -->
     <path
-        android:fillColor="#162A44"
-        android:strokeColor="#FFF3D6"
-        android:strokeWidth="2.4"
-        android:strokeLineJoin="round"
-        android:pathData="M38,27 H70 L81,40 V68 L70,82 H38 L27,68 V40 Z" />
+        android:fillColor="#142B47"
+        android:pathData="M54,26 a28,28 0 1,0 0.01,0 Z" />
+
+    <group>
+        <clip-path android:pathData="M54,28.2 a25.8,25.8 0 1,0 0.01,0 Z" />
+
+        <path android:fillColor="#FF9A3D" android:pathData="M54,54 m-15.5,0 a15.5,15.5 0 1,0 31,0 a15.5,15.5 0 1,0 -31,0" />
+        <path android:fillColor="#E8603A" android:fillAlpha="0.55" android:pathData="M65.84,64 A15.5,15.5 0 0 1 42.16,64 Z" />
+        <path android:fillColor="#FFE3A8" android:fillAlpha="0.22" android:pathData="M40,56 H68 M41,59 H67" />
+
+        <path android:fillColor="#172B45" android:pathData="M29,63 L41,49 L47,55 L56,45 L64,53 L76,60 V78 H29 Z" />
+        <path android:fillColor="#0B182A" android:pathData="M29,67 L40,58 L49,64 L60,55 L76,65 V78 H29 Z" />
+        <path android:fillColor="#00000000" android:strokeColor="#FFB347" android:strokeWidth="1.2" android:strokeLineCap="round" android:strokeAlpha="0.72" android:pathData="M33,68 C42,67 47,65 55,64 C64,63 69,61 75,58" />
+
+        <path android:fillColor="#00000000" android:strokeColor="#FFD24A" android:strokeWidth="1.2" android:strokeLineCap="round" android:strokeAlpha="0.72" android:pathData="M33,42 L40,39 M32,47 L39,44" />
+
+        <!-- moto and rider silhouette, scaled from the emblem -->
+        <group
+            android:scaleX="0.426"
+            android:scaleY="0.426"
+            android:translateX="2.88"
+            android:translateY="17.36">
+            <path android:fillColor="#0B1729" android:strokeColor="#FFF6E2" android:strokeWidth="5" android:pathData="M100,108 a14,14 0 1,0 0.01,0 Z" />
+            <path android:fillColor="#0B1729" android:strokeColor="#FFF6E2" android:strokeWidth="5" android:pathData="M156,100 a14,14 0 1,0 0.01,0 Z" />
+            <path android:fillColor="#FFD24A" android:pathData="M100,122 m-4.2,0 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0" />
+            <path android:fillColor="#FFD24A" android:pathData="M156,114 m-4.2,0 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0" />
+            <path android:fillColor="#00000000" android:strokeColor="#FFF6E2" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M100,122 L120,117 L125,120" />
+            <path android:fillColor="#00000000" android:strokeColor="#FFF6E2" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M150,101 L156,114" />
+            <path android:fillColor="#FFF6E2" android:pathData="M105,103 L121,102 L124,109 L108,110 Z" />
+            <path android:fillColor="#FFF6E2" android:pathData="M110,108 L131,104 L141,108 L139,118 L130,123 L116,121 Z" />
+            <path android:fillColor="#00000000" android:strokeColor="#FFB347" android:strokeWidth="3.2" android:strokeLineCap="round" android:pathData="M113,124 L127,128 L136,125" />
+            <path android:fillColor="#00000000" android:strokeColor="#FFF6E2" android:strokeWidth="4.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M142,97 L156,96 L159,99" />
+            <path android:fillColor="#00000000" android:strokeColor="#FFF6E2" android:strokeWidth="6.5" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M121,103 L114,112 L111,121" />
+            <path android:fillColor="#00000000" android:strokeColor="#FFF6E2" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M107,121 H115" />
+            <path android:fillColor="#FFF6E2" android:pathData="M119,102 L130,87 L137,81 L145,87 L145,95 L135,104 Z" />
+            <path android:fillColor="#00000000" android:strokeColor="#FFF6E2" android:strokeWidth="5.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M140,88 L151,95 L156,98" />
+            <path android:fillColor="#FFB347" android:pathData="M124,92 L132,84 L137,90 L129,98 Z" />
+            <path android:fillColor="#FFF6E2" android:pathData="M141,67.4 a7.6,7.6 0 1,0 0.01,0 Z" />
+            <path android:fillColor="#0B182A" android:pathData="M144,72 L149,75 L148,79 L143,78 Z" />
+        </group>
+    </group>
+
     <path
         android:fillColor="#00000000"
         android:strokeColor="#FFD24A"
-        android:strokeWidth="0.9"
+        android:strokeWidth="1"
         android:strokeAlpha="0.5"
-        android:strokeLineJoin="round"
-        android:pathData="M40,30.4 H68 L77.2,41.2 V66.8 L68,77.6 H40 L30.8,66.8 V41.2 Z" />
-
-    <group>
-        <clip-path android:pathData="M38,27 H70 L81,40 V68 L70,82 H38 L27,68 V40 Z" />
-
-        <!-- sunset speed stripe -->
-        <path android:fillColor="#F29A3C" android:fillAlpha="0.95" android:pathData="M22,55 L86,30 V42 L22,68 Z" />
-        <path android:fillColor="#E8483A" android:fillAlpha="0.95" android:pathData="M22,66 L86,41 V47 L22,72 Z" />
-        <path android:fillColor="#FFF3D6" android:fillAlpha="0.16" android:pathData="M22,62 L86,37 V40 L22,65 Z" />
-
-        <!-- blocky BT monogram -->
-        <path
-            android:fillColor="#FFF6E2"
-            android:fillType="evenOdd"
-            android:pathData="M31.96,38.46 H47.92 L54,44.16 V48.34 L50.2,51.76 L55.52,55.94 V58.6 L49.44,63.54 H31.96 Z M38.04,43.78 H46.02 L47.92,45.68 V47.2 L46.02,49.1 H38.04 Z M38.04,53.66 H47.16 L49.44,55.94 V57.08 L47.16,59.36 H38.04 Z" />
-        <path
-            android:fillColor="#FFF6E2"
-            android:pathData="M57.04,38.46 H76.04 V44.54 H69.2 V63.54 H63.12 V44.54 H57.04 Z" />
-        <path android:fillColor="#162A44" android:pathData="M63.12,47.58 H69.2 V49.48 H63.12 Z M63.12,52.9 H69.2 V54.8 H63.12 Z M63.12,58.2 H69.2 V60.1 H63.12 Z" />
-        <path android:fillColor="#FFD24A" android:pathData="M63.12,61.26 H69.2 V63.54 H63.12 Z" />
-
-        <!-- knobby tyre tread underline -->
-        <path android:fillColor="#FFD24A" android:pathData="M40.6,67.34 H68.4 V71.14 H40.6 Z" />
-        <path android:fillColor="#102033" android:pathData="M43.6,67.34 H45 V71.14 H43.6 Z M47.4,67.34 H48.8 V71.14 H47.4 Z M51.2,67.34 H52.6 V71.14 H51.2 Z M55,67.34 H56.4 V71.14 H55 Z M58.8,67.34 H60.2 V71.14 H58.8 Z M62.6,67.34 H64 V71.14 H62.6 Z" />
-    </group>
+        android:pathData="M54,28.2 a25.8,25.8 0 1,0 0.01,0 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFF3D6"
+        android:strokeWidth="2.2"
+        android:pathData="M54,26 a28,28 0 1,0 0.01,0 Z" />
 </vector>

@@ -98,6 +98,17 @@
   #turboBtn.empty{opacity:.62;filter:saturate(.55);}
   #turboBtn.empty:active{transform:none;}
   @keyframes turboReady{0%,100%{transform:scale(1);}50%{transform:scale(1.045);}}
+  #jumpMeter{position:absolute;left:50%;bottom:max(18px,calc(env(safe-area-inset-bottom) + 4px));transform:translateX(-50%);
+    display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 10px 7px;border-radius:12px;
+    background:rgba(8,14,24,.5);border:1px solid rgba(140,230,255,.34);color:#c8f2ff;
+    font-size:clamp(7px,1.5vh,9px);letter-spacing:1.4px;line-height:1;text-shadow:1px 1px 0 rgba(0,0,0,.5);}
+  #jumpMeter span{position:relative;z-index:2;}
+  #jumpMeter i{display:block;width:clamp(58px,17vw,88px);height:6px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;position:relative;}
+  #jumpMeter b{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#b6f4ff,#4fc3ff);transition:width .08s linear;}
+  #jumpMeter i:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(33.33% - 1px),rgba(8,14,24,.9) calc(33.33% - 1px) calc(33.33% + 1px),transparent calc(33.33% + 1px) calc(66.66% - 1px),rgba(8,14,24,.9) calc(66.66% - 1px) calc(66.66% + 1px),transparent calc(66.66% + 1px));}
+  #jumpMeter.ready{box-shadow:0 0 14px rgba(90,200,255,.3);border-color:rgba(140,230,255,.6);}
+  #jumpMeter.empty{opacity:.62;filter:saturate(.55);}
+  #jumpMeter.empty i b{background:#ff8a6a;}
   .tap-hint{position:fixed;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 84px);z-index:12;transform:translateX(-50%);pointer-events:none;
     padding:7px 16px;border-radius:99px;background:rgba(8,14,26,.66);border:2px solid rgba(255,210,74,.58);color:#ffe27a;
     font-size:clamp(11px,2.7vw,15px);letter-spacing:1.5px;line-height:1.2;white-space:nowrap;box-shadow:0 0 0 5px rgba(255,210,74,.08);
@@ -457,6 +468,7 @@
   <button id="brakeBtn" class="ctrl" aria-label="Brake"><svg viewBox="0 0 24 24"><path d="M15 4 L7 12 L15 20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button id="gasBtn" class="ctrl" aria-label="Gas"><svg viewBox="0 0 24 24"><path d="M9 4 L17 12 L9 20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button id="turboBtn" class="empty" aria-label="Turbo"><span>TURBO</span><i><b id="turboFill"></b></i></button>
+  <div id="jumpMeter" class="jump-meter" aria-label="Jump charge"><span>JUMP</span><i><b id="jumpFill"></b></i></div>
 </div>
 <div id="tapHint" class="tap-hint" style="display:none">TAP TO JUMP &#183; HOLD FOR HEIGHT</div>
 
@@ -669,12 +681,12 @@ window.addEventListener('error', function () {
 
   var CONFIG = {
     R: 10.8, halfBase: 21.6, wheelDrop: 7.2,
-    G: 820,
+    G: 670,
     DRIVE: 900, BRAKE: 1180,
     MAX_FWD: 770, MAX_BACK: 190, DRAG: 0.24,
     SETTLE_K: 0.15, SETTLE_DAMP: 2.65,
-    AIR_SPIN: 20, MAX_OMEGA: 10,
-    JUMP: 575, COYOTE: 0.14, JUMP_HOLD: 0.24, JUMP_HOLD_G: 0.50,
+    AIR_SPIN: 22, MAX_OMEGA: 10,
+    JUMP: 545, COYOTE: 0.14, JUMP_HOLD: 0.24, JUMP_HOLD_G: 0.50,
     TURBO_ACCEL: 1080, TURBO_TOP: 1.22,
     RESTITUTION: 0.09,
     M: 1, I: 300
@@ -1244,15 +1256,15 @@ window.addEventListener('error', function () {
   var PARTS = [
     { id: 'engine', name: 'ENGINE', desc: 'MORE POWER & TOP SPEED', max: 4, costs: [3000, 6500, 13000, 26000], color: '#ffb15c' },
     { id: 'turbo', name: 'TURBO', desc: 'FASTER CHARGE & LONGER BOOST', max: 4, costs: [2600, 5800, 12000, 24000], color: '#ff7b5a' },
-    { id: 'suspension', name: 'SUSPENSION', desc: 'SOFTER LANDINGS & LOOSER RIDE', max: 4, costs: [2400, 5200, 10500, 21000], color: '#8fe0c0' },
+    { id: 'suspension', name: 'SUSPENSION', desc: 'SOFTER LANDINGS & CHEAPER JUMPS', max: 4, costs: [2400, 5200, 10500, 21000], color: '#8fe0c0' },
     { id: 'tires', name: 'TIRES', desc: 'BETTER GRIP & AIR SPIN', max: 4, costs: [2000, 4400, 9000, 18000], color: '#9fd4ff' },
     { id: 'magnet', name: 'MAGNET', desc: 'WIDER COIN PICKUP RANGE', max: 4, costs: [1600, 3600, 7400, 15000], color: '#ffe27a' }
   ];
   var BOOSTERS = [
     { id: 'turbo', name: 'QUICK TURBO', desc: 'Start with a full turbo tank', coins: 600, color: '#ffb15c' },
     { id: 'magnet', name: 'COIN MAGNET', desc: 'Bigger pickup range all run', coins: 450, color: '#9fd4ff' },
-    { id: 'air', name: 'AIR MASTER', desc: 'More jump, spin and control', coins: 500, color: '#ffd07a' },
-    { id: 'shield', name: 'SAVE SHIELD', desc: 'Survive one crash per run', coins: 800, color: '#8fe0a8' }
+    { id: 'air', name: 'AIR MASTER', desc: 'More jump, spin and faster jump refill', coins: 500, color: '#ffd07a' },
+    { id: 'shield', name: 'SAVE SHIELD', desc: 'First tire-save: +50 coins', coins: 800, color: '#8fe0a8' }
   ];
 
   function col(hex) { return parseInt(hex.slice(1), 16); }
@@ -1640,6 +1652,7 @@ window.addEventListener('error', function () {
     this.keyGas = false; this.keyBrake = false; this.keyJump = false;
     this.padGas = false; this.padBrake = false; this.padJump = false; this.padTurbo = false;
     this.jumpBuf = 0; this.trialBike = -1; this.runBikeIndex = this.bikeIndex;
+    this.jumpMax = 1; this.jumpCharge = 1; this.jumpLock = false; this._jumpDenyT = 0;
     this.runDoubled = false; this.doubledAmount = 0; this.perfects = 0; this.dustT = 0;
     this.previewKind = 'bikes'; this.previewIndex = this.bikeIndex;
     this.sparks = []; this.dust = []; this.crashT = 0; this.saveT = 0; this.bannerT = 0; this.pruneT = 0; this.autoSaveT = 0;
@@ -1704,6 +1717,9 @@ window.addEventListener('error', function () {
       power: bk.accel * (1 + 0.045 * eng) * (airBoost ? 1.08 : 1),
       top: bk.speed * (1 + 0.03 * eng),
       jump: bk.jump * (1 + 0.02 * susp) * (airBoost ? 1.08 : 1),
+      jumpCost: 0.34 / (1 + 0.03 * susp),
+      jumpRegen: (0.17 + 0.010 * susp) * (airBoost ? 1.35 : 1),
+      jumpGain: 1 + 0.05 * susp,
       grip: 1 + 0.055 * tires,
       air: (1 + 0.10 * tires) * (airBoost ? 1.35 : 1),
       soft: susp + (airBoost ? 0.7 : 0),
@@ -1732,6 +1748,8 @@ window.addEventListener('error', function () {
       this.shieldUsed = false;
       this.turboCharge = 0.2;
     }
+    this.jumpMax = 1; this.jumpCharge = 1; this.jumpLock = false; this._jumpDenyT = 0;
+    this.padJump = false; this.keyJump = false;
     this.padTurbo = false; this.keyTurbo = false;
     this._ht = -1; this._htc = '';
     this.runCoins = 0; this.coinPickups = 0; this.checkpoint = 120; this.maxX = 120;
@@ -1745,6 +1763,7 @@ window.addEventListener('error', function () {
     if (this.tapPtrs) this.tapPtrs.clear();
     this.sus = 0; this.susV = 0; this.crashAnim = null; this.riderFly = null;
     this.tireSaveCool = 0; this.tireSaves = 0;
+    this.jumpCharge = this.jumpMax = 1; this.jumpLock = false;
     if (this.rider) { this.rider.setPosition(0, -2); this.rider.setRotation(0); }
     if (this.chassis) this.chassis.y = 0;
 
@@ -1828,11 +1847,39 @@ window.addEventListener('error', function () {
     this.pointerGas = gas; this.pointerBrake = brake;
   };
 
+  Ride.prototype.jumpCost = function () {
+    var m = this.runMods || (this.bikeMods && this.bikeMods()) || {};
+    return m.jumpCost || 0.34;
+  };
+
+  Ride.prototype.canJump = function () {
+    return this.jumpCharge >= this.jumpCost() - 0.0001;
+  };
+
+  Ride.prototype.denyJump = function () {
+    if (this.state !== 'ride') return;
+    if (this._jumpDenyT > 0) return;
+    this._jumpDenyT = 0.95;
+    this.toast('JUMP EMPTY', 650);
+    this.playSfx('ui', 0.35);
+  };
+
+  Ride.prototype.gainJump = function (amount) {
+    if (this.state !== 'ride') return;
+    var m = this.runMods || {};
+    this.jumpCharge = Math.min(this.jumpMax, Math.max(0, this.jumpCharge + amount * (m.jumpGain || 1)));
+  };
+
   Ride.prototype.getInput = function () {
+    var pressed = this.keyJump || this.padJump || this.jumpBuf > 0;
+    var b = this.bike;
+    if (!pressed) this.jumpLock = false;
+    else if (b && b.grounded && !this.canJump()) this.jumpLock = true;
+    var jump = pressed && !this.jumpLock && (!b || !b.grounded || this.canJump());
     return {
       gas: this.pointerGas || this.keyGas || this.padGas,
       brake: this.pointerBrake || this.keyBrake || this.padBrake,
-      jump: this.keyJump || this.padJump || this.jumpBuf > 0,
+      jump: jump,
       turbo: (this.padTurbo || this.keyTurbo) && this.turboCharge > 0.001
     };
   };
@@ -1841,7 +1888,7 @@ window.addEventListener('error', function () {
     this.padGas = this.padBrake = this.padJump = false;
     this.keyGas = this.keyBrake = this.keyJump = false;
     this.pointerGas = this.pointerBrake = false;
-    this.jumpBuf = 0;
+    this.jumpBuf = 0; this.jumpLock = false;
     if (this.ptrs) this.ptrs.clear();
     if (this.tapPtrs) this.tapPtrs.clear();
   };
@@ -1855,7 +1902,14 @@ window.addEventListener('error', function () {
       var wasDown = self.tapPtrs.size > 0;
       self.tapPtrs.add(p.id);
       if (!wasDown) {
-        self.padJump = true; self.jumpBuf = 0.14; self.vibe(6);
+        var bj = self.bike;
+        var canStart = !bj || !bj.grounded || self.canJump();
+        if (canStart) {
+          self.padJump = true; self.jumpBuf = 0.14; self.jumpLock = false; self.vibe(6);
+        } else {
+          self.padJump = false; self.jumpBuf = 0; self.jumpLock = true;
+          self.denyJump();
+        }
       }
       self.hideTapHint();
     });
@@ -1875,8 +1929,11 @@ window.addEventListener('error', function () {
       else if (c === 'ArrowLeft' || c === 'KeyA') self.keyBrake = true;
       else if (c === 'Space' || c === 'ArrowUp' || c === 'KeyW') {
         self.unlockAudio();
-        if (!e.repeat && !self.keyJump && self.state === 'ride') { self.jumpBuf = 0.14; self.hideTapHint(); }
-        self.keyJump = true;
+        if (!e.repeat && !self.keyJump && self.state === 'ride') {
+          var kb = self.bike;
+          if (!kb || !kb.grounded || self.canJump()) { self.jumpBuf = 0.14; self.jumpLock = false; self.hideTapHint(); self.keyJump = true; }
+          else { self.keyJump = false; self.jumpLock = true; self.denyJump(); }
+        } else if (!e.repeat) self.keyJump = true;
       } else if (c === 'ShiftLeft' || c === 'ShiftRight' || c === 'KeyX') self.keyTurbo = true;
       else gameKey = false;
       if (gameKey) e.preventDefault();
@@ -1891,7 +1948,7 @@ window.addEventListener('error', function () {
       var c = e.code || e.key;
       if (c === 'ArrowRight' || c === 'KeyD') self.keyGas = false;
       else if (c === 'ArrowLeft' || c === 'KeyA') self.keyBrake = false;
-      else if (c === 'Space' || c === 'ArrowUp' || c === 'KeyW') self.keyJump = false;
+      else if (c === 'Space' || c === 'ArrowUp' || c === 'KeyW') { self.keyJump = false; if (!self.padJump) self.jumpLock = false; }
       else if (c === 'ShiftLeft' || c === 'ShiftRight' || c === 'KeyX') self.keyTurbo = false;
     });
     window.addEventListener('blur', function () { self.clearInput(); });
@@ -2052,6 +2109,7 @@ window.addEventListener('error', function () {
       hud: id('hud'), dist: id('dist'), best: id('best'), coins: id('coins'), pauseBtn: id('pauseBtn'), muteBtn: id('muteBtn'),
       controls: id('controls'), brakeBtn: id('brakeBtn'), gasBtn: id('gasBtn'), tapHint: id('tapHint'),
       turboBtn: id('turboBtn'), turboFill: id('turboFill'), boostTag: id('boostTag'),
+      jumpMeter: id('jumpMeter'), jumpFill: id('jumpFill'),
       preRun: id('preRun'), preRunCoins: id('preRunCoins'), preRunList: id('preRunList'), preRunBack: id('preRunBack'), preRunStart: id('preRunStart'),
       menu: id('menu'), menuBest: id('menuBest'), menuCoins: id('menuCoins'), play: id('play'), menuGarage: id('menuGarage'),
       garage: id('garage'), garageCoins: id('garageCoins'), garageGrid: id('garageGrid'), garageClose: id('garageClose'),
@@ -3220,6 +3278,7 @@ window.addEventListener('error', function () {
     b.grounded = false; b.fell = false; b.airTime = 0; b.airSpin = 0; b.jumpHeld = false; b.coyote = 0;
     this.airRot = 0; this.prevAir = 0; this.acc = 0; this.crashT = 0;
     this.turboCharge = Math.max(this.turboCharge, this.runBooster === 'turbo' ? 0.65 : 0.25);
+    this.jumpCharge = this.jumpMax = 1; this.jumpLock = false;
     this.sus = 0; this.susV = 0; this.crashAnim = null; this.riderFly = null;
     this.tireSaveCool = 0; this.tireSaves = 0;
     if (this.rider) { this.rider.setPosition(0, -2); this.rider.setRotation(0); }
@@ -3239,10 +3298,17 @@ window.addEventListener('error', function () {
     st.ensure(b.pos.x + 2800);
     this.syncWorld();
 
+    if (this._jumpDenyT > 0) this._jumpDenyT = Math.max(0, this._jumpDenyT - dt);
     if (this.jumpBuf > 0 && b.grounded && b.jumpHeld && !this.keyJump && !this.padJump) b.jumpHeld = false;
     var input = this.getInput();
     var mods = this.runMods || this.bikeMods();
     var wasGrounded = b.grounded, prevAir = b.airTime;
+    if (this.jumpBuf > 0 && b.grounded && !this.canJump()) {
+      this.jumpBuf = 0; this.jumpLock = true; this.denyJump();
+    }
+    if (b.grounded && this.jumpCharge < this.jumpMax) {
+      this.jumpCharge = Math.min(this.jumpMax, this.jumpCharge + dt * (mods.jumpRegen || 0.17));
+    }
     if (input.turbo) {
       var hadTurbo = this.turboCharge;
       this.turboCharge = Math.max(0, this.turboCharge - dt * 0.30 * (mods.turboDrain || 1));
@@ -3255,6 +3321,7 @@ window.addEventListener('error', function () {
 
     if (b.justJumped) {
       this.jumpBuf = 0;
+      this.jumpCharge = Math.max(0, this.jumpCharge - (mods.jumpCost || 0.34));
       this.susV = Math.max(-5.5, this.susV - 3.0);
       this.playSfx('jump', 0.45, 0.95 + Math.random() * 0.1);
       this.vibe(8);
@@ -3284,9 +3351,9 @@ window.addEventListener('error', function () {
       var soft = mods.soft || 0;
       var roughLimit = 0.80 + Math.min(0.16, 0.032 * soft);
       var wipeoutLimit = 2.45 + Math.min(0.85, 0.16 * soft);
-      // Only a truly catastrophic rotation wipes out. Everything short of that
-      // gets caught by the tyres/suspension and bounced back upright.
-      if (rel > wipeoutLimit) { this.crash(1 + (rel - wipeoutLimit) * 0.28); return; }
+      // The tyres/suspension always fight to save the rider: even a full
+      // over-rotation gets snapped upright instead of ending the run.
+      if (rel > wipeoutLimit) { this.tireSave(rel, false); return; }
       this.susV = Math.min(22, this.susV + Math.min(12, 2.2 + (b.landImpact || 0) / 62 + rel * 2.5 + soft * 0.35));
       var lgy = st.groundY(b.pos.x);
       if (lgy !== null) this.emitDust(b.pos.x, lgy, Math.min(16, 5 + Math.round(rel * 6)));
@@ -3298,6 +3365,7 @@ window.addEventListener('error', function () {
         var bonus = 25 * flips;
         this.bank += bonus; this.runCoins += bonus; this.flips += flips;
         this.gainTurbo(0.24 * flips);
+        this.gainJump(0.06 * flips);
         this.playSfx('flip', 0.55);
         this.toast((flips > 1 ? flips + 'X FLIP' : 'FLIP') + '  +' + bonus);
         this.spark(b.pos.x, b.pos.y, 0xffe27a, 14);
@@ -3306,6 +3374,7 @@ window.addEventListener('error', function () {
       if (!rough && rel < 0.20 && prevAir > 0.30) {
         this.bank += 10; this.runCoins += 10; this.perfects++;
         this.gainTurbo(0.14);
+        this.gainJump(0.05);
         this.saveT = 1.0;
         this.spark(b.pos.x, b.pos.y, 0x7bf0a0, 9);
         if (!flipped) {
@@ -3329,7 +3398,7 @@ window.addEventListener('error', function () {
       }
       this.airRot = 0; this.prevAir = prevAir;
     }
-    if (b.fell) { this.crash(0.9); return; }
+    if (b.fell) { this.tireSave(2.6, false); return; }
 
     if (b.grounded) {
       var rel2 = Math.abs(P.wrap(b.theta - Math.atan(st.groundSlope(b.pos.x))));
@@ -3398,8 +3467,8 @@ window.addEventListener('error', function () {
   Ride.prototype.tireSave = function (rel, stationary) {
     var b = this.bike, st = this.stage;
     if (!b || !st) return;
-    var slope = Math.atan(st.groundSlope(b.pos.x));
     var sg = st.safeGround(b.pos.x);
+    var slope = Math.atan(st.groundSlope(sg.x));
     b.pos.x = sg.x;
     b.pos.y = sg.y - P.CONFIG.R - P.CONFIG.wheelDrop - (stationary ? 1.5 : 0);
     b.theta = slope; b.omega = 0;
@@ -3418,7 +3487,18 @@ window.addEventListener('error', function () {
     this.vibe(14);
     this.playSfx('wobble', 0.55);
     this.playSfx('land', 0.36, 0.76);
-    this.toast('TIRE SAVE!', 900);
+    var shieldPerk = this.runBooster === 'shield' && !this.shieldUsed;
+    if (shieldPerk) {
+      this.shieldUsed = true;
+      this.bank += 50; this.runCoins += 50;
+      this.jumpCharge = this.jumpMax = 1;
+      this.saveT = 1.0;
+      this.spark(b.pos.x, b.pos.y, 0x8ff0b3, 16);
+      this.playSfx('revive', 0.45);
+      this.toast('SHIELD SAVE  +50', 1100);
+    } else {
+      this.toast('TIRE SAVE!', 900);
+    }
   };
 
   Ride.prototype.crash = function (severity) {
@@ -3739,6 +3819,19 @@ window.addEventListener('error', function () {
     else { el.className = cls; el.textContent = text; }
   };
 
+  Ride.prototype.updateJumpUi = function () {
+    var el = this.dom && this.dom.jumpMeter;
+    if (!el) return;
+    var pct = Math.round(Math.max(0, Math.min(1, this.jumpCharge)) * 100);
+    if (this._hj !== pct) {
+      this._hj = pct;
+      if (this.dom.jumpFill) this.dom.jumpFill.style.width = pct + '%';
+    }
+    var cls = this.state === 'ride' ? (this.jumpCharge < this.jumpCost() ? 'empty' : this.jumpCharge >= 0.995 ? 'ready' : '') : (pct <= 0 ? 'empty' : '');
+    var key = cls + '|' + Math.round(this.jumpCost() * 100);
+    if (this._hjc !== key) { this._hjc = key; el.className = cls; }
+  };
+
   Ride.prototype.updateTurboUi = function () {
     var btn = this.dom && this.dom.turboBtn;
     if (!btn) return;
@@ -3759,6 +3852,7 @@ window.addEventListener('error', function () {
     if (this._hb !== best) { this._hb = best; this.dom.best.textContent = 'BEST ' + best + ' m'; }
     if (this._hc !== this.bank) { this._hc = this.bank; this.dom.coins.textContent = '\u25CF ' + this.bank; }
     this.updateTurboUi();
+    this.updateJumpUi();
     this.updateBoostTag();
   };
 

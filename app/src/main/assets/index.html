@@ -665,7 +665,8 @@ window.addEventListener('error', function () {
 
   var CONFIG = {
     R: 10.8, halfBase: 21.6, wheelDrop: 7.2,
-    G: 1600, CONTACT_SLOP: 3.0, MAX_VY: 1500,
+    G: 2200, CONTACT_SLOP: 3.0, MAX_VY: 1700,
+    SUSP_TRAVEL: 24, SUSP_K: 220, SUSP_DAMP: 28,
     DRIVE: 900, BRAKE: 1180,
     MAX_FWD: 770, MAX_BACK: 190, DRAG: 0.24,
     SETTLE_K: 0.15, SETTLE_DAMP: 2.65,
@@ -803,7 +804,7 @@ window.addEventListener('error', function () {
     if (f.t === 'mesa') {
       var d = Math.abs(x - f.cx), hw = f.w / 2;
       if (d > hw) return 0;
-      var edge = Math.min(180, hw * 0.9), a = hw - edge;
+      var edge = Math.min(220, hw * 0.9), a = hw - edge;
       if (d <= a) return -f.h;
       return -f.h * (0.5 + 0.5 * Math.cos(Math.PI * (d - a) / edge));
     }
@@ -823,27 +824,27 @@ window.addEventListener('error', function () {
     while (x < this.length - 820) {
       var r = rng(), bi, bumps, whoopX = x;
       if (r < 0.36) {
-        var amp = 58 + rng() * 68;
-        var hw = amp * 3.8 + 170;
+        var amp = 48 + rng() * 50;
+        var hw = amp * 5.4 + 230;
         this.addHill(x + hw, hw, amp);
         x = x + hw * 2 + 230 + rng() * 80;
       } else if (r < 0.62) {
         bumps = 3 + ((rng() * 3) | 0);
         for (bi = 0; bi < bumps; bi++) {
-          var bh = 20 + rng() * 22, bw = 62 + rng() * 34;
+          var bh = 7 + rng() * 10, bw = 110 + rng() * 55;
           whoopX += bw;
           this.addHill(whoopX, bw, bh);
-          whoopX += bw + 16;
+          whoopX += bw + 28;
         }
         x = whoopX + 230 + rng() * 100;
       } else if (r < 0.86) {
-        var amp4 = 34 + rng() * 38;
-        var w2 = 400 + rng() * 180;
+        var amp4 = 26 + rng() * 30;
+        var w2 = 460 + rng() * 180;
         this.addMesa(x + w2 / 2, w2, amp4);
         x = x + w2 + 240 + rng() * 100;
       } else {
-        var amp5 = 78 + rng() * 48;
-        var hw5 = amp5 * 4.5 + 240;
+        var amp5 = 62 + rng() * 44;
+        var hw5 = amp5 * 5.4 + 260;
         this.addHill(x + hw5, hw5, amp5);
         x = x + hw5 * 2 + 260 + rng() * 100;
       }
@@ -930,27 +931,27 @@ window.addEventListener('error', function () {
     var x = start + 220 + rng() * 120;
     var r = rng(), bi, bumps, whoopX = x;
     if (r < 0.36) {
-      var amp = 55 + rng() * 60;
-      var hw = amp * 3.8 + 165;
+      var amp = 46 + rng() * 48;
+      var hw = amp * 5.4 + 225;
       this.addHill(x + hw, hw, amp);
       x = x + hw * 2 + 220 + rng() * 90;
     } else if (r < 0.60) {
       bumps = 3 + ((rng() * 3) | 0);
       for (bi = 0; bi < bumps; bi++) {
-        var bh = 18 + rng() * 20, bw = 64 + rng() * 34;
+        var bh = 7 + rng() * 9, bw = 110 + rng() * 55;
         whoopX += bw;
         this.addHill(whoopX, bw, bh);
-        whoopX += bw + 16;
+        whoopX += bw + 28;
       }
       x = whoopX + 220 + rng() * 100;
     } else if (r < 0.84) {
-      var amp4 = 32 + rng() * 36;
-      var w2 = 400 + rng() * 170;
+      var amp4 = 25 + rng() * 28;
+      var w2 = 460 + rng() * 180;
       this.addMesa(x + w2 / 2, w2, amp4);
       x = x + w2 + 230 + rng() * 100;
     } else {
-      var amp5 = 72 + rng() * 44;
-      var hw5 = amp5 * 4.4 + 230;
+      var amp5 = 58 + rng() * 40;
+      var hw5 = amp5 * 5.3 + 250;
       this.addHill(x + hw5, hw5, amp5);
       x = x + hw5 * 2 + 250 + rng() * 100;
     }
@@ -995,7 +996,7 @@ window.addEventListener('error', function () {
       theta: Math.atan(stage.groundSlope(g.x)),
       omega: 0,
       grounded: true, airTime: 0, rollVis: 0, fell: false,
-      landImpact: 0, wasGrounded: true
+      suspF: 0, suspR: 0, landImpact: 0, wasGrounded: true
     };
   }
 
@@ -1043,60 +1044,59 @@ window.addEventListener('error', function () {
     b.pos.x += b.vel.x * dt;
     b.pos.y += b.vel.y * dt;
 
+    // Spring-damper wheels: the wheel follows the ground through its suspension travel,
+    // while forces (not a position snap) move the chassis. Bumps compress the spring and
+    // the chassis can still leave the ground briefly under real gravity.
     var wheels = [{ x: C.halfBase, y: C.wheelDrop }, { x: -C.halfBase, y: C.wheelDrop }];
-    var slop = C.CONTACT_SLOP;
-    b.grounded = false;
-    for (var it = 0; it < 4; it++) {
-      for (var k = 0; k < wheels.length; k++) {
-        var w = wheels[k];
-        var rel = rotate(w.x, w.y, b.theta);
-        var wx = b.pos.x + rel.x, wy = b.pos.y + rel.y;
-        var gy = stage.groundY(wx);
-        if (gy === null) continue;
-        var pen = (wy + C.R) - gy;
-        if (pen < -slop) continue;
-        b.grounded = true;
-
-        var sl = stage.groundSlope(wx);
-        var inv = 1 / Math.sqrt(1 + sl * sl);
-        var nx = sl * inv, ny = -inv;
-
-        if (pen > 0) {
-          b.pos.x += nx * pen * 0.5;
-          b.pos.y += ny * pen * 0.5;
-        }
-
-        var rx = rel.x, ry = rel.y;
-        var vcx = b.vel.x - b.omega * ry;
-        var vcy = b.vel.y + b.omega * rx;
-        var vn = vcx * nx + vcy * ny;
-        if (vn < 0) {
-          var rn = rx * ny - ry * nx;
-          var den = 1 / C.M + (rn * rn) / C.I;
-          var j = -(1 + C.RESTITUTION) * vn / den;
-          b.vel.x += (j / C.M) * nx;
-          b.vel.y += (j / C.M) * ny;
-          b.omega += (rn * j) / C.I;
-        }
+    b.grounded = false; b.suspF = 0; b.suspR = 0;
+    var ct = Math.abs(Math.cos(b.theta));
+    if (ct < 0.25) ct = 0.25;
+    for (var k = 0; k < wheels.length; k++) {
+      var w = wheels[k];
+      var def = 0, rel, wx, wy, gy, gap, i2;
+      for (i2 = 0; i2 < 4; i2++) {
+        rel = rotate(w.x, w.y + def, b.theta);
+        wx = b.pos.x + rel.x; wy = b.pos.y + rel.y;
+        gy = stage.groundY(wx);
+        if (gy === null) { def = null; break; }
+        gap = gy - (wy + C.R);
+        var nd = def + gap / ct;
+        if (nd > 0) nd = 0;
+        if (nd < -C.SUSP_TRAVEL) nd = -C.SUSP_TRAVEL;
+        if (Math.abs(nd - def) < 0.0001) { def = nd; break; }
+        def = nd;
       }
-    }
-
-    // Real terrain following: a grounded bike hugs crests and dips instead of launching into the air.
-    if (!b.grounded && wasGrounded) {
-      var stick = Infinity;
-      for (var sk = 0; sk < wheels.length; sk++) {
-        var sw = wheels[sk];
-        var sr = rotate(sw.x, sw.y, b.theta);
-        var sx = b.pos.x + sr.x, sy = b.pos.y + sr.y;
-        var sgy = stage.groundY(sx);
-        if (sgy === null) continue;
-        var sdy = sgy - (sy + C.R);
-        if (sdy > 0 && sdy < stick) stick = sdy;
+      if (def === null) continue;
+      if (k === 0) b.suspF = def; else b.suspR = def;
+      rel = rotate(w.x, w.y + def, b.theta);
+      wx = b.pos.x + rel.x; wy = b.pos.y + rel.y;
+      gy = stage.groundY(wx);
+      if (gy === null) continue;
+      gap = gy - (wy + C.R);
+      if (gap > C.CONTACT_SLOP) continue;
+      b.grounded = true;
+      var comp = -def;
+      if (comp < 0) comp = 0;
+      var sl = stage.groundSlope(wx);
+      var inv = 1 / Math.sqrt(1 + sl * sl);
+      var nx = sl * inv, ny = -inv;
+      if (gap < 0) {
+        // Bump stop: never allow the tyre to sink through the ground past full travel.
+        var fixed = Math.min(-gap, C.SUSP_TRAVEL);
+        b.pos.x += nx * fixed * 0.5;
+        b.pos.y += ny * fixed * 0.5;
       }
-      if (stick <= 90) {
-        b.pos.y += stick;
-        b.grounded = true;
-        b.vel.y = clamp(stage.groundSlope(b.pos.x) * b.vel.x, -C.MAX_VY, C.MAX_VY);
+      var rx = rel.x, ry = rel.y;
+      var vcx = b.vel.x - b.omega * ry;
+      var vcy = b.vel.y + b.omega * rx;
+      var vn = vcx * nx + vcy * ny;
+      var fn = C.SUSP_K * comp * (1 + 0.07 * soft) - C.SUSP_DAMP * vn * (1 + 0.05 * soft);
+      if (fn < 0) fn = 0;
+      if (fn > 0) {
+        var fx = fn * nx, fy = fn * ny;
+        b.vel.x += (fx / C.M) * dt;
+        b.vel.y += (fy / C.M) * dt;
+        b.omega += ((rx * fy - ry * fx) / C.I) * dt;
       }
     }
 
@@ -3359,8 +3359,10 @@ window.addEventListener('error', function () {
     var airborne = !b.grounded && !crashing;
     var droop = airborne ? 4.8 + Math.min(3.8, Math.abs(b.vel.y) * 0.015) : 0;
     var chatter = (b.grounded && this.state === 'ride' && Math.abs(b.vel.x) > 110) ? Math.sin(t * 0.06 + b.pos.x * 0.11) * 0.62 : 0;
-    this.wheelR.setPosition(-27, 9 + droop + chatter);
-    this.wheelF.setPosition(27, 9 + droop - chatter);
+    var suspR = Math.max(-CONFIG.SUSP_TRAVEL, Math.min(0, b.suspR || 0)) * 0.45;
+    var suspF = Math.max(-CONFIG.SUSP_TRAVEL, Math.min(0, b.suspF || 0)) * 0.45;
+    this.wheelR.setPosition(-27, 9 + droop + suspR + chatter);
+    this.wheelF.setPosition(27, 9 + droop + suspF - chatter);
     this.wheelR.setRotation(b.rollVis);
     this.wheelF.setRotation(b.rollVis);
     var flyActive = crashing && this.riderFly && this.riderFly.active;

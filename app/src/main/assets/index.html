@@ -52,6 +52,7 @@
   #best{font-size:clamp(9px,2vw,13px);color:#ffe27a;letter-spacing:1px;}
   .boost-tag{margin-top:2px;align-self:flex-start;padding:2px 7px;border-radius:99px;background:rgba(8,14,24,.52);border:1px solid rgba(255,255,255,.24);color:#ffe6b0;font-size:clamp(7px,1.6vw,9px);letter-spacing:1.2px;line-height:1.35;white-space:nowrap;text-shadow:none;}
   .boost-tag.turbo{color:#ffd24a;border-color:rgba(255,210,74,.55);}
+  .boost-tag.shield{color:#8ff0b3;border-color:rgba(111,229,152,.55);}
   .boost-tag.magnet{color:#8fd8ff;border-color:rgba(120,200,255,.55);}
   .boost-tag.air{color:#ffc48f;border-color:rgba(255,170,110,.55);}
   .boost-tag.used{opacity:.55;}
@@ -97,6 +98,23 @@
   #turboBtn.empty{opacity:.62;filter:saturate(.55);}
   #turboBtn.empty:active{transform:none;}
   @keyframes turboReady{0%,100%{transform:scale(1);}50%{transform:scale(1.045);}}
+  #jumpMeter{position:absolute;left:50%;bottom:max(18px,calc(env(safe-area-inset-bottom) + 4px));transform:translateX(-50%);
+    display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 10px 7px;border-radius:12px;
+    background:rgba(8,14,24,.5);border:1px solid rgba(140,230,255,.34);color:#c8f2ff;
+    font-size:clamp(7px,1.5vh,9px);letter-spacing:1.4px;line-height:1;text-shadow:1px 1px 0 rgba(0,0,0,.5);}
+  #jumpMeter span{position:relative;z-index:2;}
+  #jumpMeter i{display:block;width:clamp(58px,17vw,88px);height:6px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;position:relative;}
+  #jumpMeter b{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#b6f4ff,#4fc3ff);transition:width .08s linear;}
+  #jumpMeter i:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(33.33% - 1px),rgba(8,14,24,.9) calc(33.33% - 1px) calc(33.33% + 1px),transparent calc(33.33% + 1px) calc(66.66% - 1px),rgba(8,14,24,.9) calc(66.66% - 1px) calc(66.66% + 1px),transparent calc(66.66% + 1px));}
+  #jumpMeter.ready{box-shadow:0 0 14px rgba(90,200,255,.3);border-color:rgba(140,230,255,.6);}
+  #jumpMeter.empty{opacity:.62;filter:saturate(.55);}
+  #jumpMeter.empty i b{background:#ff8a6a;}
+  .tap-hint{position:fixed;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 84px);z-index:12;transform:translateX(-50%);pointer-events:none;
+    padding:7px 16px;border-radius:99px;background:rgba(8,14,26,.66);border:2px solid rgba(255,210,74,.58);color:#ffe27a;
+    font-size:clamp(11px,2.7vw,15px);letter-spacing:1.5px;line-height:1.2;white-space:nowrap;box-shadow:0 0 0 5px rgba(255,210,74,.08);
+    animation:tapPulse 1.55s ease-in-out infinite;}
+  @keyframes tapPulse{0%,100%{opacity:.62;transform:translateX(-50%) translateY(0);}50%{opacity:1;transform:translateX(-50%) translateY(-4px);}}
+
   /* ---------- overlays ---------- */
   .overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;
     padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));}
@@ -372,6 +390,9 @@
   #doubleCoins{padding:clamp(8px,1.6vh,12px);border-radius:14px;background:rgba(255,210,74,.14);border:2px solid rgba(255,210,74,.66);color:#ffe27a;font-size:clamp(12px,2.8vw,16px);letter-spacing:1px;box-shadow:0 4px 0 rgba(120,84,16,.55);}
   #doubleCoins:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(120,84,16,.55);}
   #doubleCoins:disabled{opacity:.55;}
+  #revive{padding:clamp(8px,1.6vh,12px);border-radius:14px;background:linear-gradient(180deg,#6fe0a0,#37b878);color:#10251c;font-size:clamp(13px,3vw,18px);letter-spacing:1px;box-shadow:0 4px 0 #1f7a4d;}
+  #revive:active{transform:translateY(2px);box-shadow:0 2px 0 #1f7a4d;}
+  #revive:disabled{opacity:.55;}
   #overGarage{padding:clamp(8px,1.5vh,11px);border-radius:14px;background:linear-gradient(180deg,rgba(32,52,80,.9),rgba(14,24,40,.9));border:2px solid rgba(255,255,255,.2);color:#dcebff;font-size:clamp(11px,2.6vw,15px);letter-spacing:2px;}
 
   @media (orientation:landscape) and (max-height:560px){
@@ -447,7 +468,9 @@
   <button id="brakeBtn" class="ctrl" aria-label="Brake"><svg viewBox="0 0 24 24"><path d="M15 4 L7 12 L15 20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button id="gasBtn" class="ctrl" aria-label="Gas"><svg viewBox="0 0 24 24"><path d="M9 4 L17 12 L9 20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button id="turboBtn" class="empty" aria-label="Turbo"><span>TURBO</span><i><b id="turboFill"></b></i></button>
+  <div id="jumpMeter" class="jump-meter" aria-label="Jump charge"><span>JUMP</span><i><b id="jumpFill"></b></i></div>
 </div>
+<div id="tapHint" class="tap-hint" style="display:none">TAP TO JUMP &#183; HOLD FOR HEIGHT</div>
 
 <div id="menu" class="overlay">
   <div class="menu-top">
@@ -560,6 +583,7 @@
     <div class="o-btns">
       <button id="retry">RIDE AGAIN</button>
       <button id="doubleCoins" style="display:none">&#9654; DOUBLE COINS</button>
+      <button id="revive">REVIVE</button>
       <button id="overGarage">GARAGE</button>
     </div>
   </div>
@@ -568,26 +592,24 @@
 <div id="loading">
   <svg class="logo load-logo" viewBox="0 0 240 176" aria-hidden="true">
       <defs>
-        <linearGradient id="btSky2" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#315b83"/><stop offset=".48" stop-color="#142a47"/><stop offset="1" stop-color="#080f1d"/></linearGradient>
-        <linearGradient id="btSun2" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".5" stop-color="#ff9a3d"/><stop offset="1" stop-color="#df4534"/></linearGradient>
-        <radialGradient id="btHalo2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd36b" stop-opacity=".5"/><stop offset=".62" stop-color="#ff8a3d" stop-opacity=".18"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient>
-        <clipPath id="btShield2"><path d="M120 8 L214 42 L194 132 L120 170 L46 132 L26 42 Z"/></clipPath>
+        <linearGradient id="btSky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#254a70"/><stop offset=".55" stop-color="#13263f"/><stop offset="1" stop-color="#0a1525"/></linearGradient>
+        <linearGradient id="btSun2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset=".55" stop-color="#ff9a3d"/><stop offset="1" stop-color="#e54b32"/></linearGradient>
+        <radialGradient id="btHalo2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd36b" stop-opacity=".46"/><stop offset=".58" stop-color="#ff9a3d" stop-opacity=".2"/><stop offset="1" stop-color="#ff9a3d" stop-opacity="0"/></radialGradient>
+        <clipPath id="btDisc2"><circle cx="120" cy="86" r="61"/></clipPath>
       </defs>
-      <path d="M120 8 L214 42 L194 132 L120 170 L46 132 L26 42 Z" transform="translate(0 5)" fill="#02060d" opacity=".55"/>
-      <path d="M120 8 L214 42 L194 132 L120 170 L46 132 L26 42 Z" fill="url(#btSky2)" stroke="#fff3d6" stroke-width="4.5" stroke-linejoin="round"/>
-      <path d="M120 20 L202 49 L184 123 L120 157 L56 123 L38 49 Z" fill="none" stroke="#ffd24a" stroke-width="2" stroke-dasharray="5 7" stroke-linejoin="round" opacity=".55"/>
-      <g clip-path="url(#btShield2)">
-        <circle cx="120" cy="82" r="58" fill="url(#btHalo2)"/>
-        <circle class="logo-sun" cx="120" cy="82" r="35" fill="url(#btSun2)"/>
-        <path d="M62 82 H178 M68 91 H172" stroke="#ffe3a8" stroke-width="1.6" opacity=".22"/>
-        <g stroke="#ffd24a" stroke-width="3" stroke-linecap="round" opacity=".8">
-          <path d="M73 57 L92 49"/><path d="M67 71 L88 62"/><path d="M75 94 L94 88"/>
-        </g>
-        <path d="M35 124 L78 84 L101 104 L129 69 L164 103 L205 120 V176 H35 Z" fill="#1d3b5c"/>
-        <path d="M35 136 L73 111 L103 128 L137 99 L205 140 V176 H35 Z" fill="#0a1729"/>
-        <path d="M42 145 C78 139 99 134 123 132 C150 130 174 121 202 112" fill="none" stroke="#ffb347" stroke-width="2.8" stroke-linecap="round" opacity=".8"/>
-        <path d="M174 42 L194 58 L184 65 L170 51 Z" fill="#ffd24a" opacity=".7"/>
-        <path d="M54 52 L68 46 L61 59 Z" fill="#ffd24a" opacity=".5"/>
+      <circle cx="120" cy="91" r="70" fill="#040a14" opacity=".45"/>
+      <circle cx="120" cy="86" r="70" fill="url(#btSky2)" stroke="#fff3d6" stroke-width="4.5"/>
+      <circle cx="120" cy="86" r="65.5" fill="none" stroke="#ffd24a" stroke-width="2" stroke-dasharray="4 6" opacity=".55"/>
+      <g clip-path="url(#btDisc2)">
+        <circle cx="120" cy="86" r="48" fill="url(#btHalo2)"/>
+        <circle class="logo-sun" cx="120" cy="86" r="35" fill="url(#btSun2)"/>
+        <path d="M55 88 H185 M58 96 H182" stroke="#ffe3a8" stroke-width="1.4" opacity=".22"/>
+        <path d="M48 120 L84 88 L102 106 L130 75 L158 102 L192 116 V158 H48 Z" fill="#1c3654"/>
+        <path d="M84 88 L76 95 L81 98 L87 94 L92 98 L97 91 Z" fill="#fff3d6" opacity=".8"/>
+        <path d="M130 75 L120 85 L126 88 L132 83 L139 87 L144 80 Z" fill="#fff3d6" opacity=".8"/>
+        <path d="M48 132 L80 111 L106 126 L136 102 L192 136 V158 H48 Z" fill="#0b182a"/>
+        <path d="M58 141 C86 137 102 132 121 131 C143 130 158 123 186 115" fill="none" stroke="#ffb347" stroke-width="2.6" stroke-linecap="round" opacity=".72"/>
+        <g stroke="#ffd24a" stroke-width="2.6" stroke-linecap="round" opacity=".72"><path d="M62 68 L82 60"/><path d="M57 81 L77 73"/><path d="M66 101 L83 95"/></g>
         <circle cx="100" cy="122" r="14" fill="#0b1729" stroke="#fff6e2" stroke-width="5"/>
         <circle cx="156" cy="114" r="14" fill="#0b1729" stroke="#fff6e2" stroke-width="5"/>
         <circle cx="100" cy="122" r="4.2" fill="#ffd24a"/>
@@ -607,7 +629,6 @@
         <path d="M144 72 L149 75 L148 79 L143 78 Z" fill="#0b182a"/>
         <rect class="logo-sheen" x="-40" y="0" width="30" height="190" fill="#fff" opacity="0" transform="skewX(-18)"/>
       </g>
-      <path d="M120 8 L152 20 M120 8 L88 20" fill="none" stroke="#ffd24a" stroke-width="3" stroke-linecap="round" opacity=".8"/>
     </svg>
   <div class="brand">BLOCKY <span>TRAILS</span></div>
   <div class="tag">ENDLESS MOTO RUN</div>
@@ -665,12 +686,13 @@ window.addEventListener('error', function () {
 
   var CONFIG = {
     R: 10.8, halfBase: 21.6, wheelDrop: 7.2,
-    G: 2200, CONTACT_SLOP: 3.0, MAX_VY: 1700,
-    SUSP_TRAVEL: 24, SUSP_K: 220, SUSP_DAMP: 28,
+    G: 1200, CONTACT_SLOP: 3.0, MAX_VY: 1600,
+    SUSP_TRAVEL: 26, SUSP_K: 260, SUSP_DAMP: 30,
     DRIVE: 900, BRAKE: 1180,
     MAX_FWD: 770, MAX_BACK: 190, DRAG: 0.24,
     SETTLE_K: 0.15, SETTLE_DAMP: 2.65,
     AIR_SPIN: 22, MAX_OMEGA: 10,
+    JUMP: 560, COYOTE: 0.14, JUMP_HOLD: 0.24, JUMP_HOLD_G: 0.50,
     TURBO_ACCEL: 1080, TURBO_TOP: 1.22,
     RESTITUTION: 0.04,
     M: 1, I: 300
@@ -753,6 +775,7 @@ window.addEventListener('error', function () {
     this.phase2 = this.rng() * Math.PI * 2;
     this.base = 560;
     this.gaps = [];
+    this.hazards = [];
     this.features = [];
     this.coins = [];
     this.decor = [];
@@ -778,6 +801,15 @@ window.addEventListener('error', function () {
   };
   Stage.prototype.addMesa = function (cx, w, h) {
     this.features.push({ t: 'mesa', cx: cx, w: w, h: h });
+  };
+  Stage.prototype.addHazard = function (x, w) {
+    this.hazards.push({ a: x, b: x + w });
+  };
+  Stage.prototype.hitHazard = function (x) {
+    for (var i = 0; i < this.hazards.length; i++) {
+      if (x > this.hazards[i].a && x < this.hazards[i].b) return true;
+    }
+    return false;
   };
 
   Stage.prototype.featureY = function (f, x) {
@@ -821,32 +853,45 @@ window.addEventListener('error', function () {
   Stage.prototype.build = function () {
     var rng = this.rng;
     var x = 620;
+    this.addHazard(372, 44);
     while (x < this.length - 820) {
-      var r = rng(), bi, bumps, whoopX = x;
-      if (r < 0.36) {
-        var amp = 48 + rng() * 50;
-        var hw = amp * 5.4 + 230;
-        this.addHill(x + hw, hw, amp);
-        x = x + hw * 2 + 230 + rng() * 80;
+      var hr = rng();
+      if (x > 1050 && hr < 0.20) {
+        var hwz = 36 + rng() * 24;
+        this.addHazard(x + 16, hwz);
+        x += hwz + 96 + rng() * 70;
+      }
+      var r = x <= 620 ? 0 : rng();
+      if (r < 0.34) {
+        var amp = 90 + rng() * 50;
+        var up = amp * 2.2 + 80;
+        var crest = x + up;
+        var gapW = 130 + rng() * 80;
+        this.addRamp(crest, up, amp, 6);
+        this.gaps.push({ a: crest + 2, b: crest + 2 + gapW });
+        var landX = crest + 2 + gapW;
+        var landW = 240 + rng() * 90;
+        this.addLand(landX, landW, amp * 0.4);
+        x = landX + landW + 260 + rng() * 100;
       } else if (r < 0.62) {
-        bumps = 3 + ((rng() * 3) | 0);
-        for (bi = 0; bi < bumps; bi++) {
-          var bh = 7 + rng() * 10, bw = 110 + rng() * 55;
-          whoopX += bw;
-          this.addHill(whoopX, bw, bh);
-          whoopX += bw + 28;
-        }
-        x = whoopX + 230 + rng() * 100;
-      } else if (r < 0.86) {
-        var amp4 = 26 + rng() * 30;
-        var w2 = 460 + rng() * 180;
-        this.addMesa(x + w2 / 2, w2, amp4);
-        x = x + w2 + 240 + rng() * 100;
+        var amp2 = 110 + rng() * 70;
+        var up2 = amp2 * 1.9 + 90;
+        var drop = amp2 * 1.6 + 80;
+        var crest2 = x + up2;
+        this.addRamp(crest2, up2, amp2, drop);
+        x = crest2 + drop + 240 + rng() * 100;
+      } else if (r < 0.82) {
+        var amp3 = 60 + rng() * 70;
+        var hw = amp3 * 3.6 + 140;
+        var hillC = x + hw;
+        this.addHill(hillC, hw, amp3);
+        x = hillC + hw + 220 + rng() * 80;
       } else {
-        var amp5 = 62 + rng() * 44;
-        var hw5 = amp5 * 5.4 + 260;
-        this.addHill(x + hw5, hw5, amp5);
-        x = x + hw5 * 2 + 260 + rng() * 100;
+        var amp4 = 45 + rng() * 40;
+        var w2 = 380 + rng() * 160;
+        var mesaC = x + w2 / 2;
+        this.addMesa(mesaC, w2, amp4);
+        x = mesaC + w2 / 2 + 240 + rng() * 100;
       }
     }
 
@@ -859,8 +904,23 @@ window.addEventListener('error', function () {
     var cx;
     for (cx = 420; cx < this.gateX - 120; cx += 110 + this.rng() * 50) {
       var gy = this.groundY(cx);
-      if (gy === null) continue;
+      if (gy === null || this.hitHazard(cx)) continue;
       this.coins.push({ x: cx, y: gy - 26 - this.rng() * 6, taken: false });
+    }
+    for (var gi = 0; gi < this.gaps.length; gi++) {
+      var g = this.gaps[gi];
+      var y0 = this.groundY(g.a - 10);
+      var y1 = this.groundY(g.b + 10);
+      if (y0 === null || y1 === null) continue;
+      var top = Math.min(y0, y1) - 26;
+      for (var k = 0; k < 5; k++) {
+        var t = (k + 1) / 6;
+        this.coins.push({
+          x: g.a + (g.b - g.a) * t,
+          y: top - Math.sin(t * Math.PI) * 62,
+          taken: false
+        });
+      }
     }
 
     for (var dx = 140; dx < this.length - 400; dx += 150 + this.rng() * 260) {
@@ -915,10 +975,11 @@ window.addEventListener('error', function () {
     this.phase = this.rng() * Math.PI * 2;
     this.phase2 = this.rng() * Math.PI * 2;
     this.base = 560;
-    this.gaps = []; this.features = []; this.coins = []; this.decor = [];
+    this.gaps = []; this.hazards = []; this.features = []; this.coins = []; this.decor = [];
     this.gateX = Infinity;
     this.deathY = this.base + 1100;
     this.genX = 520;
+    this.addHazard(372, 44);
     this.length = this.genX;
     this.ensure(3600);
   }
@@ -928,39 +989,73 @@ window.addEventListener('error', function () {
   Endless.prototype.chunk = function () {
     var rng = this.rng;
     var start = this.genX;
-    var x = start + 220 + rng() * 120;
-    var r = rng(), bi, bumps, whoopX = x;
-    if (r < 0.36) {
-      var amp = 46 + rng() * 48;
-      var hw = amp * 5.4 + 225;
-      this.addHill(x + hw, hw, amp);
-      x = x + hw * 2 + 220 + rng() * 90;
-    } else if (r < 0.60) {
-      bumps = 3 + ((rng() * 3) | 0);
-      for (bi = 0; bi < bumps; bi++) {
-        var bh = 7 + rng() * 9, bw = 110 + rng() * 55;
+    var x = start + 200 + rng() * 120;
+    var hrz = rng();
+    if (start > 1200 && hrz < 0.22) {
+      var hwz2 = 36 + rng() * 26;
+      this.addHazard(x + 12, hwz2);
+      x += hwz2 + 90 + rng() * 70;
+    }
+    var r = start <= 520 ? 0 : rng();
+    var gapInfo = null;
+    if (r < 0.30) {
+      var amp = 80 + rng() * 55;
+      var up = amp * 2.0 + 80;
+      var crest = x + up;
+      var gapW = 125 + rng() * 85;
+      this.addRamp(crest, up, amp, 6);
+      var a = crest + 2, b = a + gapW;
+      this.gaps.push({ a: a, b: b });
+      var landX = b, landW = 230 + rng() * 100;
+      this.addLand(landX, landW, amp * 0.35);
+      gapInfo = { a: a, b: b };
+      x = landX + landW + 200 + rng() * 100;
+    } else if (r < 0.58) {
+      var amp2 = 95 + rng() * 60;
+      var up2 = amp2 * 1.9 + 90;
+      var drop = amp2 * 1.5 + 80;
+      var crest2 = x + up2;
+      this.addRamp(crest2, up2, amp2, drop);
+      x = crest2 + drop + 220 + rng() * 100;
+    } else if (r < 0.80) {
+      var amp3 = 55 + rng() * 65;
+      var hw = amp3 * 3.4 + 140;
+      var hillC = x + hw;
+      this.addHill(hillC, hw, amp3);
+      x = hillC + hw + 200 + rng() * 80;
+    } else if (r < 0.90) {
+      var bumps = 3 + ((rng() * 3) | 0);
+      var whoopX = x;
+      for (var bi = 0; bi < bumps; bi++) {
+        var bh = 22 + rng() * 20, bw = 58 + rng() * 34;
         whoopX += bw;
         this.addHill(whoopX, bw, bh);
-        whoopX += bw + 28;
+        whoopX += bw + 14;
       }
       x = whoopX + 220 + rng() * 100;
-    } else if (r < 0.84) {
-      var amp4 = 25 + rng() * 28;
-      var w2 = 460 + rng() * 180;
-      this.addMesa(x + w2 / 2, w2, amp4);
-      x = x + w2 + 230 + rng() * 100;
     } else {
-      var amp5 = 58 + rng() * 40;
-      var hw5 = amp5 * 5.3 + 250;
-      this.addHill(x + hw5, hw5, amp5);
-      x = x + hw5 * 2 + 250 + rng() * 100;
+      var amp4 = 40 + rng() * 40;
+      var w2 = 360 + rng() * 160;
+      var mesaC = x + w2 / 2;
+      this.addMesa(mesaC, w2, amp4);
+      x = mesaC + w2 / 2 + 220 + rng() * 100;
     }
 
     var cx;
     for (cx = start + 80; cx < x - 80; cx += 105 + rng() * 75) {
       var gy = this.groundY(cx);
-      if (gy === null) continue;
+      if (gy === null || this.hitHazard(cx)) continue;
       if (rng() < 0.72) this.coins.push({ x: cx, y: gy - 26 - rng() * 6, taken: false });
+    }
+    if (gapInfo) {
+      var y0 = this.groundY(gapInfo.a - 10), y1 = this.groundY(gapInfo.b + 10);
+      if (y0 !== null && y1 !== null) {
+        var top = Math.min(y0, y1) - 26;
+        for (var k = 0; k < 5; k++) {
+          var t = (k + 1) / 6;
+          this.coins.push({ x: gapInfo.a + (gapInfo.b - gapInfo.a) * t, y: top - Math.sin(t * Math.PI) * 62, taken: false });
+        }
+      }
     }
     var dx = start + 120 + rng() * 120;
     while (dx < x - 60) {
@@ -989,26 +1084,50 @@ window.addEventListener('error', function () {
     var g = stage.safeGround(x);
     mods = mods || {};
     return {
-      power: mods.power || 1, top: mods.top || 1,
+      power: mods.power || 1, top: mods.top || 1, jump: mods.jump || 1,
       grip: mods.grip || 1, air: mods.air || 1, soft: mods.soft || 0,
+      jumpHeld: false, justJumped: false, coyote: 0, jumpT: 0, airSpin: 0,
       pos: { x: g.x, y: g.y - CONFIG.R - CONFIG.wheelDrop },
       vel: { x: 0, y: 0 },
       theta: Math.atan(stage.groundSlope(g.x)),
       omega: 0,
-      grounded: true, airTime: 0, rollVis: 0, fell: false,
+      grounded: true, airTime: 0, rollVis: 0, fell: false, hitHazard: false,
       suspF: 0, suspR: 0, landImpact: 0, wasGrounded: true
     };
   }
 
   function stepBike(b, input, dt, stage) {
     var C = CONFIG;
+    var gRate = C.G;
     var wasGrounded = b.grounded;
     var preVy = b.vel.y;
+    b.justJumped = false;
+    b.hitHazard = false;
     b.landImpact = 0;
     b.wasGrounded = wasGrounded;
 
+    if (b.grounded) b.coyote = C.COYOTE; else b.coyote = Math.max(0, b.coyote - dt);
+    if (input.jump) {
+      if (!b.jumpHeld && (b.grounded || b.coyote > 0)) {
+        b.vel.y = -C.JUMP * (b.jump || 1);
+        b.pos.y -= 2.2;
+        b.grounded = false;
+        b.coyote = 0;
+        b.airTime = 0;
+        b.jumpT = 0;
+        b.airSpin = 0;
+        b.justJumped = true;
+      }
+      b.jumpHeld = true;
+    } else b.jumpHeld = false;
+
+    if (!b.grounded) {
+      if (input.jump && b.vel.y < 0 && b.jumpT < C.JUMP_HOLD) gRate = C.G * C.JUMP_HOLD_G;
+      b.jumpT += dt;
+    }
+
     // Gravity always pulls the bike down; the ground only holds it while tyres have contact.
-    b.vel.y = Math.min(C.MAX_VY, b.vel.y + C.G * dt);
+    b.vel.y = Math.min(C.MAX_VY, b.vel.y + gRate * dt);
 
     var grip = b.grip || 1;
     var soft = b.soft || 0;
@@ -1028,10 +1147,10 @@ window.addEventListener('error', function () {
     } else {
       // Real air control: gravity does the falling; gas and brake only lean the bike.
       var spin = C.AIR_SPIN * (b.air || 1);
-      if (input.gas) b.omega -= spin * dt;
-      if (input.brake) b.omega += spin * dt;
+      if (input.gas) { b.omega -= spin * dt; b.airSpin -= dt; }
+      if (input.brake) { b.omega += spin * dt; b.airSpin += dt; }
       if (turbo) b.vel.x += C.TURBO_ACCEL * 0.5 * dt;
-      b.omega -= b.omega * (input.gas || input.brake ? 0.45 : 0.9) * dt;
+      b.omega -= b.omega * (input.gas || input.brake ? 0.25 : 1.6) * dt;
     }
 
     var topLimit = C.MAX_FWD * (b.top || 1) * (turbo ? C.TURBO_TOP : 1);
@@ -1073,6 +1192,7 @@ window.addEventListener('error', function () {
       gy = stage.groundY(wx);
       if (gy === null) continue;
       gap = gy - (wy + C.R);
+      if (stage.hitHazard(wx) && gap < 13) b.hitHazard = true;
       if (gap > C.CONTACT_SLOP) continue;
       b.grounded = true;
       var comp = -def;
@@ -1127,18 +1247,18 @@ window.addEventListener('error', function () {
   var SAVE_KEY = 'blockyTrailsV4';
 
   var BIKES = [
-    { name: 'TRAIL', cost: 0, chassis: 0, speed: 1.00, accel: 1.00, airRating: 1.00, tint: 0xffffff, hue: 0 },
-    { name: 'DUNE', cost: 3200, chassis: 5, speed: 1.04, accel: 1.08, airRating: 1.03, tint: 0xffffff, hue: 0 },
-    { name: 'RUSTLER', cost: 7000, chassis: 1, speed: 1.02, accel: 1.12, airRating: 1.04, tint: 0xffffff, hue: 0 },
-    { name: 'VIPER', cost: 12500, chassis: 2, speed: 1.08, accel: 1.13, airRating: 1.05, tint: 0xffffff, hue: 0 },
-    { name: 'STORM', cost: 19000, chassis: 3, speed: 1.11, accel: 1.17, airRating: 1.07, tint: 0xffffff, hue: 0 },
-    { name: 'BLAZE', cost: 28000, chassis: 6, speed: 1.13, accel: 1.21, airRating: 1.06, tint: 0xffe2c4, hue: -12 },
-    { name: 'EMBER', cost: 40000, chassis: 7, speed: 1.16, accel: 1.25, airRating: 1.09, tint: 0xffffff, hue: 0 },
-    { name: 'FROST', cost: 55000, chassis: 4, speed: 1.14, accel: 1.23, airRating: 1.14, tint: 0xbfe8ff, hue: 170 },
-    { name: 'MONSOON', cost: 75000, chassis: 5, speed: 1.19, accel: 1.27, airRating: 1.12, tint: 0xb8ffd8, hue: 95 },
-    { name: 'TITAN', cost: 100000, chassis: 1, speed: 1.21, accel: 1.33, airRating: 1.12, tint: 0xffcf8a, hue: 20 },
-    { name: 'PHANTOM', cost: 135000, chassis: 7, speed: 1.27, accel: 1.28, airRating: 1.17, tint: 0xc9b0ff, hue: 260 },
-    { name: 'APEX', cost: 180000, chassis: 0, speed: 1.32, accel: 1.36, airRating: 1.21, tint: 0xffd24a, hue: 45 }
+    { name: 'TRAIL', cost: 0, chassis: 0, speed: 1.00, accel: 1.00, jump: 1.00, tint: 0xffffff, hue: 0 },
+    { name: 'DUNE', cost: 3200, chassis: 5, speed: 1.04, accel: 1.08, jump: 1.03, tint: 0xffffff, hue: 0 },
+    { name: 'RUSTLER', cost: 7000, chassis: 1, speed: 1.02, accel: 1.12, jump: 1.04, tint: 0xffffff, hue: 0 },
+    { name: 'VIPER', cost: 12500, chassis: 2, speed: 1.08, accel: 1.13, jump: 1.05, tint: 0xffffff, hue: 0 },
+    { name: 'STORM', cost: 19000, chassis: 3, speed: 1.11, accel: 1.17, jump: 1.07, tint: 0xffffff, hue: 0 },
+    { name: 'BLAZE', cost: 28000, chassis: 6, speed: 1.13, accel: 1.21, jump: 1.06, tint: 0xffe2c4, hue: -12 },
+    { name: 'EMBER', cost: 40000, chassis: 7, speed: 1.16, accel: 1.25, jump: 1.09, tint: 0xffffff, hue: 0 },
+    { name: 'FROST', cost: 55000, chassis: 4, speed: 1.14, accel: 1.23, jump: 1.14, tint: 0xbfe8ff, hue: 170 },
+    { name: 'MONSOON', cost: 75000, chassis: 5, speed: 1.19, accel: 1.27, jump: 1.12, tint: 0xb8ffd8, hue: 95 },
+    { name: 'TITAN', cost: 100000, chassis: 1, speed: 1.21, accel: 1.33, jump: 1.12, tint: 0xffcf8a, hue: 20 },
+    { name: 'PHANTOM', cost: 135000, chassis: 7, speed: 1.27, accel: 1.28, jump: 1.17, tint: 0xc9b0ff, hue: 260 },
+    { name: 'APEX', cost: 180000, chassis: 0, speed: 1.32, accel: 1.36, jump: 1.21, tint: 0xffd24a, hue: 45 }
   ];
   var LEGACY_BIKES = ['TRAIL', 'DUNE', 'STORM', 'EMBER'];
   var SEASONS = [
@@ -1167,18 +1287,20 @@ window.addEventListener('error', function () {
     glacier: { label: 'FROST FALL', kind: 'frost', color: '#eaffff', color2: '#bfe6ff' }
   };
   var MILESTONES = [100, 250, 500, 750, 1000, 1500, 2000, 3000, 4000, 5000, 7500, 10000, 15000, 20000];
+  var REVIVE_COINS = 500;
   var AD_COINS = 400;
   var PARTS = [
     { id: 'engine', name: 'ENGINE', desc: 'MORE POWER & TOP SPEED', max: 4, costs: [3000, 6500, 13000, 26000], color: '#ffb15c' },
     { id: 'turbo', name: 'TURBO', desc: 'FASTER CHARGE & LONGER BOOST', max: 4, costs: [2600, 5800, 12000, 24000], color: '#ff7b5a' },
-    { id: 'suspension', name: 'SUSPENSION', desc: 'SMOOTHER RIDE & BETTER GRIP', max: 4, costs: [2400, 5200, 10500, 21000], color: '#8fe0c0' },
-    { id: 'tires', name: 'TIRES', desc: 'BETTER GRIP & QUICKER LEAN', max: 4, costs: [2000, 4400, 9000, 18000], color: '#9fd4ff' },
+    { id: 'suspension', name: 'SUSPENSION', desc: 'SOFTER LANDINGS & CHEAPER JUMPS', max: 4, costs: [2400, 5200, 10500, 21000], color: '#8fe0c0' },
+    { id: 'tires', name: 'TIRES', desc: 'BETTER GRIP & AIR SPIN', max: 4, costs: [2000, 4400, 9000, 18000], color: '#9fd4ff' },
     { id: 'magnet', name: 'MAGNET', desc: 'WIDER COIN PICKUP RANGE', max: 4, costs: [1600, 3600, 7400, 15000], color: '#ffe27a' }
   ];
   var BOOSTERS = [
     { id: 'turbo', name: 'QUICK TURBO', desc: 'Start with a full turbo tank', coins: 600, color: '#ffb15c' },
     { id: 'magnet', name: 'COIN MAGNET', desc: 'Bigger pickup range all run', coins: 450, color: '#9fd4ff' },
-    { id: 'air', name: 'AIR MASTER', desc: 'Lighter balance and quicker lean control', coins: 500, color: '#ffd07a' }
+    { id: 'air', name: 'AIR MASTER', desc: 'More jump, spin and faster jump refill', coins: 500, color: '#ffd07a' },
+    { id: 'shield', name: 'SAVE SHIELD', desc: 'First tire-save: +50 coins', coins: 800, color: '#8fe0a8' }
   ];
 
   function col(hex) { return parseInt(hex.slice(1), 16); }
@@ -1279,6 +1401,7 @@ window.addEventListener('error', function () {
     this.load.on('progress', function (v) { if (bar) bar.style.width = Math.round(v * 100) + '%'; });
     for (var i = 0; i < 8; i++) this.load.image('chassis' + i, A.chassis[i]);
     this.load.image('wheel', A.wheel);
+    this.load.audio('jump', AU.jump);
     this.load.audio('land', AU.land);
     this.load.audio('crash', AU.crash);
     this.load.audio('flip', AU.flip);
@@ -1536,6 +1659,27 @@ window.addEventListener('error', function () {
     }
     flush();
 
+    if (this.stage.hazards) {
+      for (var hi = 0; hi < this.stage.hazards.length; hi++) {
+        var hz = this.stage.hazards[hi];
+        if (hz.b < left || hz.a > right) continue;
+        var hgy = this.stage.groundY((hz.a + hz.b) / 2);
+        if (hgy === null) continue;
+        g.fillStyle(0x2b141c, 0.92);
+        g.fillRect(hz.a - 4, hgy - 4, hz.b - hz.a + 8, 9);
+        var sn = Math.max(2, Math.round((hz.b - hz.a) / 12));
+        for (var si = 0; si < sn; si++) {
+          var sx0 = hz.a + (hz.b - hz.a) * si / sn;
+          var sx1 = hz.a + (hz.b - hz.a) * (si + 1) / sn;
+          var smx = (sx0 + sx1) / 2, sby = hgy - 2;
+          g.fillStyle(0xff5a4a, 1);
+          g.fillTriangle(sx0, sby, sx1, sby, smx, sby - 15);
+          g.fillStyle(0xffd0a0, 0.9);
+          g.fillTriangle(smx - 2, sby, smx + 2, sby, smx, sby - 11);
+        }
+      }
+    }
+
     if (th.key === 'city') {
       g.fillStyle(0x22344f, 0.55);
       for (var wx = Math.floor(left / 26) * 26; wx <= right; wx += 26) {
@@ -1554,21 +1698,23 @@ window.addEventListener('error', function () {
     this.best = s.best; this.bank = s.bank; this.bikeIndex = s.bike; this.seasonIndex = s.season;
     this.ownedBikes = s.ownedBikes; this.ownedSeasons = s.ownedSeasons; this.runs = s.runs;
     this.parts = s.parts || PARTS.map(function () { return 0; });
-    this.pendingBooster = s.pendingBooster || null; this.runBooster = null;
+    this.pendingBooster = s.pendingBooster || null; this.runBooster = null; this.shieldUsed = false;
     this.turboMax = 1; this.turboCharge = 0.2; this.padTurbo = false; this.keyTurbo = false;
     this.runMods = null; this.preRunOpen = false; this.preRunFrom = 'menu'; this.partPreview = 0;
     this.state = 'menu';
     this.acc = 0; this.airRot = 0; this.prevAir = 0; this.flips = 0;
     this.maxX = 120; this.checkpoint = 120; this.runCoins = 0; this.coinPickups = 0;
-    this.milestoneIdx = 0; this.beatBest = false;
+    this.milestoneIdx = 0; this.beatBest = false; this.revived = false;
     this.ptrs = new Map(); this.pointerGas = false; this.pointerBrake = false;
-    this.keyGas = false; this.keyBrake = false;
-    this.padGas = false; this.padBrake = false; this.padTurbo = false;
-    this.trialBike = -1; this.runBikeIndex = this.bikeIndex;
+    this.keyGas = false; this.keyBrake = false; this.keyJump = false;
+    this.padGas = false; this.padBrake = false; this.padJump = false; this.padTurbo = false;
+    this.jumpBuf = 0; this.trialBike = -1; this.runBikeIndex = this.bikeIndex;
+    this.jumpMax = 1; this.jumpCharge = 1; this.jumpLock = false; this._jumpDenyT = 0;
     this.runDoubled = false; this.doubledAmount = 0; this.perfects = 0; this.dustT = 0;
     this.previewKind = 'bikes'; this.previewIndex = this.bikeIndex;
     this.sparks = []; this.dust = []; this.crashT = 0; this.saveT = 0; this.bannerT = 0; this.pruneT = 0; this.autoSaveT = 0;
     this.sus = 0; this.susV = 0; this.crashAnim = null; this.riderFly = null;
+    this.tapPtrs = new Set(); this.tapHintT = 0; this.tapHintSeen = false;
     this.garageFrom = 'menu'; this.garageTab = 'bikes';
     this.muted = !!s.muted; this.soundOn = !this.muted;
     this.music = null; this.musicStarted = false; this.engine = null;
@@ -1627,6 +1773,10 @@ window.addEventListener('error', function () {
     return {
       power: bk.accel * (1 + 0.045 * eng) * (airBoost ? 1.08 : 1),
       top: bk.speed * (1 + 0.03 * eng),
+      jump: bk.jump * (1 + 0.02 * susp) * (airBoost ? 1.08 : 1),
+      jumpCost: 0.34 / (1 + 0.03 * susp),
+      jumpRegen: (0.17 + 0.010 * susp) * (airBoost ? 1.35 : 1),
+      jumpGain: 1 + 0.05 * susp,
       grip: 1 + 0.055 * tires,
       air: (1 + 0.10 * tires) * (airBoost ? 1.35 : 1),
       soft: susp + (airBoost ? 0.7 : 0),
@@ -1646,24 +1796,31 @@ window.addEventListener('error', function () {
   Ride.prototype.newRun = function (consumeBooster) {
     if (consumeBooster !== false) {
       var hadPending = !!this.pendingBooster;
-      this.runBooster = this.boosterById(this.pendingBooster) ? this.pendingBooster : null;
+      this.runBooster = this.pendingBooster || null;
       this.pendingBooster = null;
+      this.shieldUsed = false;
       this.turboCharge = this.runBooster === 'turbo' ? 1 : 0.2;
       if (hadPending) this.save();
     } else {
+      this.shieldUsed = false;
       this.turboCharge = 0.2;
     }
+    this.jumpMax = 1; this.jumpCharge = 1; this.jumpLock = false; this._jumpDenyT = 0;
+    this.padJump = false; this.keyJump = false;
     this.padTurbo = false; this.keyTurbo = false;
     this._ht = -1; this._htc = '';
     this.runCoins = 0; this.coinPickups = 0; this.checkpoint = 120; this.maxX = 120;
-    this.milestoneIdx = 0; this.beatBest = false;
+    this.milestoneIdx = 0; this.beatBest = false; this.revived = false;
     this.flips = 0; this.airRot = 0; this.prevAir = 0; this.crashT = 0; this.acc = 0;
-    this.runDoubled = false; this.doubledAmount = 0; this.perfects = 0; this.dustT = 0;
-    this.padGas = this.padBrake = false; this.padTurbo = false;
-    this.keyGas = this.keyBrake = false; this.keyTurbo = false;
+    this.runDoubled = false; this.doubledAmount = 0; this.perfects = 0; this.dustT = 0; this.jumpBuf = 0;
+    this.padGas = this.padBrake = this.padJump = false; this.padTurbo = false;
+    this.keyGas = this.keyBrake = this.keyJump = false; this.keyTurbo = false;
     this.pointerGas = this.pointerBrake = false;
     if (this.ptrs) this.ptrs.clear();
+    if (this.tapPtrs) this.tapPtrs.clear();
     this.sus = 0; this.susV = 0; this.crashAnim = null; this.riderFly = null;
+    this.tireSaveCool = 0; this.tireSaves = 0;
+    this.jumpCharge = this.jumpMax = 1; this.jumpLock = false;
     if (this.rider) { this.rider.setPosition(0, -2); this.rider.setRotation(0); }
     if (this.chassis) this.chassis.y = 0;
 
@@ -1747,30 +1904,94 @@ window.addEventListener('error', function () {
     this.pointerGas = gas; this.pointerBrake = brake;
   };
 
+  Ride.prototype.jumpCost = function () {
+    var m = this.runMods || (this.bikeMods && this.bikeMods()) || {};
+    return m.jumpCost || 0.34;
+  };
+
+  Ride.prototype.canJump = function () {
+    return this.jumpCharge >= this.jumpCost() - 0.0001;
+  };
+
+  Ride.prototype.denyJump = function () {
+    if (this.state !== 'ride') return;
+    if (this._jumpDenyT > 0) return;
+    this._jumpDenyT = 0.95;
+    this.toast('JUMP EMPTY', 650);
+    this.playSfx('ui', 0.35);
+  };
+
+  Ride.prototype.gainJump = function (amount) {
+    if (this.state !== 'ride') return;
+    var m = this.runMods || {};
+    this.jumpCharge = Math.min(this.jumpMax, Math.max(0, this.jumpCharge + amount * (m.jumpGain || 1)));
+  };
+
   Ride.prototype.getInput = function () {
+    var pressed = this.keyJump || this.padJump || this.jumpBuf > 0;
+    var b = this.bike;
+    if (!pressed) this.jumpLock = false;
+    else if (b && b.grounded && !this.canJump()) this.jumpLock = true;
+    var jump = pressed && !this.jumpLock && (!b || !b.grounded || this.canJump());
     return {
       gas: this.pointerGas || this.keyGas || this.padGas,
       brake: this.pointerBrake || this.keyBrake || this.padBrake,
+      jump: jump,
       turbo: (this.padTurbo || this.keyTurbo) && this.turboCharge > 0.001
     };
   };
 
   Ride.prototype.clearInput = function () {
-    this.padGas = this.padBrake = false;
-    this.keyGas = this.keyBrake = false;
+    this.padGas = this.padBrake = this.padJump = false;
+    this.keyGas = this.keyBrake = this.keyJump = false;
     this.pointerGas = this.pointerBrake = false;
+    this.jumpBuf = 0; this.jumpLock = false;
     if (this.ptrs) this.ptrs.clear();
+    if (this.tapPtrs) this.tapPtrs.clear();
   };
 
   Ride.prototype.bindInput = function () {
     var self = this;
-    window.addEventListener('keydown', function (e) {
+    this.input.on('pointerdown', function (p) {
+      if (self.state !== 'ride') return;
       self.unlockAudio();
+      if (!self.tapPtrs) self.tapPtrs = new Set();
+      var wasDown = self.tapPtrs.size > 0;
+      self.tapPtrs.add(p.id);
+      if (!wasDown) {
+        var bj = self.bike;
+        var canStart = !bj || !bj.grounded || self.canJump();
+        if (canStart) {
+          self.padJump = true; self.jumpBuf = 0.14; self.jumpLock = false; self.vibe(6);
+        } else {
+          self.padJump = false; self.jumpBuf = 0; self.jumpLock = true;
+          self.denyJump();
+        }
+      }
+      self.hideTapHint();
+    });
+    function releaseTap(p) {
+      if (!self.tapPtrs || !p) return;
+      self.tapPtrs.delete(p.id);
+      if (!self.tapPtrs.size) self.padJump = false;
+    }
+    this.input.on('pointerup', releaseTap);
+    this.input.on('pointerupoutside', releaseTap);
+    this.input.on('gameout', function () { if (self.tapPtrs) self.tapPtrs.clear(); self.padJump = false; });
+
+    window.addEventListener('keydown', function (e) {
       var c = e.code || e.key;
       var gameKey = true;
       if (c === 'ArrowRight' || c === 'KeyD') self.keyGas = true;
       else if (c === 'ArrowLeft' || c === 'KeyA') self.keyBrake = true;
-      else if (c === 'ShiftLeft' || c === 'ShiftRight' || c === 'KeyX') self.keyTurbo = true;
+      else if (c === 'Space' || c === 'ArrowUp' || c === 'KeyW') {
+        self.unlockAudio();
+        if (!e.repeat && !self.keyJump && self.state === 'ride') {
+          var kb = self.bike;
+          if (!kb || !kb.grounded || self.canJump()) { self.jumpBuf = 0.14; self.jumpLock = false; self.hideTapHint(); self.keyJump = true; }
+          else { self.keyJump = false; self.jumpLock = true; self.denyJump(); }
+        } else if (!e.repeat) self.keyJump = true;
+      } else if (c === 'ShiftLeft' || c === 'ShiftRight' || c === 'KeyX') self.keyTurbo = true;
       else gameKey = false;
       if (gameKey) e.preventDefault();
       if (e.repeat) return;
@@ -1784,6 +2005,7 @@ window.addEventListener('error', function () {
       var c = e.code || e.key;
       if (c === 'ArrowRight' || c === 'KeyD') self.keyGas = false;
       else if (c === 'ArrowLeft' || c === 'KeyA') self.keyBrake = false;
+      else if (c === 'Space' || c === 'ArrowUp' || c === 'KeyW') { self.keyJump = false; if (!self.padJump) self.jumpLock = false; }
       else if (c === 'ShiftLeft' || c === 'ShiftRight' || c === 'KeyX') self.keyTurbo = false;
     });
     window.addEventListener('blur', function () { self.clearInput(); });
@@ -1894,7 +2116,7 @@ window.addEventListener('error', function () {
     if (!this.soundOn) return;
     var v = vol == null ? 0.5 : vol;
     try {
-      if (key === 'land' || key === 'crash' || key === 'flip') {
+      if (key === 'jump' || key === 'land' || key === 'crash' || key === 'flip') {
         this.sound.play(key, { volume: v, rate: rate || 1 });
       }
       if (key === 'coin') { this.sound.play('flip', { volume: v * 0.9, rate: (rate || 1) }); this.blip(1240, 1760, 0.07, 0.035, 'triangle'); }
@@ -1903,6 +2125,7 @@ window.addEventListener('error', function () {
       else if (key === 'milestone') { this.blip(523, 523, 0.12, 0.055, 'triangle'); this.blip(784, 784, 0.12, 0.055, 'triangle', 0.10); this.blip(1046, 1318, 0.22, 0.06, 'triangle', 0.20); }
       else if (key === 'ui') { this.blip(420, 560, 0.045, 0.035, 'square'); }
       else if (key === 'wobble') { this.blip(210, 88, 0.22, 0.06, 'sawtooth'); this.blip(280, 140, 0.16, 0.032, 'triangle', 0.05); }
+      else if (key === 'revive') { this.blip(392, 784, 0.22, 0.06, 'sawtooth'); this.blip(784, 1176, 0.2, 0.05, 'triangle', 0.10); }
     } catch (e) { }
   };
 
@@ -1941,8 +2164,9 @@ window.addEventListener('error', function () {
     var self = this, id = function (x) { return document.getElementById(x); };
     this.dom = {
       hud: id('hud'), dist: id('dist'), best: id('best'), coins: id('coins'), pauseBtn: id('pauseBtn'), muteBtn: id('muteBtn'),
-      controls: id('controls'), brakeBtn: id('brakeBtn'), gasBtn: id('gasBtn'),
+      controls: id('controls'), brakeBtn: id('brakeBtn'), gasBtn: id('gasBtn'), tapHint: id('tapHint'),
       turboBtn: id('turboBtn'), turboFill: id('turboFill'), boostTag: id('boostTag'),
+      jumpMeter: id('jumpMeter'), jumpFill: id('jumpFill'),
       preRun: id('preRun'), preRunCoins: id('preRunCoins'), preRunList: id('preRunList'), preRunBack: id('preRunBack'), preRunStart: id('preRunStart'),
       menu: id('menu'), menuBest: id('menuBest'), menuCoins: id('menuCoins'), play: id('play'), menuGarage: id('menuGarage'),
       garage: id('garage'), garageCoins: id('garageCoins'), garageGrid: id('garageGrid'), garageClose: id('garageClose'),
@@ -1950,7 +2174,7 @@ window.addEventListener('error', function () {
       showcaseStage: id('showcaseStage'), showcaseName: id('showcaseName'), showcaseBadge: id('showcaseBadge'),
       showcaseStats: id('showcaseStats'), showcaseNote: id('showcaseNote'), garageAction: id('garageAction'), garageAdTrial: id('garageAdTrial'),
       over: id('over'), overBadge: id('overBadge'), overDist: id('overDist'), overCoins: id('overCoins'),
-      overBest: id('overBest'), retry: id('retry'), doubleCoins: id('doubleCoins'), overGarage: id('overGarage'),
+      overBest: id('overBest'), retry: id('retry'), revive: id('revive'), doubleCoins: id('doubleCoins'), overGarage: id('overGarage'),
       toast: id('toast')
     };
 
@@ -1960,6 +2184,7 @@ window.addEventListener('error', function () {
     if (this.dom.muteBtn) this.dom.muteBtn.addEventListener('click', function () { self.toggleSound(); });
     this.dom.retry.addEventListener('click', function () { self.onRetryClick(); });
     this.dom.overGarage.addEventListener('click', function () { self.openGarage('over'); });
+    this.dom.revive.addEventListener('click', function () { self.reviveRun(); });
     if (this.dom.doubleCoins) this.dom.doubleCoins.addEventListener('click', function () { self.watchDoubleCoins(); });
     this.dom.garageClose.addEventListener('click', function () { self.closeGarage(); });
     this.dom.tabBikes.addEventListener('click', function () { self.switchGarageTab('bikes'); });
@@ -2022,6 +2247,21 @@ window.addEventListener('error', function () {
     this.syncMusic();
   };
 
+  Ride.prototype.showTapHint = function () {
+    if (!this.dom || !this.dom.tapHint) return;
+    this.dom.tapHint.style.display = '';
+    this.tapHintT = 3.8;
+  };
+
+  Ride.prototype.hideTapHint = function () {
+    if (!this.dom || !this.dom.tapHint) return;
+    if (this.tapHintT > 0 || this.dom.tapHint.style.display !== 'none') {
+      this.tapHintT = 0;
+      this.dom.tapHint.style.display = 'none';
+      this.tapHintSeen = true;
+    }
+  };
+
   Ride.prototype.onPlayClick = function () {
     if (this.state === 'paused') this.startOrResume();
     else if (this.state === 'menu') this.openPreRun('menu');
@@ -2033,12 +2273,14 @@ window.addEventListener('error', function () {
 
   Ride.prototype.startOrResume = function () {
     var trial = this.trialBike;
+    var fresh = false;
     if (this.state === 'menu') {
       this.seed = (Math.random() * 1e9) | 0;
       this.newRun();
       this.state = 'ride';
+      fresh = true;
     } else if (this.state === 'paused') {
-      this.state = 'ride'; this.acc = 0;
+      this.state = 'ride'; this.acc = 0; this.jumpBuf = 0;
     } else return;
     this.unlockAudio();
     this.dom.menu.classList.add('hidden');
@@ -2046,14 +2288,16 @@ window.addEventListener('error', function () {
     this.dom.over.classList.add('hidden');
     this.setRunChrome(true);
     this.syncMusic();
+    if (fresh && !this.tapHintSeen) this.showTapHint();
     if (trial >= 0) {
-      this.playSfx('ui', 0.35);
+      this.playSfx('revive', 0.35);
       this.toast('TEST RIDE  ' + (BIKES[trial] || BIKES[0]).name, 1600);
     }
   };
 
   Ride.prototype.pauseGame = function () {
     if (this.state !== 'ride') return;
+    this.hideTapHint();
     this.clearInput();
     this.save();
     this.showMenu('pause');
@@ -2068,6 +2312,24 @@ window.addEventListener('error', function () {
     var self = this;
     clearTimeout(this.bannerT);
     this.bannerT = setTimeout(function () { el.classList.remove('show'); }, ms || 1400);
+  };
+
+  Ride.prototype.updateReviveButton = function () {
+    if (this.revived) { this.dom.revive.style.display = 'none'; return; }
+    var ads = window.BLAds;
+    var canAd = !!(ads && ads.rewardedAvailable && ads.rewardedAvailable());
+    var canCoins = this.bank >= REVIVE_COINS;
+    if (canAd) {
+      this.dom.revive.style.display = '';
+      this.dom.revive.textContent = '\u25B6 AD REVIVE';
+      this.dom.revive.disabled = false;
+    } else if (canCoins) {
+      this.dom.revive.style.display = '';
+      this.dom.revive.textContent = 'REVIVE  \u25CF ' + REVIVE_COINS;
+      this.dom.revive.disabled = false;
+    } else {
+      this.dom.revive.style.display = 'none';
+    }
   };
 
   /* ---------------- garage ---------------- */
@@ -2126,6 +2388,7 @@ window.addEventListener('error', function () {
     this.playSfx('ui');
     if (this.garageFrom === 'over') {
       this.dom.over.classList.remove('hidden');
+      this.updateReviveButton();
       this.updateDoubleCoinsButton();
     } else {
       this.showMenu('start');
@@ -2159,7 +2422,7 @@ window.addEventListener('error', function () {
     rig.classList.remove('flip');
     void rig.offsetWidth;
     rig.classList.add('flip');
-    this.playSfx('flip', 0.3, 1.05);
+    this.playSfx('jump', 0.45, 1.1);
   };
 
   Ride.prototype.seasonMiniSvg = function (th) {
@@ -2691,7 +2954,7 @@ window.addEventListener('error', function () {
       if (statsEl) {
         var sp = Math.round(12 + Math.max(0, Math.min(1, (bk.speed - 0.98) / 0.36)) * 88);
         var ac = Math.round(12 + Math.max(0, Math.min(1, (bk.accel - 0.98) / 0.38)) * 88);
-        var jm = Math.round(12 + Math.max(0, Math.min(1, (bk.airRating - 0.98) / 0.24)) * 88);
+        var jm = Math.round(12 + Math.max(0, Math.min(1, (bk.jump - 0.98) / 0.24)) * 88);
         statsEl.innerHTML =
           '<div class="stat"><span>SPEED</span><i><b style="width:' + sp + '%"></b></i><em>' + sp + '</em></div>' +
           '<div class="stat"><span>ACCEL</span><i><b style="width:' + ac + '%"></b></i><em>' + ac + '</em></div>' +
@@ -2935,10 +3198,16 @@ window.addEventListener('error', function () {
   Ride.prototype.boosterIconSvg = function (id) {
     if (id === 'turbo') return this.partIconSvg('turbo');
     if (id === 'magnet') return this.partIconSvg('magnet');
+    if (id === 'air') {
+      return '<svg class="part-icon" viewBox="0 0 64 48" aria-hidden="true">' +
+        '<path d="M6 34c12-12 28-14 46-7M4 24c14-11 32-12 52-4M10 42c10-6 22-7 34-3" fill="none" stroke="#ffd07a" stroke-width="3" stroke-linecap="round" opacity=".8"/>' +
+        '<path class="pi-pulse" d="M30 15l8-9 4 10 10-2-7 9 7 3-13 2z" fill="#fff2c8"/>' +
+        '<circle cx="47" cy="30" r="2.4" fill="#ffd07a"/><circle cx="20" cy="18" r="1.8" fill="#ffd07a" opacity=".8"/>' +
+        '</svg>';
+    }
     return '<svg class="part-icon" viewBox="0 0 64 48" aria-hidden="true">' +
-      '<path d="M6 34c12-12 28-14 46-7M4 24c14-11 32-12 52-4M10 42c10-6 22-7 34-3" fill="none" stroke="#ffd07a" stroke-width="3" stroke-linecap="round" opacity=".8"/>' +
-      '<path class="pi-pulse" d="M30 15l8-9 4 10 10-2-7 9 7 3-13 2z" fill="#fff2c8"/>' +
-      '<circle cx="47" cy="30" r="2.4" fill="#ffd07a"/><circle cx="20" cy="18" r="1.8" fill="#ffd07a" opacity=".8"/>' +
+      '<path d="M32 4l22 8v12c0 12-9 19-22 22C19 43 10 36 10 24V12z" fill="#173149" stroke="#8fe0a8" stroke-width="3"/>' +
+      '<path class="pi-pulse" d="M21 24l8 8 15-16" fill="none" stroke="#c8ffd8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
       '</svg>';
   };
 
@@ -2963,7 +3232,8 @@ window.addEventListener('error', function () {
     this.playSfx('ui');
     if (this.preRunFrom === 'over') {
       this.dom.over.classList.remove('hidden');
-        this.updateDoubleCoinsButton();
+      this.updateReviveButton();
+      this.updateDoubleCoinsButton();
     } else {
       this.dom.menu.classList.remove('hidden');
       this.setRunChrome(false);
@@ -3051,14 +3321,54 @@ window.addEventListener('error', function () {
     this.turboCharge = Math.min(this.turboMax, Math.max(0, this.turboCharge + gain));
   };
 
+  Ride.prototype.consumeShield = function () {
+    var b = this.bike, st = this.stage;
+    if (!b || !st) return;
+    this.shieldUsed = true;
+    var safeX = Math.min(b.pos.x, Math.max(120, this.checkpoint || 120));
+    var sg = st.safeGround(safeX);
+    var safeGuard = 0;
+    while (st.hitHazard(sg.x) && safeGuard++ < 24) { safeX -= 40; sg = st.safeGround(Math.max(120, safeX)); }
+    b.pos.x = sg.x;
+    b.pos.y = sg.y - P.CONFIG.R - P.CONFIG.wheelDrop - 4;
+    b.theta = Math.atan(st.groundSlope(sg.x));
+    b.omega = 0;
+    b.vel.x = Math.max(110, Math.min(260, Math.abs(b.vel.x) * 0.5));
+    b.vel.y = -90;
+    b.grounded = false; b.fell = false; b.airTime = 0; b.airSpin = 0; b.jumpHeld = false; b.coyote = 0;
+    this.airRot = 0; this.prevAir = 0; this.acc = 0; this.crashT = 0;
+    this.turboCharge = Math.max(this.turboCharge, this.runBooster === 'turbo' ? 0.65 : 0.25);
+    this.jumpCharge = this.jumpMax = 1; this.jumpLock = false;
+    this.sus = 0; this.susV = 0; this.crashAnim = null; this.riderFly = null;
+    this.tireSaveCool = 0; this.tireSaves = 0;
+    if (this.rider) { this.rider.setPosition(0, -2); this.rider.setRotation(0); }
+    if (this.chassis) this.chassis.y = 0;
+    this.clearInput();
+    this.turboCharge = Math.max(this.turboCharge, 0.3);
+    this.playSfx('revive', 0.55);
+    this.vibe(18);
+    this.spark(b.pos.x, b.pos.y, 0xffe27a, 18);
+    this.toast('SHIELD SAVED!', 1300);
+    this.saveT = 1.0;
+    this.snapCamera();
+  };
+
   Ride.prototype.fixed = function (dt) {
     var b = this.bike, st = this.stage;
     st.ensure(b.pos.x + 2800);
     this.syncWorld();
 
+    if (this._jumpDenyT > 0) this._jumpDenyT = Math.max(0, this._jumpDenyT - dt);
+    if (this.jumpBuf > 0 && b.grounded && b.jumpHeld && !this.keyJump && !this.padJump) b.jumpHeld = false;
     var input = this.getInput();
     var mods = this.runMods || this.bikeMods();
     var wasGrounded = b.grounded, prevAir = b.airTime;
+    if (this.jumpBuf > 0 && b.grounded && !this.canJump()) {
+      this.jumpBuf = 0; this.jumpLock = true; this.denyJump();
+    }
+    if (b.grounded && this.jumpCharge < this.jumpMax) {
+      this.jumpCharge = Math.min(this.jumpMax, this.jumpCharge + dt * (mods.jumpRegen || 0.17));
+    }
     if (input.turbo) {
       var hadTurbo = this.turboCharge;
       this.turboCharge = Math.max(0, this.turboCharge - dt * 0.30 * (mods.turboDrain || 1));
@@ -3068,11 +3378,21 @@ window.addEventListener('error', function () {
       }
     }
     P.stepBike(b, input, dt, st);
+    if (b.hitHazard) { this.crash(1.0); return; }
 
-    if (wasGrounded && !b.grounded && !b.fell) {
+    if (b.justJumped) {
+      this.jumpBuf = 0;
+      this.jumpCharge = Math.max(0, this.jumpCharge - (mods.jumpCost || 0.34));
+      this.susV = Math.max(-5.5, this.susV - 3.0);
+      this.playSfx('jump', 0.45, 0.95 + Math.random() * 0.1);
+      this.vibe(8);
+      var jgy = st.groundY(b.pos.x - 26);
+      if (jgy !== null) this.emitDust(b.pos.x - 26, jgy, 5);
+    } else if (wasGrounded && !b.grounded && !b.fell) {
       var ngy = st.groundY(b.pos.x - 24);
       if (ngy !== null) this.emitDust(b.pos.x - 24, ngy, 2);
     }
+    if (this.jumpBuf > 0) this.jumpBuf = Math.max(0, this.jumpBuf - dt);
     if (b.pos.x > this.maxX) this.maxX = b.pos.x;
 
     var d = this.distance();
@@ -3090,18 +3410,20 @@ window.addEventListener('error', function () {
       var landSlope = Math.atan(st.groundSlope(b.pos.x));
       var rel = Math.abs(P.wrap(b.theta - landSlope));
       var soft = mods.soft || 0;
-      var crashLimit = 0.70;
-      if (rel > crashLimit) { this.crash(1 + (rel - crashLimit) * 0.45); return; }
-      this.susV = Math.min(18, this.susV + Math.min(12, 2.0 + (b.landImpact || 0) / 62 + rel * 2.3 + soft * 0.35));
+      var crashLimit = 0.95 + Math.min(0.20, 0.04 * soft);
+      var roughLimit = 0.58 + Math.min(0.10, 0.02 * soft);
+      if (rel > crashLimit) { this.crash(0.9 + 0.25 * Math.min(1, rel / 2)); return; }
+      this.susV = Math.min(22, this.susV + Math.min(12, 2.2 + (b.landImpact || 0) / 62 + rel * 2.5 + soft * 0.35));
       var lgy = st.groundY(b.pos.x);
       if (lgy !== null) this.emitDust(b.pos.x, lgy, Math.min(16, 5 + Math.round(rel * 6)));
-      var rough = rel > 0.80;
+      var rough = rel > roughLimit;
       var flips = Math.round(Math.abs(this.airRot) / (2 * Math.PI));
       var flipped = !rough && flips >= 1 && prevAir > 0.3;
       if (flipped) {
         var bonus = 25 * flips;
         this.bank += bonus; this.runCoins += bonus; this.flips += flips;
         this.gainTurbo(0.24 * flips);
+        this.gainJump(0.06 * flips);
         this.playSfx('flip', 0.55);
         this.toast((flips > 1 ? flips + 'X FLIP' : 'FLIP') + '  +' + bonus);
         this.spark(b.pos.x, b.pos.y, 0xffe27a, 14);
@@ -3110,6 +3432,7 @@ window.addEventListener('error', function () {
       if (!rough && rel < 0.20 && prevAir > 0.30) {
         this.bank += 10; this.runCoins += 10; this.perfects++;
         this.gainTurbo(0.14);
+        this.gainJump(0.05);
         this.saveT = 1.0;
         this.spark(b.pos.x, b.pos.y, 0x7bf0a0, 9);
         if (!flipped) {
@@ -3117,28 +3440,29 @@ window.addEventListener('error', function () {
           this.toast('PERFECT  +10');
         }
       }
-      if (!flipped) {
-        if (rough) {
-          // No auto-correction: the landing angle is whatever physics gives.
-          this.spark(b.pos.x, b.pos.y, 0xffa34a, 8);
-          try { this.cameras.main.shake(80, 0.003); } catch (e) { }
-          this.vibe(10);
-          this.playSfx('wobble', 0.5);
-          this.playSfx('land', 0.42, 0.78);
-        } else {
-          this.playSfx('land', 0.45, 0.9 + Math.random() * 0.2);
-        }
+      if (rough) {
+        // Stumble on a rough but recoverable landing; the bike keeps its real physics.
+        b.vel.x *= rel > 0.82 ? 0.60 : 0.78;
+        if (b.vel.y > 60) b.vel.y = 60;
+        b.omega *= 0.35;
+        this.spark(b.pos.x, b.pos.y, 0xffa34a, 10);
+        try { this.cameras.main.shake(90, 0.004); } catch (e) { }
+        this.vibe(14);
+        this.playSfx('wobble', 0.55);
+        this.playSfx('land', 0.42, 0.78);
+      } else if (!flipped) {
+        this.playSfx('land', 0.45, 0.9 + Math.random() * 0.2);
       }
       this.airRot = 0; this.prevAir = prevAir;
     }
-    if (b.fell) { this.crash(0.9); return; }
+    if (b.fell) { this.crash(1.05); return; }
 
     if (b.grounded) {
       var rel2 = Math.abs(P.wrap(b.theta - Math.atan(st.groundSlope(b.pos.x))));
-      if (rel2 < 0.32 && Math.abs(b.vel.x) > 120 && b.pos.x > this.checkpoint + 260) {
+      if (rel2 < 0.32 && Math.abs(b.vel.x) > 120 && b.pos.x > this.checkpoint + 260 && !st.hitHazard(b.pos.x)) {
         this.checkpoint = b.pos.x;
       }
-      if (rel2 > 0.70 && Math.abs(b.vel.x) < 45) { this.crash(0.85); return; }
+      if (rel2 > 1.45 && Math.abs(b.vel.x) < 70) { this.crash(0.95); return; }
       this.dustT -= dt;
       if (this.dustT <= 0 && Math.abs(b.vel.x) > 110) {
         this.dustT = 0.065;
@@ -3197,11 +3521,50 @@ window.addEventListener('error', function () {
     }
   };
 
+  Ride.prototype.tireSave = function (rel, stationary) {
+    var b = this.bike, st = this.stage;
+    if (!b || !st) return;
+    var sg = st.safeGround(b.pos.x);
+    var slope = Math.atan(st.groundSlope(sg.x));
+    b.pos.x = sg.x;
+    b.pos.y = sg.y - P.CONFIG.R - P.CONFIG.wheelDrop - (stationary ? 1.5 : 0);
+    b.theta = slope; b.omega = 0;
+    var dir = b.vel.x >= 0 ? 1 : -1;
+    b.vel.x *= rel > 2.05 ? 0.54 : 0.68;
+    if (Math.abs(b.vel.x) < (stationary ? 125 : 95)) b.vel.x = dir * (stationary ? 125 : 95);
+    if (b.vel.y > 26) b.vel.y = 26;
+    b.grounded = true; b.fell = false; b.airTime = 0; b.launchCool = 0.20;
+    this.airRot = 0; this.prevAir = 0; this.tireSaveCool = 0.55; this.tireSaves = (this.tireSaves || 0) + 1;
+    this.sus = Math.max(this.sus || 0, 0.9); this.susV = 7.2;
+    var gy = st.groundY(b.pos.x);
+    if (gy !== null) this.emitDust(b.pos.x, gy, 12);
+    this.spark(b.pos.x, b.pos.y, 0xffc24a, 12);
+    this.spark(b.pos.x, b.pos.y, 0xff7a4a, 5);
+    try { this.cameras.main.shake(100, 0.0045); } catch (e) { }
+    this.vibe(14);
+    this.playSfx('wobble', 0.55);
+    this.playSfx('land', 0.36, 0.76);
+    var shieldPerk = this.runBooster === 'shield' && !this.shieldUsed;
+    if (shieldPerk) {
+      this.shieldUsed = true;
+      this.bank += 50; this.runCoins += 50;
+      this.jumpCharge = this.jumpMax = 1;
+      this.saveT = 1.0;
+      this.spark(b.pos.x, b.pos.y, 0x8ff0b3, 16);
+      this.playSfx('revive', 0.45);
+      this.toast('SHIELD SAVE  +50', 1100);
+    } else {
+      this.toast('TIRE SAVE!', 900);
+    }
+  };
+
   Ride.prototype.crash = function (severity) {
     if (this.state !== 'ride') return;
+    if (this.runBooster === 'shield' && !this.shieldUsed) { this.consumeShield(); return; }
     var sev = Math.max(0.45, Math.min(1.25, severity || 0.85));
     this.state = 'crash'; this.crashT = 1.05 + 0.10 * sev;
     var b = this.bike;
+    this.hideTapHint();
     var cdir = b.vel.x >= 0 ? 1 : -1;
     this.crashAnim = {
       vx: b.vel.x * (0.42 + 0.14 * sev),
@@ -3222,7 +3585,7 @@ window.addEventListener('error', function () {
   Ride.prototype.save = function () {
     writeSave({
       best: Math.floor(this.best), bank: this.bank, bike: this.bikeIndex, season: this.seasonIndex,
-      ownedBikes: this.ownedBikes, ownedSeasons: this.ownedSeasons, runs: this.runs, parts: this.parts, pendingBooster: this.boosterById(this.pendingBooster) ? this.pendingBooster : null, muted: this.muted
+      ownedBikes: this.ownedBikes, ownedSeasons: this.ownedSeasons, runs: this.runs, parts: this.parts, pendingBooster: this.pendingBooster || null, muted: this.muted
     });
   };
 
@@ -3244,6 +3607,7 @@ window.addEventListener('error', function () {
     this.save();
     this.setRunChrome(false);
     this.updateRunStats();
+    this.updateReviveButton();
     this.updateDoubleCoinsButton();
     this.dom.over.classList.remove('hidden');
     this.syncMusic();
@@ -3264,6 +3628,53 @@ window.addEventListener('error', function () {
     this.unlockAudio();
     this.playSfx('ui');
     this.syncMusic();
+  };
+
+  Ride.prototype.doRevive = function () {
+    if (this.state !== 'over' || this.revived) return;
+    this.revived = true;
+    var ck = this.checkpoint;
+    if (ck < 120) ck = 120;
+    var sg = this.stage.safeGround(ck);
+    ck = sg.x;
+    this.checkpoint = ck;
+    this.bike = P.createBike(ck, this.stage, this.bikeMods());
+    this.airRot = 0; this.prevAir = 0; this.acc = 0; this.crashT = 0;
+    this.sus = 0; this.susV = 0; this.crashAnim = null; this.riderFly = null;
+    this.tireSaveCool = 0; this.tireSaves = 0;
+    if (this.rider) { this.rider.setPosition(0, -2); this.rider.setRotation(0); }
+    if (this.chassis) this.chassis.y = 0;
+    this.clearInput();
+    this.state = 'ride';
+    this.dom.over.classList.add('hidden');
+    this.dom.revive.style.display = 'none';
+    this.setRunChrome(true);
+    this.playSfx('revive', 0.5);
+    this.vibe(20);
+    this.snapCamera();
+    this.syncMusic();
+    this.updateDoubleCoinsButton();
+  };
+
+  Ride.prototype.reviveRun = function () {
+    if (this.state !== 'over' || this.revived) return;
+    var ads = window.BLAds, self = this;
+    if (ads && ads.rewardedAvailable && ads.rewardedAvailable()) {
+      if (this.dom.revive.disabled) return;
+      this.dom.revive.disabled = true;
+      ads.showRewarded(function () {
+        self.dom.revive.disabled = false;
+        self.doRevive();
+      }, function () {
+        self.dom.revive.disabled = false;
+        self.updateReviveButton();
+        self.toast('NO AD');
+      });
+    } else if (this.bank >= REVIVE_COINS) {
+      this.bank -= REVIVE_COINS;
+      this.save();
+      this.doRevive();
+    }
   };
 
   /* ---------------- visuals ---------------- */
@@ -3359,8 +3770,8 @@ window.addEventListener('error', function () {
     var airborne = !b.grounded && !crashing;
     var droop = airborne ? 4.8 + Math.min(3.8, Math.abs(b.vel.y) * 0.015) : 0;
     var chatter = (b.grounded && this.state === 'ride' && Math.abs(b.vel.x) > 110) ? Math.sin(t * 0.06 + b.pos.x * 0.11) * 0.62 : 0;
-    var suspR = Math.max(-CONFIG.SUSP_TRAVEL, Math.min(0, b.suspR || 0)) * 0.45;
-    var suspF = Math.max(-CONFIG.SUSP_TRAVEL, Math.min(0, b.suspF || 0)) * 0.45;
+    var suspR = Math.max(-P.CONFIG.SUSP_TRAVEL, Math.min(0, b.suspR || 0)) * 0.45;
+    var suspF = Math.max(-P.CONFIG.SUSP_TRAVEL, Math.min(0, b.suspF || 0)) * 0.45;
     this.wheelR.setPosition(-27, 9 + droop + suspR + chatter);
     this.wheelF.setPosition(27, 9 + droop + suspF - chatter);
     this.wheelR.setRotation(b.rollVis);
@@ -3457,11 +3868,27 @@ window.addEventListener('error', function () {
     if (r === 'turbo') { text = 'TURBO START'; cls += ' turbo'; }
     else if (r === 'magnet') { text = 'MAGNET ON'; cls += ' magnet'; }
     else if (r === 'air') { text = 'AIR MASTER'; cls += ' air'; }
-    else if (this.turboCharge >= 0.99) { text = 'TURBO READY'; cls += ' turbo'; }
+    else if (r === 'shield') {
+      if (this.shieldUsed) { text = 'SHIELD USED'; cls += ' shield used'; }
+      else { text = 'SHIELD READY'; cls += ' shield'; }
+    } else if (this.turboCharge >= 0.99) { text = 'TURBO READY'; cls += ' turbo'; }
     if (this._hbt === text + '|' + cls) return;
     this._hbt = text + '|' + cls;
     if (!text) { el.className = 'boost-tag hidden'; el.textContent = ''; }
     else { el.className = cls; el.textContent = text; }
+  };
+
+  Ride.prototype.updateJumpUi = function () {
+    var el = this.dom && this.dom.jumpMeter;
+    if (!el) return;
+    var pct = Math.round(Math.max(0, Math.min(1, this.jumpCharge)) * 100);
+    if (this._hj !== pct) {
+      this._hj = pct;
+      if (this.dom.jumpFill) this.dom.jumpFill.style.width = pct + '%';
+    }
+    var cls = this.state === 'ride' ? (this.jumpCharge < this.jumpCost() ? 'empty' : this.jumpCharge >= 0.995 ? 'ready' : '') : (pct <= 0 ? 'empty' : '');
+    var key = cls + '|' + Math.round(this.jumpCost() * 100);
+    if (this._hjc !== key) { this._hjc = key; el.className = cls; }
   };
 
   Ride.prototype.updateTurboUi = function () {
@@ -3484,6 +3911,7 @@ window.addEventListener('error', function () {
     if (this._hb !== best) { this._hb = best; this.dom.best.textContent = 'BEST ' + best + ' m'; }
     if (this._hc !== this.bank) { this._hc = this.bank; this.dom.coins.textContent = '\u25CF ' + this.bank; }
     this.updateTurboUi();
+    this.updateJumpUi();
     this.updateBoostTag();
   };
 
@@ -3499,6 +3927,10 @@ window.addEventListener('error', function () {
         this.fixed(STEP);
         this.acc -= STEP; guard++;
         if (this.state !== 'ride') break;
+      }
+      if (this.tapHintT > 0) {
+        this.tapHintT -= dt;
+        if (this.tapHintT <= 0) this.hideTapHint();
       }
       this.pruneT += dt;
       if (this.pruneT >= 1.2) {

@@ -542,7 +542,7 @@
   <div class="g-tabs">
     <button id="tabBikes" class="tab on">BIKES</button>
     <button id="tabSeasons" class="tab">SEASONS</button>
-    <button id="tabParts" class="tab">PARTS</button>
+    <button id="tabParts" class="tab">UPGRADES</button>
   </div>
   <div class="g-showcase">
     <div id="showcaseStage" class="showcase-stage bikes"></div>
@@ -1290,13 +1290,12 @@ window.addEventListener('error', function () {
   var REVIVE_COINS = 500;
   var AD_COINS = 400;
   var PARTS = [
-    { id: 'engine', name: 'ENGINE', desc: 'MORE POWER & TOP SPEED', max: 4, costs: [3000, 6500, 13000, 26000], color: '#ffb15c' },
-    { id: 'turbo', name: 'TURBO', desc: 'FASTER CHARGE & LONGER BOOST', max: 4, costs: [2600, 5800, 12000, 24000], color: '#ff7b5a' },
-    { id: 'suspension', name: 'SUSPENSION', desc: 'SOFTER LANDINGS & CHEAPER JUMPS', max: 4, costs: [2400, 5200, 10500, 21000], color: '#8fe0c0' },
-    { id: 'tires', name: 'TIRES', desc: 'BETTER GRIP & AIR SPIN', max: 4, costs: [2000, 4400, 9000, 18000], color: '#9fd4ff' },
-    { id: 'magnet', name: 'MAGNET', desc: 'WIDER COIN PICKUP RANGE', max: 4, costs: [1600, 3600, 7400, 15000], color: '#ffe27a' }
-  ];
-  var BOOSTERS = [
+    { id: 'engine', name: 'ENGINE', desc: 'POWER +12% · TOP +7% EACH LV', max: 4, costs: [800, 1800, 3600, 7200], color: '#ffb15c' },
+    { id: 'turbo', name: 'TURBO', desc: 'CHARGE +35% · BOOST +30% EACH LV', max: 4, costs: [700, 1600, 3200, 6400], color: '#ff7b5a' },
+    { id: 'suspension', name: 'SUSPENSION', desc: 'HIGHER JUMPS · SOFTER LANDINGS', max: 4, costs: [650, 1500, 3000, 6000], color: '#8fe0c0' },
+    { id: 'tires', name: 'TIRES', desc: 'MORE GRIP · FASTER AIR SPIN', max: 4, costs: [600, 1400, 2800, 5600], color: '#9fd4ff' },
+    { id: 'magnet', name: 'MAGNET', desc: 'COIN PICKUP RANGE UP TO 2.8X', max: 4, costs: [500, 1200, 2400, 4800], color: '#ffe27a' }
+  ];  var BOOSTERS = [
     { id: 'turbo', name: 'QUICK TURBO', desc: 'Start with a full turbo tank', coins: 600, color: '#ffb15c' },
     { id: 'magnet', name: 'COIN MAGNET', desc: 'Bigger pickup range all run', coins: 450, color: '#9fd4ff' },
     { id: 'air', name: 'AIR MASTER', desc: 'More jump, spin and faster jump refill', coins: 500, color: '#ffd07a' },
@@ -1578,7 +1577,6 @@ window.addEventListener('error', function () {
     this.far = this.add.tileSprite(0, 0, 800, 420, 'far0').setOrigin(0, 1).setScrollFactor(0).setDepth(-80);
     this.mid = this.add.tileSprite(0, 0, 800, 300, 'mid0').setOrigin(0, 1).setScrollFactor(0).setDepth(-70);
     this.groundG = this.add.graphics().setDepth(2);
-    this.guideG = this.add.graphics().setDepth(5);
     this.streakG = this.add.graphics().setScrollFactor(0).setDepth(9);
     this.decorGroup = this.add.group();
     this.coinGroup = this.add.group();
@@ -1702,7 +1700,7 @@ window.addEventListener('error', function () {
     this.turboMax = 1; this.turboCharge = 0.2; this.padTurbo = false; this.keyTurbo = false;
     this.runMods = null; this.preRunOpen = false; this.preRunFrom = 'menu'; this.partPreview = 0;
     this.state = 'menu';
-    this.acc = 0; this.airRot = 0; this.prevAir = 0; this.flips = 0;
+    this.acc = 0; this.airRot = 0; this.prevAir = 0; this.landGrace = null; this.flips = 0;
     this.maxX = 120; this.checkpoint = 120; this.runCoins = 0; this.coinPickups = 0;
     this.milestoneIdx = 0; this.beatBest = false; this.revived = false;
     this.ptrs = new Map(); this.pointerGas = false; this.pointerBrake = false;
@@ -1771,18 +1769,18 @@ window.addEventListener('error', function () {
     var airBoost = this.runBooster === 'air';
     var magBoost = this.runBooster === 'magnet';
     return {
-      power: bk.accel * (1 + 0.045 * eng) * (airBoost ? 1.08 : 1),
-      top: bk.speed * (1 + 0.03 * eng),
-      jump: bk.jump * (1 + 0.02 * susp) * (airBoost ? 1.08 : 1),
-      jumpCost: 0.34 / (1 + 0.03 * susp),
-      jumpRegen: (0.17 + 0.010 * susp) * (airBoost ? 1.35 : 1),
-      jumpGain: 1 + 0.05 * susp,
-      grip: 1 + 0.055 * tires,
-      air: (1 + 0.10 * tires) * (airBoost ? 1.35 : 1),
-      soft: susp + (airBoost ? 0.7 : 0),
-      magnet: (1 + 0.18 * mag) * (magBoost ? 2.1 : 1),
-      turboGain: 1 + 0.18 * turb,
-      turboDrain: 1 / (1 + 0.16 * turb)
+      power: bk.accel * (1 + 0.12 * eng) * (airBoost ? 1.08 : 1),
+      top: bk.speed * (1 + 0.07 * eng),
+      jump: bk.jump * (1 + 0.07 * susp) * (airBoost ? 1.08 : 1),
+      jumpCost: 0.34 / (1 + 0.14 * susp),
+      jumpRegen: (0.17 + 0.025 * susp) * (airBoost ? 1.35 : 1),
+      jumpGain: 1 + 0.08 * susp,
+      grip: 1 + 0.10 * tires,
+      air: (1 + 0.22 * tires) * (airBoost ? 1.35 : 1),
+      soft: susp * 1.25 + (airBoost ? 0.7 : 0),
+      magnet: (1 + 0.45 * mag) * (magBoost ? 2.1 : 1),
+      turboGain: 1 + 0.35 * turb,
+      turboDrain: 1 / (1 + 0.30 * turb)
     };
   };
 
@@ -1811,7 +1809,7 @@ window.addEventListener('error', function () {
     this._ht = -1; this._htc = '';
     this.runCoins = 0; this.coinPickups = 0; this.checkpoint = 120; this.maxX = 120;
     this.milestoneIdx = 0; this.beatBest = false; this.revived = false;
-    this.flips = 0; this.airRot = 0; this.prevAir = 0; this.crashT = 0; this.acc = 0;
+    this.flips = 0; this.airRot = 0; this.prevAir = 0; this.landGrace = null; this.crashT = 0; this.acc = 0;
     this.runDoubled = false; this.doubledAmount = 0; this.perfects = 0; this.dustT = 0; this.jumpBuf = 0;
     this.padGas = this.padBrake = this.padJump = false; this.padTurbo = false;
     this.keyGas = this.keyBrake = this.keyJump = false; this.keyTurbo = false;
@@ -1837,7 +1835,6 @@ window.addEventListener('error', function () {
       for (var di = 0; di < this.dust.length; di++) this.dust[di].s.destroy();
       this.dust.length = 0;
     }
-    if (this.guideG) this.guideG.clear();
     if (this.streakG) this.streakG.clear();
 
     var season = SEASONS[this.seasonIndex] || SEASONS[0];
@@ -2637,24 +2634,24 @@ window.addEventListener('error', function () {
   Ride.prototype.partStats = function (p, lvl) {
     var lv = lvl | 0, pct = p.max ? Math.round(lv / p.max * 100) : 0;
     if (p.id === 'engine') return [
-      { label: 'POWER', value: '+' + Math.round(lv * 4.5) + '%', pct: pct },
-      { label: 'TOP', value: '+' + (lv * 3) + '%', pct: pct }
+      { label: 'POWER', value: '+' + Math.round(lv * 12) + '%', pct: pct },
+      { label: 'TOP', value: '+' + Math.round(lv * 7) + '%', pct: pct }
     ];
     if (p.id === 'turbo') return [
-      { label: 'CHARGE', value: '+' + (lv * 18) + '%', pct: pct },
-      { label: 'BOOST', value: '+' + Math.round((1 - 1 / (1 + 0.16 * lv)) * 100) + '%', pct: pct }
+      { label: 'CHARGE', value: '+' + Math.round(lv * 35) + '%', pct: pct },
+      { label: 'BOOST', value: '+' + Math.round(lv * 30) + '%', pct: pct }
     ];
     if (p.id === 'suspension') return [
-      { label: 'SOFT', value: '+' + (lv * 8) + '%', pct: pct },
-      { label: 'POP', value: '+' + (lv * 5) + '%', pct: pct }
+      { label: 'JUMP', value: '+' + Math.round(lv * 7) + '%', pct: pct },
+      { label: 'LAND', value: '+' + Math.round(Math.min(0.38, 0.075 * 1.25 * lv) * 180 / Math.PI) + '°', pct: pct }
     ];
     if (p.id === 'tires') return [
-      { label: 'GRIP', value: '+' + Math.round(lv * 5.5) + '%', pct: pct },
-      { label: 'SPIN', value: '+' + (lv * 10) + '%', pct: pct }
+      { label: 'GRIP', value: '+' + Math.round(lv * 10) + '%', pct: pct },
+      { label: 'SPIN', value: '+' + Math.round(lv * 22) + '%', pct: pct }
     ];
     return [
-      { label: 'RANGE', value: '+' + (lv * 18) + '%', pct: pct },
-      { label: 'PICKUP', value: String(Math.round(30 * (1 + 0.18 * lv))), pct: pct }
+      { label: 'RANGE', value: '+' + Math.round(lv * 45) + '%', pct: pct },
+      { label: 'PICKUP', value: String(Math.round(30 * (1 + 0.45 * lv))), pct: pct }
     ];
   };
 
@@ -2662,7 +2659,7 @@ window.addEventListener('error', function () {
     var lv = lvl | 0, col = p.color || '#9fd4ff';
     var pips = '', k;
     for (k = 0; k <= p.max; k++) pips += '<rect x="' + (232 + k * 13) + '" y="16" width="9" height="5" rx="2.5" fill="' + (k <= lv ? col : '#ffffff') + '" opacity="' + (k <= lv ? '.95' : '.18') + '"/>';
-    return '<span class="sc-stage-tag">SPARE PARTS</span>' +
+    return '<span class="sc-stage-tag">BIKE UPGRADE</span>' +
       '<svg class="pt-scene" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
         '<defs><radialGradient id="ptBg" cx="50%" cy="54%" r="64%">' +
           '<stop offset="0" stop-color="' + col + '" stop-opacity=".26"/>' +
@@ -2684,7 +2681,7 @@ window.addEventListener('error', function () {
     if (kind === 'parts') {
       var lvl = this.partLevel(i), p = PARTS[i], pips = '', k;
       for (k = 0; k < p.max; k++) pips += '<i class="' + (k < lvl ? 'on' : '') + '"></i>';
-      var pfoot = lvl >= p.max ? '<span class="c-max">MAX LEVEL</span>' : '<span class="c-price">\u25CF ' + p.costs[lvl] + '</span>';
+      var pfoot = lvl >= p.max ? '<span class="c-max">MAX LV ' + p.max + '</span>' : '<span class="c-price">LV ' + lvl + '/' + p.max + ' \u00B7 \u25CF ' + p.costs[lvl] + '</span>';
       return '<div class="c-art mini-part">' + this.partIconSvg(p.id) + '</div><div class="c-name">' + p.name + '</div><div class="c-foot">' + pfoot + '</div><div class="c-pips">' + pips + '</div>';
     }
     var art;
@@ -3336,7 +3333,7 @@ window.addEventListener('error', function () {
     b.vel.x = Math.max(110, Math.min(260, Math.abs(b.vel.x) * 0.5));
     b.vel.y = -90;
     b.grounded = false; b.fell = false; b.airTime = 0; b.airSpin = 0; b.jumpHeld = false; b.coyote = 0;
-    this.airRot = 0; this.prevAir = 0; this.acc = 0; this.crashT = 0;
+    this.airRot = 0; this.prevAir = 0; this.landGrace = null; this.acc = 0; this.crashT = 0;
     this.turboCharge = Math.max(this.turboCharge, this.runBooster === 'turbo' ? 0.65 : 0.25);
     this.jumpCharge = this.jumpMax = 1; this.jumpLock = false;
     this.sus = 0; this.susV = 0; this.crashAnim = null; this.riderFly = null;
@@ -3351,6 +3348,57 @@ window.addEventListener('error', function () {
     this.toast('SHIELD SAVED!', 1300);
     this.saveT = 1.0;
     this.snapCamera();
+  };
+
+  Ride.prototype.landingSlope = function (st, x) {
+    var sum = 0, n = 0, offs = [0, -20, 20];
+    for (var i = 0; i < offs.length; i++) {
+      var gx = x + offs[i];
+      if (st.groundY(gx) !== null) { sum += Math.atan(st.groundSlope(gx)); n++; }
+    }
+    return n ? sum / n : Math.atan(st.groundSlope(x));
+  };
+
+  Ride.prototype.resolveLanding = function (rel, prevAir, airRot, roughLimit, forceRough) {
+    var b = this.bike, st = this.stage, mods = this.runMods || this.bikeMods();
+    var soft = mods.soft || 0;
+    var rough = forceRough || rel > roughLimit;
+    var flips = Math.round(Math.abs(airRot || 0) / (2 * Math.PI));
+    var flipped = !rough && flips >= 1 && prevAir > 0.3;
+    if (flipped) {
+      var bonus = 25 * flips;
+      this.bank += bonus; this.runCoins += bonus; this.flips += flips;
+      this.gainTurbo(0.24 * flips);
+      this.gainJump(0.06 * flips);
+      this.playSfx('flip', 0.55);
+      this.toast((flips > 1 ? flips + 'X FLIP' : 'FLIP') + '  +' + bonus);
+      this.spark(b.pos.x, b.pos.y, 0xffe27a, 14);
+      this.saveT = 1.0;
+    }
+    if (!rough && rel < 0.22 && prevAir > 0.30) {
+      this.bank += 10; this.runCoins += 10; this.perfects++;
+      this.gainTurbo(0.14);
+      this.gainJump(0.05);
+      this.saveT = 1.0;
+      this.spark(b.pos.x, b.pos.y, 0x7bf0a0, 9);
+      if (!flipped) {
+        this.playSfx('perfect');
+        this.toast('PERFECT  +10');
+      }
+    }
+    if (rough) {
+      b.vel.x *= rel > 0.82 ? 0.60 : 0.78;
+      if (b.vel.y > 60) b.vel.y = 60;
+      b.omega *= 0.35;
+      this.spark(b.pos.x, b.pos.y, 0xffa34a, 10);
+      try { this.cameras.main.shake(90, 0.004); } catch (e) { }
+      this.vibe(14);
+      this.playSfx('wobble', 0.55);
+      this.playSfx('land', 0.42, 0.78);
+    } else if (!flipped) {
+      this.playSfx('land', 0.45, 0.9 + Math.random() * 0.2);
+    }
+    this.airRot = 0; this.prevAir = prevAir;
   };
 
   Ride.prototype.fixed = function (dt) {
@@ -3407,62 +3455,53 @@ window.addEventListener('error', function () {
     if (!b.grounded) this.airRot += b.omega * dt;
 
     if (!wasGrounded && b.grounded && prevAir > 0.10) {
-      var landSlope = Math.atan(st.groundSlope(b.pos.x));
+      var landSlope = this.landingSlope(st, b.pos.x);
       var rel = Math.abs(P.wrap(b.theta - landSlope));
       var soft = mods.soft || 0;
-      var crashLimit = 0.95 + Math.min(0.20, 0.04 * soft);
-      var roughLimit = 0.58 + Math.min(0.10, 0.02 * soft);
-      if (rel > crashLimit) { this.crash(0.9 + 0.25 * Math.min(1, rel / 2)); return; }
+      var crashLimit = 1.08 + Math.min(0.32, 0.08 * soft);
+      var roughLimit = 0.64 + Math.min(0.16, 0.025 * soft);
       this.susV = Math.min(22, this.susV + Math.min(12, 2.2 + (b.landImpact || 0) / 62 + rel * 2.5 + soft * 0.35));
       var lgy = st.groundY(b.pos.x);
       if (lgy !== null) this.emitDust(b.pos.x, lgy, Math.min(16, 5 + Math.round(rel * 6)));
-      var rough = rel > roughLimit;
-      var flips = Math.round(Math.abs(this.airRot) / (2 * Math.PI));
-      var flipped = !rough && flips >= 1 && prevAir > 0.3;
-      if (flipped) {
-        var bonus = 25 * flips;
-        this.bank += bonus; this.runCoins += bonus; this.flips += flips;
-        this.gainTurbo(0.24 * flips);
-        this.gainJump(0.06 * flips);
-        this.playSfx('flip', 0.55);
-        this.toast((flips > 1 ? flips + 'X FLIP' : 'FLIP') + '  +' + bonus);
-        this.spark(b.pos.x, b.pos.y, 0xffe27a, 14);
-        this.saveT = 1.0;
+      if (rel > crashLimit + 0.35) { this.crash(0.9 + 0.25 * Math.min(1, rel / 2)); return; }
+      if (rel <= crashLimit) {
+        this.landGrace = null;
+        this.resolveLanding(rel, prevAir, this.airRot, roughLimit, false);
+      } else {
+        // Let suspension and tyre contact settle a front-wheel-first landing briefly
+        // before calling it a crash. No position or angle snap: real physics only.
+        this.landGrace = { t: 0.15, prevAir: prevAir, airRot: this.airRot, roughLimit: roughLimit, crashLimit: crashLimit };
       }
-      if (!rough && rel < 0.20 && prevAir > 0.30) {
-        this.bank += 10; this.runCoins += 10; this.perfects++;
-        this.gainTurbo(0.14);
-        this.gainJump(0.05);
-        this.saveT = 1.0;
-        this.spark(b.pos.x, b.pos.y, 0x7bf0a0, 9);
-        if (!flipped) {
-          this.playSfx('perfect');
-          this.toast('PERFECT  +10');
+      this.prevAir = prevAir;
+    } else if (this.landGrace) {
+      var lg = this.landGrace;
+      lg.t -= dt;
+      if (b.grounded) {
+        var lsl = this.landingSlope(st, b.pos.x);
+        var lrel = Math.abs(P.wrap(b.theta - lsl));
+        if (lrel > lg.crashLimit + 0.35) {
+          this.landGrace = null;
+          this.crash(0.95); return;
         }
+        if (lrel <= lg.crashLimit) {
+          this.landGrace = null;
+          this.resolveLanding(lrel, lg.prevAir, lg.airRot, lg.roughLimit, true);
+        } else if (lg.t <= 0) {
+          this.landGrace = null;
+          this.crash(0.9 + 0.25 * Math.min(1, lrel / 2)); return;
+        }
+      } else if (lg.t <= 0) {
+        this.landGrace = null;
+        this.airRot = 0;
       }
-      if (rough) {
-        // Stumble on a rough but recoverable landing; the bike keeps its real physics.
-        b.vel.x *= rel > 0.82 ? 0.60 : 0.78;
-        if (b.vel.y > 60) b.vel.y = 60;
-        b.omega *= 0.35;
-        this.spark(b.pos.x, b.pos.y, 0xffa34a, 10);
-        try { this.cameras.main.shake(90, 0.004); } catch (e) { }
-        this.vibe(14);
-        this.playSfx('wobble', 0.55);
-        this.playSfx('land', 0.42, 0.78);
-      } else if (!flipped) {
-        this.playSfx('land', 0.45, 0.9 + Math.random() * 0.2);
-      }
-      this.airRot = 0; this.prevAir = prevAir;
     }
     if (b.fell) { this.crash(1.05); return; }
 
     if (b.grounded) {
-      var rel2 = Math.abs(P.wrap(b.theta - Math.atan(st.groundSlope(b.pos.x))));
+      var rel2 = Math.abs(P.wrap(b.theta - this.landingSlope(st, b.pos.x)));
       if (rel2 < 0.32 && Math.abs(b.vel.x) > 120 && b.pos.x > this.checkpoint + 260 && !st.hitHazard(b.pos.x)) {
         this.checkpoint = b.pos.x;
       }
-      if (rel2 > 1.45 && Math.abs(b.vel.x) < 70) { this.crash(0.95); return; }
       this.dustT -= dt;
       if (this.dustT <= 0 && Math.abs(b.vel.x) > 110) {
         this.dustT = 0.065;
@@ -3534,7 +3573,7 @@ window.addEventListener('error', function () {
     if (Math.abs(b.vel.x) < (stationary ? 125 : 95)) b.vel.x = dir * (stationary ? 125 : 95);
     if (b.vel.y > 26) b.vel.y = 26;
     b.grounded = true; b.fell = false; b.airTime = 0; b.launchCool = 0.20;
-    this.airRot = 0; this.prevAir = 0; this.tireSaveCool = 0.55; this.tireSaves = (this.tireSaves || 0) + 1;
+    this.airRot = 0; this.prevAir = 0; this.landGrace = null; this.tireSaveCool = 0.55; this.tireSaves = (this.tireSaves || 0) + 1;
     this.sus = Math.max(this.sus || 0, 0.9); this.susV = 7.2;
     var gy = st.groundY(b.pos.x);
     if (gy !== null) this.emitDust(b.pos.x, gy, 12);
@@ -3639,7 +3678,7 @@ window.addEventListener('error', function () {
     ck = sg.x;
     this.checkpoint = ck;
     this.bike = P.createBike(ck, this.stage, this.bikeMods());
-    this.airRot = 0; this.prevAir = 0; this.acc = 0; this.crashT = 0;
+    this.airRot = 0; this.prevAir = 0; this.landGrace = null; this.acc = 0; this.crashT = 0;
     this.sus = 0; this.susV = 0; this.crashAnim = null; this.riderFly = null;
     this.tireSaveCool = 0; this.tireSaves = 0;
     if (this.rider) { this.rider.setPosition(0, -2); this.rider.setRotation(0); }
@@ -3807,39 +3846,6 @@ window.addEventListener('error', function () {
     this.drawGround();
   };
 
-  Ride.prototype.drawGuide = function () {
-    var g = this.guideG;
-    if (!g) return;
-    g.clear();
-    if (this.state !== 'ride' || !this.bike) return;
-    var b = this.bike, st = this.stage, C = P.CONFIG;
-    if (b.grounded || b.airTime < 0.07) return;
-    var x = b.pos.x, y = b.pos.y, vx = b.vel.x, vy = b.vel.y;
-    var dt = 0.035, pts = [], hit = null, i;
-    for (i = 0; i < 110; i++) {
-      vy += C.G * dt; x += vx * dt; y += vy * dt;
-      pts.push({ x: x, y: y });
-      var gy = st.groundY(x);
-      if (gy !== null && y + C.R + C.wheelDrop >= gy) { hit = { x: x, y: gy, t: (i + 1) * dt }; break; }
-      if (y > st.base + 1300) break;
-    }
-    if (!hit) return;
-    var sl = st.groundSlope(hit.x), target = Math.atan(sl);
-    var th = b.theta + b.omega * hit.t;
-    var rel = Math.abs(P.wrap(th - target));
-    var color = rel < 0.20 ? 0x6fe598 : rel < 0.80 ? 0xffd24a : rel < 1.45 ? 0xffa33a : rel < 2.0 ? 0xff7a3a : 0xff3a3a;
-    g.fillStyle(color, 0.55);
-    for (i = 2; i < pts.length; i += 3) g.fillCircle(pts[i].x, pts[i].y, 3);
-    var tx = Math.cos(target), ty = Math.sin(target);
-    g.lineStyle(4, color, 0.95);
-    g.beginPath(); g.moveTo(hit.x - tx * 44, hit.y - ty * 44); g.lineTo(hit.x + tx * 44, hit.y + ty * 44); g.strokePath();
-    g.lineStyle(2, color, 0.9);
-    g.strokeCircle(hit.x, hit.y - 3, 15);
-    g.lineStyle(3, color, 0.85);
-    var ux = Math.cos(th), uy = Math.sin(th);
-    g.beginPath(); g.moveTo(hit.x - ux * 22, hit.y - 14 - uy * 22); g.lineTo(hit.x + ux * 22, hit.y - 14 + uy * 22); g.strokePath();
-  };
-
   Ride.prototype.drawStreaks = function () {
     var g = this.streakG;
     if (!g) return;
@@ -4001,7 +4007,6 @@ window.addEventListener('error', function () {
 
     this.updateVisuals(dt);
     this.updateCamera(dt);
-    this.drawGuide();
     this.drawStreaks();
     this.updateAudio();
     this.updateHud();

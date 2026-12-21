@@ -1583,6 +1583,233 @@ window.addEventListener('error', function () {
     o.has = function (f) { return o.features.indexOf(f) >= 0; };
     return o;
   }
+  function mixHex(a, b, t) {
+    var ai = parseInt(a.slice(1), 16), bi = parseInt(b.slice(1), 16);
+    var ar = (ai >> 16) & 255, ag = (ai >> 8) & 255, ab = ai & 255;
+    var br = (bi >> 16) & 255, bg = (bi >> 8) & 255, bb = bi & 255;
+    var r = Math.round(ar + (br - ar) * t), g = Math.round(ag + (bg - ag) * t), bl = Math.round(ab + (bb - ab) * t);
+    return '#' + ('000000' + ((r << 16) | (g << 8) | bl).toString(16)).slice(-6);
+  }
+  var RIDER_W = 28, RIDER_H = 40;
+  function riderEmpty() {
+    var m = [];
+    for (var y = 0; y < RIDER_H; y++) { var row = []; for (var x = 0; x < RIDER_W; x++) row.push(false); m.push(row); }
+    return m;
+  }
+  function riderSegDist(x, y, x1, y1, x2, y2) {
+    var dx = x2 - x1, dy = y2 - y1, l = dx * dx + dy * dy;
+    var t = l ? ((x - x1) * dx + (y - y1) * dy) / l : 0;
+    t = Math.max(0, Math.min(1, t));
+    return Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy));
+  }
+  function riderPoly(pts) {
+    var m = riderEmpty();
+    for (var y = 0; y < RIDER_H; y++) for (var x = 0; x < RIDER_W; x++) {
+      var cx = x + 0.5, cy = y + 0.5, inside = false;
+      for (var i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        var xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+        if (((yi > cy) !== (yj > cy)) && (cx < (xj - xi) * (cy - yi) / (yj - yi) + xi)) inside = !inside;
+      }
+      m[y][x] = inside;
+    }
+    return m;
+  }
+  function riderEllipse(cx, cy, rx, ry) {
+    var m = riderEmpty();
+    for (var y = 0; y < RIDER_H; y++) for (var x = 0; x < RIDER_W; x++) {
+      var dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - cy) / ry;
+      m[y][x] = dx * dx + dy * dy <= 1;
+    }
+    return m;
+  }
+  function riderCap(x1, y1, x2, y2, r) {
+    var m = riderEmpty();
+    for (var y = 0; y < RIDER_H; y++) for (var x = 0; x < RIDER_W; x++) m[y][x] = riderSegDist(x + 0.5, y + 0.5, x1, y1, x2, y2) <= r;
+    return m;
+  }
+  function riderRect(x, y, w, h) {
+    var m = riderEmpty();
+    for (var yy = Math.max(0, y); yy < Math.min(RIDER_H, y + h); yy++) for (var xx = Math.max(0, x); xx < Math.min(RIDER_W, x + w); xx++) m[yy][xx] = true;
+    return m;
+  }
+  function riderUnion() {
+    var m = riderEmpty();
+    for (var k = 0; k < arguments.length; k++) { var a = arguments[k]; for (var y = 0; y < RIDER_H; y++) for (var x = 0; x < RIDER_W; x++) m[y][x] = m[y][x] || a[y][x]; }
+    return m;
+  }
+  function riderAnd(a, b) {
+    var m = riderEmpty();
+    for (var y = 0; y < RIDER_H; y++) for (var x = 0; x < RIDER_W; x++) m[y][x] = a[y][x] && b[y][x];
+    return m;
+  }
+  function riderFill(g, m, ch) {
+    for (var y = 0; y < RIDER_H; y++) for (var x = 0; x < RIDER_W; x++) if (m[y][x]) g[y][x] = ch;
+  }
+  var RIDER_CACHE = {};
+  function riderMap(type, backpack) {
+    var key = type + (backpack ? '1' : '0');
+    if (RIDER_CACHE[key]) return RIDER_CACHE[key];
+    var g = [], y, x;
+    for (y = 0; y < RIDER_H; y++) { var row = []; for (x = 0; x < RIDER_W; x++) row.push('.'); g.push(row); }
+    var pack = backpack ? riderPoly([[2, 17], [7, 16], [9, 25], [6, 28], [2, 25]]) : riderEmpty();
+    var farLeg = riderUnion(riderCap(8.5, 25, 16.5, 30, 2.5), riderCap(16.5, 30, 14, 37, 2.2), riderPoly([[11, 36], [19, 37], [19, 39], [11, 39]]));
+    var farArm = riderUnion(riderCap(11.5, 17.5, 17, 22, 1.8), riderCap(17, 22, 24.5, 18.5, 1.7));
+    var torso = riderPoly([[8, 14.5], [13.5, 13.5], [16.5, 18], [14.5, 23], [13, 28], [5.5, 27.5], [4.5, 22]]);
+    var nearLeg = riderUnion(riderCap(8, 26, 16, 31.5, 3), riderCap(16, 31.5, 14, 38, 2.5), riderPoly([[11, 37], [21, 37.5], [21, 39], [11, 39]]));
+    var arm = riderUnion(riderCap(13, 18.5, 19, 23, 2.1), riderCap(19, 23, 25, 19, 1.9));
+    var glove = riderEllipse(25.2, 19, 2.5, 2.2);
+    var helmet = riderUnion(riderEllipse(12.3, 8, 6.6, 7.3), riderPoly([[11, 13], [16, 12], [19.5, 15.5], [16, 17], [10, 16]]));
+    var all = riderUnion(pack, farLeg, farArm, torso, nearLeg, arm, glove, helmet);
+    for (y = 0; y < RIDER_H; y++) for (x = 0; x < RIDER_W; x++) if (all[y][x]) g[y][x] = 'k';
+    if (backpack) {
+      riderFill(g, pack, 'g');
+      riderFill(g, riderAnd(pack, riderRect(3, 21, 4, 2)), 'a');
+      riderFill(g, riderAnd(pack, riderRect(2, 17, 5, 1)), 'G');
+    }
+    riderFill(g, farLeg, 'q');
+    riderFill(g, riderAnd(farLeg, riderRect(11, 37, 8, 2)), 'b');
+    riderFill(g, farArm, 'd');
+    riderFill(g, riderAnd(farArm, riderEllipse(25, 18.5, 2.3, 2)), 'g');
+    riderFill(g, torso, 'j');
+    riderFill(g, riderAnd(torso, riderPoly([[8, 15], [12, 14.5], [12, 17], [6.5, 20], [5, 19]])), 'J');
+    riderFill(g, riderAnd(torso, riderPoly([[6, 21], [12, 23], [11.5, 25], [6, 23]])), 'a');
+    riderFill(g, riderAnd(torso, riderPoly([[10, 25], [14, 24], [13, 28], [8, 28]])), 'A');
+    riderFill(g, nearLeg, 'p');
+    riderFill(g, riderAnd(nearLeg, riderCap(9, 25.5, 15.5, 30.5, 1.2)), 'P');
+    riderFill(g, riderAnd(nearLeg, riderEllipse(16, 31.5, 2.6, 2.6)), 'q');
+    riderFill(g, riderAnd(nearLeg, riderRect(11, 38, 10, 1)), 'b');
+    riderFill(g, riderAnd(nearLeg, riderPoly([[12, 36], [17, 36.5], [17, 39], [12, 39]])), 'b');
+    riderFill(g, riderAnd(nearLeg, riderRect(14, 37, 7, 1)), 'B');
+    riderFill(g, arm, 'j');
+    riderFill(g, riderAnd(arm, riderCap(14, 18.5, 19, 22.5, 0.9)), 'J');
+    riderFill(g, riderAnd(arm, riderCap(21, 20.5, 24, 19.3, 0.9)), 'a');
+    riderFill(g, glove, 'g');
+    riderFill(g, riderAnd(glove, riderEllipse(25.8, 18.5, 1.1, 0.9)), 'G');
+    riderFill(g, riderAnd(torso, riderEllipse(12, 15, 5, 2.2)), 'd');
+    riderFill(g, helmet, 'h');
+    riderFill(g, riderAnd(helmet, riderEllipse(9.8, 5.1, 2.5, 2.9)), 'H');
+    riderFill(g, riderAnd(helmet, riderPoly([[14.5, 12], [18, 14.5], [16, 17], [13, 15]])), 'd');
+    riderFill(g, riderAnd(helmet, riderCap(7.5, 7, 10.5, 3.5, 0.8)), 'a');
+    if (type === 'full') {
+      riderFill(g, riderAnd(helmet, riderPoly([[12.5, 5.3], [20, 6.2], [19.5, 11.5], [16.5, 12.5], [12.5, 10]])), 'v');
+      riderFill(g, riderAnd(helmet, riderCap(14.5, 6.5, 19, 8.5, 0.8)), 'V');
+    } else if (type === 'open') {
+      riderFill(g, riderAnd(helmet, riderPoly([[13, 5.5], [19.5, 6.5], [18.5, 11.5], [14, 11.5]])), 'V');
+      riderFill(g, riderAnd(helmet, riderPoly([[14, 6.5], [19, 7.5], [18.5, 10.5], [14.5, 10.5]])), 'v');
+      riderFill(g, riderAnd(helmet, riderPoly([[12, 12.5], [18, 12], [19, 15], [15, 16], [11, 15]])), 'd');
+    } else {
+      riderFill(g, riderAnd(helmet, riderPoly([[13, 4.5], [20.5, 5.5], [20.5, 8], [13.5, 8.5]])), 'a');
+      riderFill(g, riderAnd(helmet, riderPoly([[14.5, 7.5], [20, 8.3], [19.3, 11], [15, 11.2]])), 'v');
+      riderFill(g, riderAnd(helmet, riderCap(15.5, 8.5, 19, 9.2, 0.6)), 'V');
+    }
+    if (type === 'mx') {
+      riderFill(g, riderAnd(helmet, riderPoly([[13, 3], [22, 3.8], [26, 6], [21, 7], [14, 6.5]])), 'a');
+      riderFill(g, riderAnd(helmet, riderCap(17, 4.4, 23.5, 5.2, 0.6)), 'A');
+    }
+    if (type === 'aero') {
+      riderFill(g, riderAnd(helmet, riderPoly([[14, 3.5], [22, 4], [27, 6.8], [22, 7.5], [15, 7.5]])), 'a');
+      riderFill(g, riderAnd(helmet, riderCap(18, 5, 25, 6.2, 0.65)), 'A');
+    }
+    var rows = [];
+    for (y = 0; y < RIDER_H; y++) rows.push(g[y].join(''));
+    RIDER_CACHE[key] = rows;
+    return rows;
+  }
+  function riderPalette(k) {
+    return { k: '#0b111b', h: k.helmet, H: mixHex(k.helmet, '#ffffff', 0.35), v: mixHex(k.visor, '#7fb6e8', 0.16), V: mixHex(k.visor, '#ffffff', 0.45), j: k.jacket, J: mixHex(k.jacket, '#ffffff', 0.18), d: mixHex(k.jacket, '#0b111b', 0.35), p: k.pants, P: mixHex(k.pants, '#ffffff', 0.22), q: mixHex(k.pants, '#0b111b', 0.28), a: k.accent, A: mixHex(k.accent, '#0b111b', 0.3), g: k.glove, G: mixHex(k.glove, '#ffffff', 0.25), b: k.boot, B: mixHex(k.boot, '#ffffff', 0.25) };
+  }
+  var WHEEL_CACHE = {};
+  function wheelMap(studs) {
+    var key = studs ? '1' : '0';
+    if (WHEEL_CACHE[key]) return WHEEL_CACHE[key];
+    var rows = [], C = 13;
+    for (var y = 0; y < 27; y++) {
+      var s = '';
+      for (var x = 0; x < 27; x++) {
+        var dx = x - C, dy = y - C, d = Math.sqrt(dx * dx + dy * dy), ang = Math.atan2(dy, dx), ch;
+        if (d > 12.9) { s += '.'; continue; }
+        if (d > 11.8) ch = 't';
+        else if (d > 10.6) ch = 'T';
+        else if (d > 9.4) ch = 'd';
+        else if (d > 8.4) ch = 'r';
+        else if (d > 2.6) {
+          var sp = false;
+          for (var k = 0; k < 3; k++) { var a = k * Math.PI / 3 + 0.26; if (Math.abs(Math.sin(ang - a)) * d < 0.62) sp = true; }
+          ch = sp ? 's' : 'd';
+          if (sp && d > 6.6 && d < 7.4) ch = 'r';
+        } else if (d > 1.5) ch = 'a';
+        else ch = 'h';
+        if (studs && d > 10.9 && d < 12.7) {
+          for (var st = 0; st < 10; st++) {
+            var sa = st * Math.PI / 5 + 0.1;
+            if (Math.abs(Math.atan2(Math.sin(ang - sa), Math.cos(ang - sa))) < 0.2) { ch = 'w'; break; }
+          }
+        }
+        s += ch;
+      }
+      rows.push(s);
+    }
+    WHEEL_CACHE[key] = rows;
+    return rows;
+  }
+  function wheelPalette(accent) {
+    return { t: '#24252a', T: '#444448', d: '#16191f', r: '#b6bec6', s: '#e0e6e8', a: accent, h: '#f2f4f6', w: '#e8fbff' };
+  }
+  function kitRects(k, back) {
+    var r = [], a = k.accent;
+    function box(x, y, w, h, fill) {
+      r.push([x, y, w, h, '#0b111b']);
+      r.push([x + 1, y + 1, w - 2, h - 2, fill]);
+    }
+    if (back) {
+      if (k.has('panniers') || k.has('rollbag') || k.has('rack')) {
+        box(-37, -18, 16, 10, '#243142');
+        r.push([-36, -17, 14, 2, a]);
+        r.push([-36, -15, 14, 1, '#40536a']);
+        r.push([-31, -14, 2, 5, '#0b111b']);
+        r.push([-28, -14, 5, 3, '#f5f1e6']);
+        r.push([-27, -13, 3, 1, '#131a24']);
+      }
+    } else if (k.has('rallytower')) {
+      box(17, -20, 8, 10, '#182331');
+      r.push([18, -19, 6, 2, a]);
+      r.push([19, -16, 4, 3, '#b8e1ff']);
+      r.push([21, -14, 1, 1, '#ffffff']);
+    }
+    return r;
+  }
+  function mapToSvg(rows, pal, scale, ox, oy) {
+    var s = '', y, x, w, ch, fill;
+    for (y = 0; y < rows.length; y++) {
+      var row = rows[y];
+      for (x = 0; x < row.length;) {
+        ch = row.charAt(x);
+        fill = pal[ch];
+        if (!fill) { x++; continue; }
+        w = 1;
+        while (x + w < row.length && row.charAt(x + w) === ch) w++;
+        s += '<rect x="' + (ox + x * scale) + '" y="' + (oy + y * scale) + '" width="' + (w * scale) + '" height="' + scale + '" fill="' + fill + '"/>';
+        x += w;
+      }
+    }
+    return s;
+  }
+  function mapToCanvas(g, rows, pal, scale, ox, oy) {
+    var colCache = {};
+    for (var y = 0; y < rows.length; y++) {
+      var row = rows[y];
+      for (var x = 0; x < row.length;) {
+        var ch = row.charAt(x), fill = pal[ch];
+        if (!fill) { x++; continue; }
+        var w = 1;
+        while (x + w < row.length && row.charAt(x + w) === ch) w++;
+        if (colCache[fill] == null) colCache[fill] = col(fill);
+        g.fillStyle(colCache[fill], 1);
+        g.fillRect(ox + x * scale, oy + y * scale, w * scale, scale);
+        x += w;
+      }
+    }
+  }
   var WEATHERS = {
     desert: { label: 'BLOWING DUST', kind: 'drift', color: '#f2c79a' },
     city: { label: 'CITY HAZE', kind: 'twinkle', color: '#ffd86e' },
@@ -1721,220 +1948,19 @@ window.addEventListener('error', function () {
 
   Ride.prototype.makeBikeArtTextures = function () {
     var g = this.gfx();
-    function cc(c) { return typeof c === 'string' ? col(c) : c; }
-    function plotter(cx, cy) {
-      return {
-        r: function (x, y, w, h, c, a) { g.fillStyle(cc(c), a == null ? 1 : a); g.fillRect(cx + x, cy + y, w, h); },
-        t: function (x1, y1, x2, y2, x3, y3, c, a) { g.fillStyle(cc(c), a == null ? 1 : a); g.fillTriangle(cx + x1, cy + y1, cx + x2, cy + y2, cx + x3, cy + y3); },
-        c: function (x, y, r, c, a) { g.fillStyle(cc(c), a == null ? 1 : a); g.fillCircle(cx + x, cy + y, r); },
-        e: function (x, y, w, h, c, a) { g.fillStyle(cc(c), a == null ? 1 : a); g.fillEllipse(cx + x, cy + y, w, h); },
-        q: function (x1, y1, x2, y2, x3, y3, x4, y4, c, a) {
-          g.fillStyle(cc(c), a == null ? 1 : a);
-          g.fillTriangle(cx + x1, cy + y1, cx + x2, cy + y2, cx + x3, cy + y3);
-          g.fillTriangle(cx + x1, cy + y1, cx + x3, cy + y3, cx + x4, cy + y4);
-        },
-        l: function (pts, c, w, a) {
-          g.lineStyle(w, cc(c), a == null ? 1 : a);
-          g.beginPath(); g.moveTo(cx + pts[0], cy + pts[1]);
-          for (var i = 2; i < pts.length; i += 2) g.lineTo(cx + pts[i], cy + pts[i + 1]);
-          g.strokePath();
-        }
-      };
-    }
-    var DIGITS = [0x7B, 0x0A, 0x5F, 0x5B, 0x6E, 0x7D, 0x7D, 0x0B, 0x7F, 0x7F];
-    function tinyDigit(p, x, y, n, c, px) {
-      var bits = DIGITS[n | 0] || 0;
-      for (var b = 0; b < 7; b++) {
-        if (!(bits & (1 << b))) continue;
-        if (b === 0) p.r(x, y, 5 * px, px, c);
-        else if (b === 1) p.r(x + 4 * px, y, px, 3 * px, c);
-        else if (b === 2) p.r(x + 4 * px, y + 3 * px, px, 3 * px, c);
-        else if (b === 3) p.r(x, y + 5 * px, 5 * px, px, c);
-        else if (b === 4) p.r(x, y + 3 * px, px, 3 * px, c);
-        else if (b === 5) p.r(x, y, px, 3 * px, c);
-        else if (b === 6) p.r(x, y + 3 * px, 5 * px, px, c);
-      }
-    }
-
     for (var i = 0; i < BIKES.length; i++) {
-      var bk = BIKES[i], k = bikeKit(bk), a = k.accent, helmet = k.helmet, visor = k.visor;
-
-      // Detailed per-bike wheel: chunky tire, accent rim, spokes, hub and optional ice studs.
-      var wp = plotter(13.5, 13.5);
-      wp.c(0, 0, 13.1, 0x0d1118);
-      wp.c(0, 0, 11.8, 0x202631);
-      wp.c(0, 0, 10.8, 0x171c24);
-      for (var tj = 0; tj < 8; tj++) {
-        var ta = tj * Math.PI / 4, tx = Math.cos(ta) * 11.2, ty = Math.sin(ta) * 11.2;
-        wp.c(tx, ty, 1.5, 0x2e3743);
-      }
-      wp.c(0, 0, 7.3, a);
-      wp.c(0, 0, 5.5, 0x111720);
-      for (var sj = 0; sj < 5; sj++) {
-        var sa = sj * Math.PI * 2 / 5 - 0.4;
-        wp.l([0, 0, Math.cos(sa) * 5.1, Math.sin(sa) * 5.1], 0xd6e4f0, 0.9, 0.68);
-      }
-      wp.c(0, 0, 2.2, a);
-      wp.c(0, 0, 1.0, 0x0a0e14);
-      if (k.has('studs')) {
-        for (var st = 0; st < 10; st++) {
-          var sta = st * Math.PI * 2 / 10 + 0.12;
-          wp.c(Math.cos(sta) * 12.3, Math.sin(sta) * 12.3, 1.3, 0xe8fbff);
-        }
-      }
+      var bk = BIKES[i], k = bikeKit(bk);
+      mapToCanvas(g, wheelMap(k.has('studs')), wheelPalette(k.accent), 1, 0, 0);
       g.generateTexture('wheelb' + i, 27, 27); g.clear();
-
-      // Detailed per-bike rider with gear colors and style-specific helmet/accessories.
-      var bp = plotter(0, 0);
-      if (k.has('cape')) {
-        bp.t(11, 9, -1, 18, 4, 25, a, 0.9);
-        bp.t(8, 12, 1, 20, 5, 24, 0x141a26, 0.4);
-      }
-      if (k.has('scarf')) {
-        bp.t(10, 11, 0, 14, 2, 17, a, 0.92);
-        bp.t(9, 13, 2, 19, 6, 20, a, 0.68);
-      }
-      if (k.has('backpack')) {
-        bp.r(2.5, 12, 5.5, 10, 0x222c3a);
-        bp.r(3.5, 13, 3, 2, a, 0.9);
-        bp.r(3.5, 18.5, 3, 1.5, 0x10161f);
-      }
-      bp.r(6.5, 21, 4.3, 9, k.pants);
-      bp.r(12, 21, 4.3, 9, k.pants);
-      bp.r(6.5, 24, 4.3, 2, a, 0.88);
-      bp.r(12, 24, 4.3, 2, a, 0.88);
-      bp.r(5.5, 29, 5.5, 3, k.boot);
-      bp.r(12, 29, 6, 3, k.boot);
-      bp.r(7, 30, 3.8, 0.9, a, 0.9);
-      bp.r(13.2, 30, 3.8, 0.9, a, 0.9);
-      bp.r(7.2, 12.4, 5, 5.6, k.jacket);
-      bp.r(11.4, 13, 4.8, 8.9, k.jacket);
-      bp.r(12.8, 13.6, 2.6, 7.2, a, 0.92);
-      bp.r(7.5, 12.4, 3.8, 2, a, 0.82);
-      bp.r(8.5, 16, 2.4, 2.4, 0xf5f1e6, 0.9);
-      bp.t(16, 14, 23.5, 18.5, 16, 20.5, k.jacket);
-      bp.r(16, 16.4, 2.2, 2.2, a, 0.85);
-      bp.r(21.2, 17.2, 3.1, 2.9, k.glove);
-      bp.r(10.6, 10.6, 4, 2.2, 0x111722);
-      g.fillStyle(col(helmet), 1); g.fillCircle(12.5, 6.4, 5.3);
-      g.fillStyle(col(a), 1); g.fillRect(8, 2.4, 5.5, 1.9);
-      g.fillStyle(col(visor), 1); g.fillRect(13, 4.8, 4.7, 3.1);
-      if (k.helmetType === 'mx') {
-        bp.t(13, 1.8, 22.5, 4.4, 14, 6.5, a);
-        bp.t(9.5, 8.4, 17.6, 8.1, 14.2, 12.2, helmet);
-        bp.r(10.4, 9.7, 5.6, 1.5, visor);
-      } else if (k.helmetType === 'full') {
-        bp.r(10, 8.2, 6.6, 2.8, helmet);
-        bp.r(11, 10.5, 5.2, 1.7, a, 0.86);
-        bp.r(9.7, 5.9, 1.6, 2.8, visor);
-      } else if (k.helmetType === 'open') {
-        bp.r(8.8, 5.1, 9.2, 1.3, 0x151b24);
-        bp.r(13, 4.7, 4.6, 2.4, a, 0.9);
-        bp.r(10.5, 9.6, 5.4, 2.1, k.jacket);
-      } else {
-        bp.t(6.8, 6.2, 14.2, 0.9, 18.3, 4.8, helmet);
-        bp.t(8.6, 6.5, 17.6, 8.7, 14.2, 11.8, helmet);
-        bp.r(9.8, 8.8, 5.4, 1.5, a, 0.9);
-      }
-      bp.c(10.6, 4.1, 1.2, 0xffffff, 0.25);
-      g.generateTexture('biker' + i, 24, 34); g.clear();
-
-      // Back kit layer: exhaust, luggage, racks, turbo and neon underglow.
-      var pb = plotter(64, 36);
+      mapToCanvas(g, riderMap(k.helmetType, k.has('backpack')), riderPalette(k), 1, 0, 0);
+      g.generateTexture('biker' + i, RIDER_W, RIDER_H); g.clear();
       if (k.has('neon')) {
-        pb.e(0, 22, 92, 10, a, 0.24);
-        pb.e(0, 22, 64, 5, a, 0.28);
+        g.fillStyle(col(k.accent), 0.18); g.fillEllipse(64, 58, 92, 10);
+        g.fillStyle(col(k.accent), 0.24); g.fillEllipse(64, 58, 56, 5);
       }
-      pb.l([[-5, 10.5], [-21, 13.2], [-34, 11.2]], '#232b35', 2.6);
-      pb.l([[-33, 11.2], [-46, 9.2]], '#343d49', 4.6);
-      pb.q(-48, 7.1, -31, 7.4, -29, 12.2, -46, 13.1, '#4b5562');
-      pb.r(-49, 8.1, 3.2, 3.7, a);
-      pb.r(-44, 8.4, 8, 1.1, 0xffffff, 0.18);
-      if (k.has('exhaust')) {
-        pb.l([[-4, 14], [-22, 16.8], [-36, 14.8]], '#1c232c', 2.2);
-        pb.q(-48, 12.2, -34, 12.6, -33, 16.4, -47, 16.2, '#37404c');
-        pb.r(-48.5, 13, 2.6, 2.8, a);
-      }
-      if (k.has('turbo')) {
-        pb.c(-25, 2.6, 5.2, '#2a3340');
-        pb.c(-25, 2.6, 3.1, a);
-        pb.c(-25, 2.6, 1.2, '#111720');
-        pb.l([[-25, 6.8], [-29, 11]], '#697789', 1.6);
-      }
-      if (k.has('rack')) {
-        pb.l([[-43, -14.5], [-13, -14.5]], '#374351', 2.2);
-        pb.l([[-39, -14.5], [-32, -9.5], [-20, -9.5], [-15, -14.5]], '#2a3340', 1.6);
-      }
-      if (k.has('rollbag')) {
-        pb.r(-38, -22, 26, 9, '#222b36');
-        pb.c(-38, -17.5, 4.4, '#222b36');
-        pb.c(-12, -17.5, 4.4, '#222b36');
-        pb.r(-32, -22, 2.4, 9, a, 0.92);
-        pb.r(-20, -22, 2.4, 9, a, 0.92);
-        pb.r(-29, -21.5, 16, 1.2, 0xffffff, 0.2);
-      }
-      if (k.has('panniers')) {
-        pb.q(-47, -7, -24, -8, -22, 7, -44, 9, '#1b2430');
-        pb.q(-47, -7, -24, -8, -23.6, -3, -46, -2, a, 0.78);
-        pb.r(-39, -6, 2.2, 12, '#0d131c');
-        pb.r(-42, -0.8, 5, 3.2, 0xf2f0e8, 0.86);
-      }
+      drawKitRects(g, kitRects(k, true), k.accent);
       g.generateTexture('kitBack' + i, 128, 72); g.clear();
-
-      // Front kit layer: bodywork, screens, plates, fender and lighting.
-      var pf = plotter(64, 36);
-      pf.q(-9, -8, 9, -9.2, 13, -6, -7, -4, a, 0.86);
-      pf.t(-6, -8.2, 8, -9, 2, -5.8, 0xffffff, 0.2);
-      if (k.has('winglet')) {
-        pf.q(-27, -12.2, -45, -10.2, -44, -7.2, -28, -7.4, '#222b36');
-        pf.l([[-45, -10.2], [-28, -7.4]], a, 1.5, 0.9);
-      }
-      if (k.has('fairing')) {
-        pf.q(4, -14.5, 24, -12.5, 31, -3.5, 8, 2.5, '#18222f');
-        pf.q(9, -12.8, 20, -11.5, 25, -4.4, 14, -1.2, a, 0.9);
-        pf.l([[10, -12], [24, -6]], 0xffffff, 1.2, 0.28);
-        pf.t(22, -9, 31, -3.5, 27, 2, '#0e151f');
-      }
-      if (k.has('windscreen')) {
-        pf.q(17, -22, 26.5, -28.5, 29.5, -16, 17.5, -12.5, '#bfe8ff', 0.56);
-        pf.l([[17.2, -21.8], [26.5, -28.3], [29.2, -16]], a, 1.2, 0.8);
-      }
-      if (k.has('rallytower')) {
-        pf.r(18, -31, 10.5, 18, '#18212d');
-        pf.r(19.2, -30, 8, 2, a, 0.85);
-        pf.c(23.2, -25.4, 2.4, 0xfff0b8);
-        pf.c(23.2, -19.6, 2.2, a);
-        pf.l([[16.5, -29], [12.5, -21], [14, -14]], '#2b3542', 1.7);
-      }
-      if (k.has('lightbar')) {
-        pf.c(31, -18, 3.4, 0xfff0b8, 0.22);
-        pf.c(31, -18, 1.9, 0xfff2c0);
-        pf.c(35, -14, 3.4, a, 0.22);
-        pf.c(35, -14, 1.9, a);
-      }
-      if (k.has('plate')) {
-        pf.q(26, -17.5, 36.5, -16.2, 37.5, -6, 27, -7, '#f5f1e6');
-        pf.q(26, -17.5, 36.5, -16.2, 36.7, -14, 26.2, -15.2, a, 0.96);
-        tinyDigit(pf, 28, -13, (bk.num | 0) / 10 | 0, '#131a24', 0.72);
-        tinyDigit(pf, 32.6, -13, (bk.num | 0) % 10, '#131a24', 0.72);
-      }
-      if (k.has('handguards')) {
-        pf.q(19, -12.4, 32.5, -8.3, 30.8, -4.2, 19, -8.2, '#202a36');
-        pf.l([[20, -11.8], [31.4, -8.2]], a, 1.4, 0.92);
-      }
-      if (k.has('highfender')) {
-        var arc = [], ai;
-        for (ai = -8; ai <= 0; ai++) {
-          var ang = -2.85 + ai * 0.31;
-          arc.push(27 + Math.cos(ang) * 19.5, 9 + Math.sin(ang) * 19.5);
-        }
-        pf.l(arc, '#101823', 4.2);
-        pf.l(arc, a, 1.9, 0.94);
-      }
-      pf.c(36, -4, 4.4, 0xffe6a0, 0.2);
-      pf.c(36, -4, 2.4, 0xfff5cf);
-      pf.c(-37, -4, 2.4, 0xff5345, 0.25);
-      pf.c(-37, -4, 1.4, 0xff7a5a);
+      drawKitRects(g, kitRects(k, false), k.accent);
       g.generateTexture('kitFront' + i, 128, 72); g.clear();
     }
     g.destroy();
@@ -2375,7 +2401,7 @@ window.addEventListener('error', function () {
     this.wheelF = this.add.image(27, 9, 'wheelb0');
     this.kitBack = this.add.image(0, 0, 'kitBack0');
     this.kitFront = this.add.image(0, 0, 'kitFront0');
-    this.rider = this.add.image(0, -2, 'biker0').setOrigin(0.5, 1);
+    this.rider = this.add.image(0, 8, 'biker0').setOrigin(0.5, 1);
     this.bikeC = this.add.container(0, 0, [this.wheelR, this.wheelF, this.kitBack, this.chassis, this.kitFront, this.rider]).setScale(0.86).setDepth(6);
     this.shadow = this.add.image(0, 0, 'shadow').setDepth(3).setAlpha(0.28);
     this.applyBikeSprite(BIKES[0]);
@@ -2461,7 +2487,7 @@ window.addEventListener('error', function () {
     this.sus = 0; this.susV = 0; this.crashAnim = null; this.riderFly = null;
     this.tireSaveCool = 0; this.tireSaves = 0;
     this.jumpCharge = this.jumpMax = 1; this.jumpLock = false;
-    if (this.rider) { this.rider.setPosition(0, -2); this.rider.setRotation(0); }
+    if (this.rider) { this.rider.setPosition(0, 8); this.rider.setRotation(0); }
     if (this.chassis) this.chassis.y = 0;
 
     if (this.coinGroup) {
@@ -3111,227 +3137,47 @@ window.addEventListener('error', function () {
       '</svg>';
   };
 
+  function drawKitRects(g, rects, accent) {
+    for (var i = 0; i < rects.length; i++) {
+      var r = rects[i];
+      g.fillStyle(col(r[4]), 1);
+      g.fillRect(64 + r[0], 36 + r[1], r[2], r[3]);
+    }
+  }
+
+  Ride.prototype.wheelArtSvg = function (bk, x, y) {
+    var k = bikeKit(bk);
+    return mapToSvg(wheelMap(k.has('studs')), wheelPalette(k.accent), 3, x, y);
+  };
+
   Ride.prototype.bikeKitSvgLayers = function (bk, back) {
-    var k = bikeKit(bk), a = k.accent, CX = 150.5, CY = 99, S = 3;
-    function X(x) { return (CX + S * x).toFixed(1); }
-    function Y(y) { return (CY + S * y).toFixed(1); }
-    function pstr(pts) {
-      var s = '', i;
-      for (i = 0; i < pts.length; i += 2) s += (i ? ' ' : '') + X(pts[i]) + ',' + Y(pts[i + 1]);
-      return s;
+    var k = bikeKit(bk), a = k.accent, CX = 150.5, CY = 99, S = 3, out = '';
+    if (back && k.has('neon')) {
+      out += '<ellipse cx="' + CX + '" cy="' + (CY + 22 * S) + '" rx="96" ry="11" fill="' + a + '" opacity=".16"/>';
+      out += '<ellipse cx="' + CX + '" cy="' + (CY + 22 * S) + '" rx="58" ry="5" fill="' + a + '" opacity=".24"/>';
     }
-    function poly(pts, fill, extra) { return '<polygon points="' + pstr(pts) + '" fill="' + fill + '"' + (extra || '') + '/>'; }
-    function line(pts, stroke, w, op) {
-      return '<polyline points="' + pstr(pts) + '" fill="none" stroke="' + stroke + '" stroke-width="' + (w || 3) + '" stroke-linecap="round" stroke-linejoin="round"' + (op == null ? '' : ' stroke-opacity="' + op + '"') + '/>';
+    var rects = kitRects(k, back);
+    for (var i = 0; i < rects.length; i++) {
+      var r = rects[i];
+      out += '<rect x="' + (CX + r[0] * S) + '" y="' + (CY + r[1] * S) + '" width="' + (r[2] * S) + '" height="' + (r[3] * S) + '" fill="' + r[4] + '"/>';
     }
-    function circ(x, y, r, fill, extra) { return '<circle cx="' + X(x) + '" cy="' + Y(y) + '" r="' + (r * S).toFixed(1) + '" fill="' + fill + '"' + (extra || '') + '/>'; }
-    function rect(x, y, w, h, fill, extra, rx) {
-      return '<rect x="' + X(x) + '" y="' + Y(y) + '" width="' + (w * S).toFixed(1) + '" height="' + (h * S).toFixed(1) + '"' + (rx ? ' rx="' + (rx * S).toFixed(1) + '"' : '') + ' fill="' + fill + '"' + (extra || '') + '/>';
-    }
-    var s = '';
-    if (back) {
-      if (k.has('neon')) {
-        s += '<ellipse cx="150" cy="165" rx="104" ry="12" fill="' + a + '" opacity=".15"/>';
-        s += '<ellipse cx="150" cy="163" rx="68" ry="6" fill="' + a + '" opacity=".28"/>';
-      }
-      s += line([-5, 10.5, -21, 13.2, -34, 11.2], '#202832', 8);
-      s += line([-33, 11.2, -46, 9.2], '#343d49', 14);
-      s += poly([-48, 7.1, -31, 7.4, -29, 12.2, -46, 13.1], '#4b5562');
-      s += poly([-47.8, 7.2, -32, 7.5, -31.2, 9.2, -47.2, 9.3], '#8593a6', ' opacity=".45"');
-      s += rect(-49, 8.1, 3.2, 3.7, a, '', 1);
-      if (k.has('exhaust')) {
-        s += line([-4, 14, -22, 16.8, -36, 14.8], '#1b222b', 7);
-        s += poly([-48, 12.2, -34, 12.6, -33, 16.4, -47, 16.2], '#37404c');
-        s += rect(-48.5, 13.1, 2.8, 2.8, a, '', 0.8);
-        s += circ(-46.7, 14.5, 1.1, '#0b1018');
-      }
-      if (k.has('turbo')) {
-        s += circ(-25, 2.6, 5.4, '#222b38');
-        s += circ(-25, 2.6, 4.2, '#637182');
-        s += circ(-25, 2.6, 3.0, a);
-        s += circ(-25, 2.6, 1.2, '#111720');
-        s += line([-25, 6.8, -29, 11.2], '#697789', 5);
-      }
-      if (k.has('rack')) {
-        s += line([-43, -14.5, -13, -14.5], '#374351', 7);
-        s += line([-39, -14.5, -32, -9.5, -20, -9.5, -15, -14.5], '#2a3340', 5);
-        s += line([-39, -14.5, -20, -9.5], '#4c5b6e', 3, 0.6);
-      }
-      if (k.has('rollbag')) {
-        s += rect(-38, -22, 26, 9, '#222b36', '', 4.2);
-        s += rect(-38, -22, 26, 3.2, '#354152', '', 3.2);
-        s += rect(-32, -22, 2.4, 9, a, '', 1);
-        s += rect(-20, -22, 2.4, 9, a, '', 1);
-        s += line([-26, -17.4, -14, -17.4], '#0c121a', 2.4, 0.7);
-      }
-      if (k.has('panniers')) {
-        s += poly([-47, -7, -24, -8, -22, 7, -44, 9], '#1b2430');
-        s += poly([-47, -7, -24, -8, -23.6, -3, -46, -2], a, ' opacity=".82"');
-        s += line([-39, -6, -39, 6], '#0d131c', 5);
-        s += rect(-42, -0.8, 5, 3.2, '#f2f0e8', ' opacity=".88"', 1);
-        s += line([-45, 6, -25, 4], '#ffffff', 2, 0.15);
-      }
-    } else {
-      s += poly([-9, -8, 9, -9.2, 13, -6, -7, -4], a, ' opacity=".88"');
-      s += poly([-7, -8.2, 9, -9.2, 8.4, -7.6, -6, -6.7], '#ffffff', ' opacity=".22"');
-      if (k.has('winglet')) {
-        s += poly([-27, -12.2, -46, -10.2, -45, -7.2, -28, -7.4], '#222b36');
-        s += line([-46, -10.2, -28, -7.4], a, 5, 0.92);
-        s += line([-43, -8.2, -30, -8.4], '#ffffff', 2, 0.2);
-      }
-      if (k.has('fairing')) {
-        s += poly([4, -14.5, 24, -12.5, 31, -3.5, 8, 2.5], '#18222f');
-        s += poly([9, -12.8, 20, -11.5, 25, -4.4, 14, -1.2], a, ' opacity=".9"');
-        s += line([10, -12, 24, -6], '#ffffff', 4, 0.25);
-        s += poly([22, -9, 31, -3.5, 27, 2], '#0e151f');
-        s += line([7, -12.5, 24, -10.8], '#8fa5bc', 3, 0.35);
-      }
-      if (k.has('windscreen')) {
-        s += poly([17, -22, 26.5, -28.5, 29.5, -16, 17.5, -12.5], '#bfe8ff', ' opacity=".52"');
-        s += line([17.2, -21.8, 26.5, -28.3, 29.2, -16], a, 4, 0.8);
-        s += line([19.5, -20.5, 24.5, -24], '#ffffff', 2.4, 0.45);
-      }
-      if (k.has('rallytower')) {
-        s += rect(18, -31, 10.5, 18, '#18212d', '', 1.5);
-        s += rect(19.2, -30, 8, 2.2, a, ' opacity=".9"', 1);
-        s += circ(23.2, -25.4, 4.1, 0xfff0b8, ' opacity=".2"');
-        s += circ(23.2, -25.4, 2.4, 0xfff2c0);
-        s += circ(23.2, -19.6, 3.6, a, ' opacity=".22"');
-        s += circ(23.2, -19.6, 2.1, a);
-        s += line([16.5, -29, 12.5, -21, 14, -14], '#2b3542', 4.5);
-      }
-      if (k.has('lightbar')) {
-        s += circ(31, -18, 3.4, 0xfff0b8, ' opacity=".2"');
-        s += circ(31, -18, 1.9, 0xfff2c0);
-        s += circ(35, -14, 3.4, a, ' opacity=".2"');
-        s += circ(35, -14, 1.9, a);
-        s += line([29, -14.5, 34, -11], '#263241', 3);
-      }
-      if (k.has('plate')) {
-        s += poly([26, -17.5, 36.5, -16.2, 37.5, -6, 27, -7], '#f5f1e6');
-        s += poly([26, -17.5, 36.5, -16.2, 36.7, -14, 26.2, -15.2], a);
-        s += '<text x="' + X(31.7) + '" y="' + Y(-8.3) + '" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="22" font-weight="900" fill="#131a24">' + (bk.num || '00') + '</text>';
-      }
-      if (k.has('handguards')) {
-        s += poly([19, -12.4, 32.5, -8.3, 30.8, -4.2, 19, -8.2], '#202a36');
-        s += line([20, -11.8, 31.4, -8.2], a, 4.2, 0.94);
-        s += circ(30.4, -7.4, 1.2, '#0b111b');
-      }
-      if (k.has('highfender')) {
-        var arc = [], ai;
-        for (ai = 0; ai <= 9; ai++) {
-          var ang = -2.85 + ai * 0.28;
-          arc.push(27 + Math.cos(ang) * 19.5, 9 + Math.sin(ang) * 19.5);
-        }
-        s += line(arc, '#101823', 12);
-        s += line(arc, a, 5.5, 0.95);
-        s += line(arc.slice(4, 12), '#ffffff', 1.8, 0.25);
-      }
-      s += circ(36, -4, 4.4, 0xffe6a0, ' opacity=".2"');
-      s += circ(36, -4, 2.4, 0xfff5cf);
-      s += circ(-37, -4, 2.7, 0xff5345, ' opacity=".25"');
-      s += circ(-37, -4, 1.5, 0xff7a5a);
-    }
-    return s;
+    return out;
   };
 
   Ride.prototype.bikerSvg = function (bk) {
-    var k = bikeKit(bk), a = k.accent, helmet = k.helmet, visor = k.visor, jacket = k.jacket, pants = k.pants;
-    var s = '';
-    if (k.has('cape')) {
-      s += '<path class="ba-cape" d="M27 24 C15 25 5 33 -5 45 C6 43 16 43 27 38 Z" fill="' + a + '" opacity=".9"/>';
-      s += '<path class="ba-cape2" d="M24 28 C15 31 8 37 1 45 C9 42 17 41 25 36 Z" fill="#0b1220" opacity=".3"/>';
-    }
-    if (k.has('scarf')) {
-      s += '<path class="ba-cape" d="M28 22 C18 22 8 26 0 34 C9 32 17 32 27 29 Z" fill="' + a + '" opacity=".92"/>';
-      s += '<path d="M24 27 C16 29 11 32 5 37 C12 35 19 34 25 32 Z" fill="' + a + '" opacity=".62"/>';
-    }
-    if (k.has('backpack')) {
-      s += '<path d="M18 22 C14 24 13 32 15 39 L22 40 L23 23 Z" fill="#1d2735" stroke="#0b111b" stroke-width="1.2"/>';
-      s += '<rect x="15.5" y="27" width="5" height="2.4" rx="1" fill="' + a + '"/>';
-      s += '<path d="M16.5 34 H20" stroke="#8ea1b6" stroke-width="1" opacity=".45"/>';
-    }
-    s += '<path d="M25 36 C22 41 20 47 21 53 L28 53 L29 44 L34 40 Z" fill="' + pants + '"/>' +
-      '<path d="M31 37 C31 43 32 49 34 55 L41 53 L37 43 L38 36 Z" fill="' + pants + '" opacity=".92"/>' +
-      '<path d="M21 46 L27 47 L28 52 L21 52 Z" fill="' + a + '" opacity=".88"/>' +
-      '<path d="M33 47 L39 46 L40 50 L34 51 Z" fill="' + a + '" opacity=".8"/>' +
-      '<path d="M19 52 L29 52 L32 58 L17 59 Z" fill="' + k.boot + '"/>' +
-      '<path d="M32 52 L40 51 L45 56 L42 59 L33 58 Z" fill="' + k.boot + '"/>' +
-      '<path d="M18 58 L31 58.5 M33 58.5 L43 57.5" stroke="' + a + '" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>' +
-      '<path d="M24 54 V57 M36 53 V57" stroke="#fff" stroke-width="1" opacity=".28"/>';
-    s += '<path d="M23 24 C25 20 33 19 37 23 L39 34 C36 39 29 39 24 35 Z" fill="' + jacket + '" stroke="#0a1019" stroke-width="1.2"/>' +
-      '<path d="M27 22 C31 20 35 21 37 24 L36 28 L27 27 Z" fill="' + a + '" opacity=".93"/>' +
-      '<path d="M29 28 L37 29 L38 34 L31 35 Z" fill="' + a + '" opacity=".76"/>' +
-      '<rect x="29.5" y="30" width="5.3" height="3.4" rx="1" fill="#f6f2e7" opacity=".94"/>' +
-      '<path d="M31 31.2 h2.3" stroke="#172233" stroke-width=".8"/>' +
-      '<path d="M24.5 25 C26 29 26 33 24.5 36" fill="none" stroke="#fff" stroke-width="1" opacity=".18"/>' +
-      '<path d="M20 26 C19 29 20 33 23 36 L26 34 L24 25 Z" fill="' + jacket + '" opacity=".72"/>';
-    s += '<path d="M34 24 C38 26 41 30 42 35 L38 37 C36 33 34 30 31 28 Z" fill="' + jacket + '" stroke="#0a1019" stroke-width="1"/>' +
-      '<path d="M38 35.5 L42.5 34.8 L46.2 40 L43.2 44.2 L38.5 39.5 Z" fill="' + jacket + '"/>' +
-      '<ellipse cx="40" cy="36" rx="2.4" ry="1.8" fill="' + a + '" opacity=".9" transform="rotate(20 40 36)"/>' +
-      '<path d="M42 41 C44 40 47 41 47.5 43.5 C47 46 44.5 47 42.5 45.8 Z" fill="' + k.glove + '" stroke="#070b11" stroke-width=".9"/>' +
-      '<path d="M43 42.2 L46 43.2" stroke="' + a + '" stroke-width="1" stroke-linecap="round" opacity=".85"/>' +
-      '<path d="M24 26 C23 31 25 36 29 39 L28 41 C23 38 21 33 21 27 Z" fill="#0b1220" opacity=".28"/>';
-
-    var h = '<path d="M25.5 11 C25.5 5.5 29 2 34 2 C40 2 43 6 43 12 C43 18 39 22.5 33 22.5 C28 22.5 25.5 18 25.5 11 Z" fill="' + helmet + '" stroke="#0a1019" stroke-width="1.2"/>';
-    if (k.helmetType === 'mx') {
-      h += '<path d="M29 7 L50 8.5 L43 13 L34 12 Z" fill="' + a + '" stroke="#0a1019" stroke-width=".8"/>';
-      h += '<path d="M35 10 L44 11 L43 15.5 L35 15 Z" fill="' + visor + '"/>';
-      h += '<path d="M36 11.2 L42.6 12" stroke="#ffffff" stroke-width=".8" opacity=".28"/>';
-      h += '<path d="M28 17 C32 22 39 23 44 18 L42 21 C39 25.5 31 25.5 27 21 Z" fill="' + helmet + '" stroke="#0a1019" stroke-width="1"/>';
-      h += '<path d="M26 9 C32 7 39 8 43 12" fill="none" stroke="' + a + '" stroke-width="2.4" opacity=".92"/>';
-      h += '<path d="M29 5.5 L37 4.8 M28.5 15 L33 15.5" stroke="#0a1019" stroke-width="1" opacity=".45"/>';
-    } else if (k.helmetType === 'full') {
-      h += '<path d="M26 14 C31 16 38 16 43 14 L42 20 C38 24 30 24 27 20 Z" fill="' + helmet + '" stroke="#0a1019" stroke-width="1"/>';
-      h += '<path d="M34 9 L45 10 L44 16 L34 16 Z" fill="' + visor + '"/>';
-      h += '<path d="M35 10.5 L43.5 11.4" stroke="#ffffff" stroke-width=".9" opacity=".28"/>';
-      h += '<path d="M29 18.5 C33 20 38 20 42 18" fill="none" stroke="' + a + '" stroke-width="2" opacity=".9"/>';
-      h += '<path d="M27 8 C32 5 38 5 42 9" fill="none" stroke="' + a + '" stroke-width="2.6" opacity=".94"/>';
-      h += '<path d="M27 18.8 L27 20 M42 18 L42.5 19.5" stroke="#0a1019" stroke-width=".9"/>';
-    } else if (k.helmetType === 'open') {
-      h += '<path d="M27 14 C31 18 38 18 42 15 L41 20 C37 23 30 22 27 19 Z" fill="#18212d"/>';
-      h += '<path d="M26 12 C31 13 38 13 42 12" fill="none" stroke="#0b111b" stroke-width="1.5"/>';
-      h += '<path d="M34 9.8 L44 10.6 L43.4 14.2 L34 14 Z" fill="' + a + '" stroke="#0a1019" stroke-width=".8"/>';
-      h += '<path d="M36 10.8 L42 11.4" stroke="#ffffff" stroke-width=".8" opacity=".45"/>';
-      h += '<path d="M27 8 C32 6 38 6.5 41 10" fill="none" stroke="' + a + '" stroke-width="2.2" opacity=".9"/>';
-      h += '<path d="M26.8 14.2 C30 18 37 18.5 41 15" fill="none" stroke="' + helmet + '" stroke-width="1.2" opacity=".85"/>';
-    } else {
-      h += '<path d="M28 9 C23 12 18 16 13 18 L24 20 Z" fill="' + helmet + '" stroke="#0a1019" stroke-width="1"/>';
-      h += '<path d="M33 9.5 L45 10.4 L43.8 15.6 L34 15.4 Z" fill="' + visor + '"/>';
-      h += '<path d="M34 11 L43.6 11.7" stroke="#ffffff" stroke-width=".9" opacity=".3"/>';
-      h += '<path d="M26 14 C30 17 37 17.5 42 14 L41 19.5 C37 23 30 22.5 27 19.5 Z" fill="' + helmet + '" stroke="#0a1019" stroke-width="1"/>';
-      h += '<path d="M27 8 C32 5 38 5 42 9" fill="none" stroke="' + a + '" stroke-width="2.6" opacity=".95"/>';
-      h += '<path d="M19 16.2 L25 17.8" stroke="' + a + '" stroke-width="1.5" opacity=".85"/>';
-    }
-    h += '<ellipse cx="31.5" cy="5.8" rx="3" ry="1.4" fill="#ffffff" opacity=".26" transform="rotate(-22 31.5 5.8)"/>';
-    return '<g class="sc-rider ba-rider" transform="translate(112 14) scale(1.18)"><g class="ba-rider-bob">' + s + h + '</g></g>';
+    var k = bikeKit(bk);
+    return '<g class="sc-rider ba-rider"><g class="ba-rider-bob">' +
+      mapToSvg(riderMap(k.helmetType, k.has('backpack')), riderPalette(k), 3, 108.5, 3) +
+      '</g></g>';
   };
 
   Ride.prototype.bikeRigSvg = function (bk, forShow) {
     var cls = forShow ? 'bike-art sc-bike' : 'bike-art mini-bike';
     var k = bikeKit(bk), a = k.accent;
-    function hub(offset) {
-      var cx = offset + 40.5, cy = 125.5, s = '';
-      s += '<circle class="ba-rim" cx="' + cx + '" cy="' + cy + '" r="15.5" fill="none" stroke="' + a + '" stroke-width="4.2" opacity=".92"/>';
-      s += '<circle cx="' + cx + '" cy="' + cy + '" r="6.1" fill="' + a + '" stroke="#0c121b" stroke-width="2"/>';
-      for (var i = 0; i < 5; i++) {
-        var ang = i * Math.PI * 2 / 5 - 0.4;
-        s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + Math.cos(ang) * 13.5).toFixed(1) + '" y2="' + (cy + Math.sin(ang) * 13.5).toFixed(1) + '" stroke="' + a + '" stroke-width="2.1" opacity=".5"/>';
-      }
-      s += '<circle cx="' + cx + '" cy="' + cy + '" r="2.4" fill="#0c121b"/>';
-      if (k.has('studs')) {
-        for (var j = 0; j < 10; j++) {
-          var ta = j * Math.PI * 2 / 10 + 0.1;
-          var sx = cx + Math.cos(ta) * 37.2, sy = cy + Math.sin(ta) * 37.2;
-          s += '<circle cx="' + sx.toFixed(1) + '" cy="' + sy.toFixed(1) + '" r="2.3" fill="#e8fbff" opacity=".92"/>';
-        }
-      }
-      return s;
-    }
     return '<svg class="' + cls + '" viewBox="0 0 300 190" preserveAspectRatio="xMidYMid meet" aria-hidden="true" style="--hue:' + (bk.hue || 0) + 'deg;--accent:' + a + '">' +
       '<ellipse class="ba-shadow" cx="150" cy="171" rx="98" ry="8" fill="#000"/>' +
-      '<g class="sc-wheel ba-wheel sc-rear"><image href="' + A.wheel + '" x="29" y="85" width="81" height="81"/>' + hub(29) + '</g>' +
-      '<g class="sc-wheel ba-wheel sc-front"><image href="' + A.wheel + '" x="191" y="85" width="81" height="81"/>' + hub(191) + '</g>' +
+      '<g class="sc-wheel ba-wheel sc-rear">' + this.wheelArtSvg(bk, 29, 85) + '</g>' +
+      '<g class="sc-wheel ba-wheel sc-front">' + this.wheelArtSvg(bk, 191, 85) + '</g>' +
       '<g class="ba-kit-back">' + this.bikeKitSvgLayers(bk, true) + '</g>' +
       '<image class="sc-chassis ba-chassis" href="' + A.chassis[bk.chassis] + '" x="35" y="45" width="231" height="108"/>' +
       '<g class="ba-kit-front">' + this.bikeKitSvgLayers(bk, false) + '</g>' +
@@ -4189,7 +4035,7 @@ window.addEventListener('error', function () {
     this.jumpCharge = this.jumpMax = 1; this.jumpLock = false;
     this.sus = 0; this.susV = 0; this.crashAnim = null; this.riderFly = null;
     this.tireSaveCool = 0; this.tireSaves = 0;
-    if (this.rider) { this.rider.setPosition(0, -2); this.rider.setRotation(0); }
+    if (this.rider) { this.rider.setPosition(0, 8); this.rider.setRotation(0); }
     if (this.chassis) this.chassis.y = 0;
     this.clearInput();
     this.turboCharge = Math.max(this.turboCharge, 0.3);
@@ -4567,7 +4413,7 @@ window.addEventListener('error', function () {
     if (this.stunts) this.stunts.reset();
     this.sus = 0; this.susV = 0; this.crashAnim = null; this.riderFly = null;
     this.tireSaveCool = 0; this.tireSaves = 0;
-    if (this.rider) { this.rider.setPosition(0, -2); this.rider.setRotation(0); }
+    if (this.rider) { this.rider.setPosition(0, 8); this.rider.setRotation(0); }
     if (this.chassis) this.chassis.y = 0;
     this.clearInput();
     this.state = 'ride';
@@ -4720,10 +4566,10 @@ window.addEventListener('error', function () {
     this.wheelF.setRotation(b.rollVis);
     var flyActive = crashing && this.riderFly && this.riderFly.active;
     if (!flyActive) {
-      var rx = 0, ry = -2 + (b.grounded ? 0 : 2.4) + sus * 6.2;
+      var rx = 0, ry = 8 + (b.grounded ? 0 : 2.4) + sus * 6.2;
       var rr = lean * 0.075 + (b.grounded ? 0 : -0.055);
       if (sn) {
-        if (sn.superman) { rx = 9; ry = -7 + Math.sin(t * 0.02) * 1.2; rr = 1.22; }
+        if (sn.superman) { rx = 9; ry = 3 + Math.sin(t * 0.02) * 1.2; rr = 1.22; }
         else if (sn.whip) { rx = 2; ry -= 1.2; rr += 0.18 + Math.sin(t * 0.030) * 0.20; }
         else if (sn.wheelie) { rx = -1.5; ry += 1.4; rr -= 0.16; }
         else if (sn.endo) { rx = 2; ry -= 0.5; rr += 0.18; }

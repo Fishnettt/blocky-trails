@@ -56,10 +56,10 @@
   .boost-tag.magnet{color:#8fd8ff;border-color:rgba(120,200,255,.55);}
   .boost-tag.air{color:#ffc48f;border-color:rgba(255,170,110,.55);}
   .boost-tag.used{opacity:.55;}
-  .trick-tag{margin-top:2px;align-self:flex-start;padding:2px 8px;border-radius:99px;background:rgba(20,14,8,.62);border:1px solid rgba(255,210,74,.62);color:#ffe27a;font-size:clamp(8px,1.75vw,10px);letter-spacing:1.2px;line-height:1.4;white-space:nowrap;text-shadow:none;}
-  .trick-tag.super{color:#9fe6ff;border-color:rgba(130,215,255,.72);background:rgba(8,20,32,.68);}
-  .trick-tag.whip{color:#ffb9ef;border-color:rgba(255,140,220,.7);background:rgba(28,10,28,.66);}
-  .trick-tag.endo{color:#ffd0a0;border-color:rgba(255,165,100,.7);background:rgba(28,16,8,.66);}
+  .trick-tag{margin-top:3px;align-self:flex-start;color:#ffe27a;font-size:clamp(9px,1.9vw,11px);letter-spacing:1.4px;line-height:1.3;white-space:nowrap;text-shadow:1px 1px 0 rgba(0,0,0,.55);}
+  .trick-tag.super{color:#9fe6ff;}
+  .trick-tag.whip{color:#ffb9ef;}
+  .trick-tag.endo{color:#ffd0a0;}
   .hud-right{display:flex;align-items:center;gap:7px;flex:0 0 auto;}
   #coins{display:flex;align-items:center;font-size:clamp(14px,3.2vw,21px);color:#ffd24a;text-shadow:2px 2px 0 rgba(0,0,0,.55);white-space:nowrap;
     padding:7px 11px;border-radius:99px;background:linear-gradient(180deg,rgba(8,15,26,.68),rgba(8,15,26,.4));border:1px solid rgba(255,210,74,.28);box-shadow:0 4px 14px rgba(0,0,0,.16);}
@@ -459,7 +459,7 @@
 
 <div id="hud">
   <div class="hud-top">
-    <div class="hud-left"><div id="dist">0 m</div><div id="best">BEST 0 m</div><div id="boostTag" class="boost-tag hidden"></div><div id="trickTag" class="trick-tag hidden"></div></div>
+    <div class="hud-left"><div id="dist">0 m</div><div id="best">BEST 0 m</div><div id="trickTag" class="trick-tag hidden"></div></div>
     <div class="hud-right">
       <div id="coins">&#9679; 0</div>
       <button id="muteBtn" class="hud-btn" aria-label="Mute sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8c2 2 2 6 0 8M19 5c4 4 4 10 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -475,7 +475,6 @@
   <button id="turboBtn" class="empty" aria-label="Turbo"><span>TURBO</span><i><b id="turboFill"></b></i></button>
   <div id="jumpMeter" class="jump-meter" aria-label="Jump charge"><span>JUMP</span><i><b id="jumpFill"></b></i></div>
 </div>
-<div id="tapHint" class="tap-hint" style="display:none">TAP = JUMP &#183; HOLD = HEIGHT<br>AIR: JUMP = SUPERMAN &#183; GAS+BRAKE = WHIP<br>GROUND: GAS+BRAKE = WHEELIE &#183; BRAKE = ENDO</div>
 
 <div id="menu" class="overlay">
   <div class="menu-top">
@@ -555,7 +554,6 @@
     <div class="sc-info">
       <div class="sc-head"><div id="showcaseName">TRAIL</div><div id="showcaseBadge" class="sc-badge" style="display:none"></div></div>
       <div id="showcaseStats" class="sc-stats"></div>
-      <div id="showcaseNote" class="sc-note"></div>
     </div>
     <div class="sc-actions">
       <button id="garageAction">EQUIPPED</button>
@@ -568,10 +566,9 @@
 <div id="preRun" class="overlay hidden">
   <div class="pre-card">
     <div class="pre-head">
-      <div><div class="pre-kicker">NEXT RUN</div><div class="pre-title">PRE-RUN SETUP</div></div>
+      <div><div class="pre-title">BOOSTERS</div></div>
       <div class="g-coins">&#9679; <span id="preRunCoins">0</span></div>
     </div>
-    <div class="pre-note">Pick one booster for this run. Watch a quick ad or pay coins. Boosters are used up when the run starts.</div>
     <div id="preRunList" class="pre-list"></div>
     <div class="pre-actions">
       <button id="preRunBack">BACK</button>
@@ -811,9 +808,11 @@ window.addEventListener('error', function () {
     this.gaps = [];
     this.hazards = [];
     this.features = [];
+    this.rings = [];
     this.coins = [];
     this.decor = [];
     this.gateX = this.length - 340;
+    this.lastKickAt = -9999;
     this.deathY = this.base + 1100;
     this.build();
   }
@@ -824,11 +823,48 @@ window.addEventListener('error', function () {
       30 * Math.sin(x * 0.0042 + this.phase2);
   };
 
-  Stage.prototype.addRamp = function (cx, up, h, down) {
-    this.features.push({ t: 'ramp', cx: cx, up: up, down: down || 0, h: h });
+  Stage.prototype.addRamp = function (cx, up, h, down, wood) {
+    this.features.push({ t: 'ramp', cx: cx, up: up, down: down || 0, h: h, wood: !!wood });
   };
-  Stage.prototype.addLand = function (x, w, h) {
-    this.features.push({ t: 'land', x: x, w: w, h: h });
+  Stage.prototype.addLand = function (x, w, h, wood) {
+    this.features.push({ t: 'land', x: x, w: w, h: h, wood: !!wood });
+  };
+  Stage.prototype.addKick = function (x, w, h) {
+    this.features.push({ t: 'kick', x: x, w: w, h: h, wood: true });
+    this.lastKickAt = x + w;
+    var lip = x + w, top = this.baseY(lip) - h - 18;
+    var set = Math.round(lip);
+    var spots = [[90, 0.72], [262, 1.82], [414, 1.74]];
+    for (var i = 0; i < spots.length; i++) {
+      this.rings.push({ x: lip + spots[i][0], y: top - h * spots[i][1], r: 26, set: set, taken: false });
+    }
+  };
+  Stage.prototype.addGapJump = function (x, rng, small) {
+    var amp = (small ? 80 + rng() * 55 : 90 + rng() * 50);
+    var up = amp * (small ? 2.0 : 2.2) + 80;
+    var crest = x + up;
+    var gapW = 125 + rng() * 85;
+    var wood = rng() < 0.68;
+    this.addRamp(crest, up, amp, 6, wood);
+    var a = crest + 2, b = a + gapW;
+    this.gaps.push({ a: a, b: b });
+    var landX = b, landW = 230 + rng() * 100;
+    this.addLand(landX, landW, amp * (small ? 0.35 : 0.4), wood && rng() < 0.62);
+    return { a: a, b: b, end: landX + landW + 210 + rng() * 100 };
+  };
+
+  Stage.prototype.addCoinArc = function (x, span, h, arc, n) {
+    n = n || 5;
+    for (var i = 0; i < n; i++) {
+      var t = (i + 0.7) / (n + 0.4);
+      var px = x + span * t, gy = this.groundY(px);
+      if (gy === null) continue;
+      this.coins.push({
+        x: px,
+        y: gy - 23 - h * (1 - t) - arc * Math.sin(t * Math.PI),
+        taken: false
+      });
+    }
   };
   Stage.prototype.addHill = function (cx, w, h) {
     this.features.push({ t: 'hill', cx: cx, w: w, h: h });
@@ -883,6 +919,12 @@ window.addEventListener('error', function () {
       var gp = this.gaps[g];
       if (x + w > gp.a - 700 && x < gp.b + 430) return false;
     }
+    for (var f = 0; f < this.features.length; f++) {
+      var ft = this.features[f];
+      if (ft.t === 'kick' && x + w > ft.x - 120 && x < ft.x + ft.w + 680) return false;
+      if (ft.t === 'ramp' && x + w > ft.cx - ft.up - 80 && x < ft.cx + (ft.down || 0) + 360) return false;
+      if (ft.t === 'land' && x + w > ft.x - 140 && x < ft.x + ft.w + 180) return false;
+    }
     for (var h = 0; h < this.hazards.length; h++) {
       var hz = this.hazards[h];
       if (x < hz.b + 92 && x + w > hz.a - 92) return false;
@@ -913,6 +955,21 @@ window.addEventListener('error', function () {
     return false;
   };
 
+  Stage.prototype.checkpointSafe = function (x) {
+    if (x < 260 || this.groundY(x) === null || this.hitHazard(x)) return false;
+    for (var g = 0; g < this.gaps.length; g++) {
+      var gp = this.gaps[g];
+      if (x > gp.a - 580 && x < gp.b + 140) return false;
+    }
+    for (var f = 0; f < this.features.length; f++) {
+      var ft = this.features[f];
+      if (ft.t === 'kick' && x > ft.x - 50 && x < ft.x + ft.w + 60) return false;
+      if (ft.t === 'ramp' && x > ft.cx - ft.up - 60 && x < ft.cx + (ft.down || 0) + 60) return false;
+      if (ft.t === 'land' && x > ft.x - 50 && x < ft.x + ft.w + 60) return false;
+    }
+    return true;
+  };
+
   Stage.prototype.featureY = function (f, x) {
     if (f.t === 'ramp') {
       if (x >= f.cx - f.up && x < f.cx) {
@@ -926,6 +983,13 @@ window.addEventListener('error', function () {
     if (f.t === 'land') {
       if (x >= f.x && x <= f.x + f.w) {
         return -f.h * (1 - smoothstep((x - f.x) / f.w));
+      }
+      return 0;
+    }
+    if (f.t === 'kick') {
+      if (x >= f.x && x < f.x + f.w) {
+        var kt = (x - f.x) / f.w;
+        return -f.h * kt * kt;
       }
       return 0;
     }
@@ -953,33 +1017,43 @@ window.addEventListener('error', function () {
 
   Stage.prototype.build = function () {
     var rng = this.rng;
-    var x = 620;
+    var x = 840;
     this.addHazard(372, 44, 'spikes');
+    x = this.addGapJump(x, rng, false).end;
     while (x < this.length - 820) {
       var hr = rng();
       if (x > 1050 && hr < 0.58) {
         x = this.stampHazards(x + 16, rng) + 92 + rng() * 74;
       }
       var r = x <= 620 ? 0 : rng();
+      if (x > 1500 && x - this.lastKickAt > 2400) r = 0.56;
       if (r < 0.30) {
         var amp = 90 + rng() * 50;
         var up = amp * 2.2 + 80;
         var crest = x + up;
         var gapW = 130 + rng() * 80;
-        this.addRamp(crest, up, amp, 6);
+        var woodGap = rng() < 0.68;
+        this.addRamp(crest, up, amp, 6, woodGap);
         this.gaps.push({ a: crest + 2, b: crest + 2 + gapW });
         var landX = crest + 2 + gapW;
         var landW = 240 + rng() * 90;
-        this.addLand(landX, landW, amp * 0.4);
+        this.addLand(landX, landW, amp * 0.4, woodGap && rng() < 0.62);
         x = landX + landW + 260 + rng() * 100;
-      } else if (r < 0.54) {
+      } else if (r < 0.52) {
         var amp2 = 110 + rng() * 70;
         var up2 = amp2 * 1.9 + 90;
         var drop = amp2 * 1.6 + 80;
         var crest2 = x + up2;
-        this.addRamp(crest2, up2, amp2, drop);
+        this.addRamp(crest2, up2, amp2, drop, rng() < 0.58);
         x = crest2 + drop + 240 + rng() * 100;
-      } else if (r < 0.67) {
+      } else if (r < 0.66) {
+        var kickW = 150 + rng() * 44;
+        var kickH = 54 + rng() * 28;
+        var kickX = x + 120 + rng() * 48;
+        this.addKick(kickX, kickW, kickH);
+        this.addCoinArc(kickX + kickW, 430 + kickH * 2.2, kickH, 120 + kickH * 0.9);
+        x = kickX + kickW + 740 + rng() * 120;
+      } else if (r < 0.75) {
         var amp3 = 60 + rng() * 70;
         var hw = amp3 * 3.6 + 140;
         var hillC = x + hw;
@@ -1011,7 +1085,7 @@ window.addEventListener('error', function () {
     }
 
     this.clearHazardsBeforeGaps();
-    this.addSafeHazards(500, this.gateX - 140, 5 + Math.floor((this.length - 6200) / 700));
+    this.addSafeHazards(660, this.gateX - 140, 5 + Math.floor((this.length - 6200) / 700));
 
     var cx;
     for (cx = 420; cx < this.gateX - 120; cx += 110 + this.rng() * 50) {
@@ -1087,11 +1161,13 @@ window.addEventListener('error', function () {
     this.phase = this.rng() * Math.PI * 2;
     this.phase2 = this.rng() * Math.PI * 2;
     this.base = 560;
-    this.gaps = []; this.hazards = []; this.features = []; this.coins = []; this.decor = [];
+    this.gaps = []; this.hazards = []; this.features = []; this.rings = []; this.coins = []; this.decor = [];
     this.gateX = Infinity;
+    this.lastKickAt = -9999;
     this.deathY = this.base + 1100;
-    this.genX = 520;
+    this.genX = 920;
     this.addHazard(372, 44);
+    this.forceGap = true;
     this.length = this.genX;
     this.ensure(3600);
   }
@@ -1106,28 +1182,30 @@ window.addEventListener('error', function () {
     if (start > 1200 && hrz < 0.58) {
       x = this.stampHazards(x + 10, rng) + 90 + rng() * 72;
     }
-    var r = start <= 520 ? 0 : rng();
+    var forceKick = !this.forceGap && start > 1000 && start - this.lastKickAt > 2200;
+    var r = (start <= 520 || this.forceGap) ? 0 : rng();
+    this.forceGap = false;
+    if (forceKick) r = 0.57;
     var gapInfo = null;
     if (r < 0.28) {
-      var amp = 80 + rng() * 55;
-      var up = amp * 2.0 + 80;
-      var crest = x + up;
-      var gapW = 125 + rng() * 85;
-      this.addRamp(crest, up, amp, 6);
-      var a = crest + 2, b = a + gapW;
-      this.gaps.push({ a: a, b: b });
-      var landX = b, landW = 230 + rng() * 100;
-      this.addLand(landX, landW, amp * 0.35);
-      gapInfo = { a: a, b: b };
-      x = landX + landW + 200 + rng() * 100;
-    } else if (r < 0.52) {
+      var gj = this.addGapJump(x, rng, true);
+      gapInfo = { a: gj.a, b: gj.b };
+      x = gj.end;
+    } else if (r < 0.50) {
       var amp2 = 95 + rng() * 60;
       var up2 = amp2 * 1.9 + 90;
       var drop = amp2 * 1.5 + 80;
       var crest2 = x + up2;
-      this.addRamp(crest2, up2, amp2, drop);
+      this.addRamp(crest2, up2, amp2, drop, rng() < 0.56);
       x = crest2 + drop + 220 + rng() * 100;
-    } else if (r < 0.66) {
+    } else if (r < 0.64) {
+      var kickW = 132 + rng() * 42;
+      var kickH = 58 + rng() * 34;
+      var kickX = x + 96 + rng() * 38;
+      this.addKick(kickX, kickW, kickH);
+      this.addCoinArc(kickX + kickW, 430 + kickH * 2.2, kickH, 120 + kickH * 0.9);
+      x = kickX + kickW + 455 + rng() * 120;
+    } else if (r < 0.74) {
       var amp3 = 55 + rng() * 65;
       var hw = amp3 * 3.4 + 140;
       var hillC = x + hw;
@@ -1319,12 +1397,16 @@ window.addEventListener('error', function () {
       gy = stage.groundY(wx);
       if (gy === null) continue;
       gap = gy - (wy + C.R);
-      // A wheel that was airborne and is now below the far lip must not be
-      // lifted up by the bump stop. It struck the bank from inside the pit and falls.
+      // A wheel that was over open air and is now below a bank lip struck the
+      // bank from inside the pit: it falls instead of being lifted up to the lip.
+      // A wheel climbing a steep ramp was above solid ground last step, so the
+      // rising deck under it is a normal bump, not a fall.
       var preRel = rotate(w.x, w.y, preTheta);
+      var preWx = preX + preRel.x;
       var preWy = preY + preRel.y;
+      var preGy = stage.groundY(preWx);
       var prevContact = k === 0 ? prevContactF : prevContactR;
-      if (!prevContact && preWy + C.R > gy + 1) { b.fell = true; continue; }
+      if (!prevContact && preGy === null && preWy + C.R > gy + 1) { b.fell = true; continue; }
       if (stage.hitHazard(wx) && gap < 13) b.hitHazard = true;
       if (gap > C.CONTACT_SLOP) continue;
       b.grounded = true;
@@ -2281,6 +2363,141 @@ window.addEventListener('error', function () {
     g.fillStyle(0xffb347, 0.9); g.fillCircle(hz.a - 1, y - 1, 1.2); g.fillCircle(hz.b + 1, y - 1, 1.2);
   };
 
+  Ride.prototype.drawRings = function (g, left, right, now) {
+    var rs = this.stage.rings;
+    if (!rs || !rs.length) return;
+    for (var i = this.pruneRing; i < rs.length; i++) {
+      var r = rs[i];
+      if (r.x + 80 < left) { this.pruneRing = i + 1; continue; }
+      if (r.x - 80 > right) break;
+      if (r.taken) continue;
+      var wob = Math.sin(now * 0.004 + r.x * 0.03);
+      var x = r.x, y = r.y + wob * 3.5, rr = r.r + wob * 1.2;
+      g.fillStyle(0xffd24a, 0.07); g.fillCircle(x, y, rr + 10);
+      g.lineStyle(9, 0x24140c, 0.40); g.strokeCircle(x, y + 2, rr + 2);
+      g.lineStyle(6, 0x1f130d, 1); g.strokeCircle(x, y, rr);
+      g.lineStyle(3.5, 0xffc83a, 1); g.strokeCircle(x, y, rr);
+      g.lineStyle(2, 0xfff3b8, 0.98);
+      g.beginPath(); g.arc(x, y, rr - 2.2, -2.42, -1.05); g.strokePath();
+      g.lineStyle(1.5, 0xfff3b8, 0.62);
+      g.beginPath(); g.arc(x, y, rr - 2.2, 0.56, 1.35); g.strokePath();
+      g.fillStyle(0xfff8d8, 0.95);
+      for (var k = 0; k < 4; k++) {
+        var a = now * 0.0014 + k * Math.PI / 2 + r.x;
+        g.fillCircle(x + Math.cos(a) * (rr - 1), y + Math.sin(a) * (rr - 1), 1.8);
+      }
+    }
+  };
+
+  Ride.prototype.drawWoodFeatures = function (g, left, right) {
+    var st = this.stage, fs = st.features;
+    if (!fs || !fs.length) return;
+    var WOOD_D = 0x34201a, WOOD_M = 0x8a4e27, WOOD_H = 0xd8944a, WOOD_L = 0xf0bb6a;
+    for (var fi = 0; fi < fs.length; fi++) {
+      var f = fs[fi];
+      if (!f.wood) continue;
+      var x0, x1, isKick = f.t === 'kick', isLand = f.t === 'land';
+      if (f.t === 'ramp') { x0 = f.cx - f.up; x1 = f.cx + (f.down > 0 ? Math.min(f.down, 30) : 0); }
+      else if (isLand) { x0 = f.x; x1 = f.x + f.w; }
+      else if (isKick) { x0 = f.x; x1 = f.x + f.w; }
+      else continue;
+      if (x1 < left - 60 || x0 > right + 60) continue;
+
+      var baseAt = function (x) {
+        return (typeof st.baseY === 'function' ? st.baseY(x) : 620) + 26;
+      };
+      var legs = [], lx, ly, lby;
+      for (lx = Math.max(x0, left - 40); lx <= Math.min(x1, right + 40); lx += 34) {
+        ly = st.groundY(lx); if (ly === null) continue;
+        legs.push({ x: lx, top: ly, base: baseAt(lx) });
+      }
+      // Support trestle: posts, cross braces and a low runner.
+      var gi;
+      for (gi = 0; gi < legs.length; gi++) {
+        var leg = legs[gi], lh = leg.base - leg.top;
+        if (lh > 7) {
+          g.fillStyle(WOOD_D, 0.94);
+          g.fillRect(leg.x - 3, leg.top + 3, 6, lh);
+          g.fillStyle(WOOD_M, 0.95);
+          g.fillRect(leg.x - 2, leg.top + 4, 3, Math.max(0, lh - 2));
+          g.fillStyle(WOOD_L, 0.5);
+          g.fillRect(leg.x - 2, leg.top + 4, 1, Math.max(0, lh - 2));
+        }
+        if (gi > 0) {
+          var pv = legs[gi - 1];
+          g.lineStyle(3, WOOD_D, 0.88);
+          g.beginPath();
+          g.moveTo(pv.x, pv.base - 4); g.lineTo(leg.x, Math.max(leg.top + 5, leg.base - (leg.base - leg.top) * 0.78));
+          g.moveTo(pv.x, Math.max(pv.top + 5, pv.base - (pv.base - pv.top) * 0.78)); g.lineTo(leg.x, leg.base - 4);
+          g.strokePath();
+          g.lineStyle(1.5, WOOD_M, 0.9);
+          g.beginPath();
+          g.moveTo(pv.x + 1, pv.base - 5); g.lineTo(leg.x + 1, Math.max(leg.top + 6, leg.base - (leg.base - leg.top) * 0.78));
+          g.strokePath();
+          if (pv.base - pv.top > 12) {
+            g.lineStyle(3, WOOD_D, 0.92);
+            g.beginPath(); g.moveTo(pv.x - 6, pv.base - 2); g.lineTo(leg.x + 6, leg.base - 2); g.strokePath();
+          }
+        }
+      }
+      // Boarded deck, drawn as one thick ribbon along the ride surface.
+      var pts = [], x;
+      for (x = Math.max(x0, left - 40); x <= Math.min(x1, right + 40); x += 4) {
+        var gy = st.groundY(x); if (gy !== null) pts.push({ x: x, y: gy });
+      }
+      if (pts.length < 2) continue;
+      var pathOnce = function (dy) {
+        g.beginPath(); g.moveTo(pts[0].x, pts[0].y + dy);
+        for (var pi = 1; pi < pts.length; pi++) g.lineTo(pts[pi].x, pts[pi].y + dy);
+        g.strokePath();
+      };
+      g.lineStyle(13, WOOD_D, 1); pathOnce(0);
+      g.lineStyle(9, WOOD_M, 1); pathOnce(-0.5);
+      g.lineStyle(2, WOOD_L, 0.9); pathOnce(-3.4);
+      var lastSeam = x0 - 14;
+      for (var px = Math.max(x0 + 4, Math.floor(left / 14) * 14); px <= Math.min(x1 - 3, right + 40); px += 14) {
+        var sy = st.groundY(px); if (sy === null || px <= lastSeam) continue;
+        lastSeam = px;
+        g.lineStyle(2, WOOD_D, 0.88);
+        g.beginPath(); g.moveTo(px, sy - 4); g.lineTo(px - 2, sy + 4); g.strokePath();
+        g.fillStyle(WOOD_L, 0.9); g.fillCircle(px - 0.5, sy - 1.3, 1);
+      }
+      if (isKick) {
+        // Painted lip, chevrons and a marker flag make the launch edge readable.
+        var lipX = x1 - 5, lipY = st.groundY(lipX);
+        if (lipY !== null) {
+          g.lineStyle(4, 0xffd24a, 0.95);
+          for (var ex = x1 - 18; ex < x1 - 1; ex += 4) {
+            var ey0 = st.groundY(ex), ey1 = st.groundY(ex + 4);
+            if (ey0 === null || ey1 === null) continue;
+            g.beginPath(); g.moveTo(ex, ey0 - 2); g.lineTo(ex + 4, ey1 - 2); g.strokePath();
+          }
+          g.lineStyle(3, 0x24140f, 1);
+          g.beginPath(); g.moveTo(lipX + 3, lipY + 2); g.lineTo(lipX + 3, lipY - 42); g.strokePath();
+          g.fillStyle(0xffd24a, 1);
+          g.fillTriangle(lipX + 3, lipY - 42, lipX + 25, lipY - 35, lipX + 3, lipY - 27);
+          g.fillStyle(0x24140f, 1);
+          g.fillTriangle(lipX + 9, lipY - 38, lipX + 19, lipY - 35, lipX + 9, lipY - 31);
+        }
+        // Three warm chevrons across the middle of the wooden kicker.
+        for (var ci = 0; ci < 3; ci++) {
+          var cxp = x0 + (x1 - x0) * (0.32 + ci * 0.14);
+          var cyp = st.groundY(cxp); if (cyp === null) continue;
+          g.lineStyle(3, 0xffd24a, 0.78 - ci * 0.13);
+          g.beginPath();
+          g.moveTo(cxp - 5, cyp - 3); g.lineTo(cxp + 2, cyp - 7); g.lineTo(cxp + 4, cyp - 1);
+          g.strokePath();
+        }
+      } else if (isLand) {
+        var markX = x0 + 16, markY = st.groundY(markX);
+        if (markY !== null) {
+          g.lineStyle(4, 0xffd24a, 0.9);
+          g.beginPath(); g.moveTo(markX, markY - 2); g.lineTo(markX + 22, st.groundY(markX + 22) - 2); g.strokePath();
+        }
+      }
+    }
+  };
+
   Ride.prototype.drawGround = function () {
     var g = this.groundG, cam = this.cameras.main, th = this.stage.theme;
     var left = cam.scrollX - 80, right = cam.scrollX + cam.width + 80;
@@ -2323,6 +2540,8 @@ window.addEventListener('error', function () {
     }
     flush();
 
+    this.drawWoodFeatures(g, left, right);
+
     if (this.stage.hazards) {
       var hazardNow = this.time && this.time.now ? this.time.now : 0;
       for (var hi = 0; hi < this.stage.hazards.length; hi++) {
@@ -2333,6 +2552,8 @@ window.addEventListener('error', function () {
         this.drawHazard(g, hz, hgy, hazardNow);
       }
     }
+
+    this.drawRings(g, left, right, this.time && this.time.now ? this.time.now : 0);
 
     if (th.key === 'city') {
       g.fillStyle(0x22344f, 0.55);
@@ -2358,7 +2579,7 @@ window.addEventListener('error', function () {
     this.state = 'menu';
     this.acc = 0; this.airRot = 0; this.prevAir = 0; this.landGrace = null; this.flips = 0;
     this.maxX = 120; this.checkpoint = 120; this.runCoins = 0; this.coinPickups = 0;
-    this.milestoneIdx = 0; this.beatBest = false; this.revived = false;
+    this.milestoneIdx = 0; this.beatBest = false; this.revived = false; this.pruneRing = 0;
     this.ptrs = new Map(); this.pointerGas = false; this.pointerBrake = false;
     this.keyGas = false; this.keyBrake = false; this.keyJump = false;
     this.padGas = false; this.padBrake = false; this.padJump = false; this.padTurbo = false;
@@ -2395,6 +2616,11 @@ window.addEventListener('error', function () {
     }, 750);
   };
 
+  Ride.prototype.resetRiderPose = function () {
+    if (this.riderPivot) { this.riderPivot.setPosition(0, 0); this.riderPivot.setRotation(0); }
+    this.resetRiderPose();
+  };
+
   Ride.prototype.makeBikeSprite = function () {
     this.chassis = this.add.image(0, 0, 'chassis0');
     this.wheelR = this.add.image(-27, 9, 'wheelb0');
@@ -2402,7 +2628,8 @@ window.addEventListener('error', function () {
     this.kitBack = this.add.image(0, 0, 'kitBack0');
     this.kitFront = this.add.image(0, 0, 'kitFront0');
     this.rider = this.add.image(0, 8, 'biker0').setOrigin(0.5, 1);
-    this.bikeC = this.add.container(0, 0, [this.wheelR, this.wheelF, this.kitBack, this.chassis, this.kitFront, this.rider]).setScale(0.86).setDepth(6);
+    this.riderPivot = this.add.container(0, 0, [this.rider]);
+    this.bikeC = this.add.container(0, 0, [this.wheelR, this.wheelF, this.kitBack, this.chassis, this.kitFront, this.riderPivot]).setScale(0.86).setDepth(6);
     this.shadow = this.add.image(0, 0, 'shadow').setDepth(3).setAlpha(0.28);
     this.applyBikeSprite(BIKES[0]);
   };
@@ -2432,8 +2659,8 @@ window.addEventListener('error', function () {
       power: bk.accel * (1 + 0.12 * eng) * (airBoost ? 1.08 : 1),
       top: bk.speed * (1 + 0.07 * eng),
       jump: bk.jump * (1 + 0.07 * susp) * (airBoost ? 1.08 : 1),
-      jumpCost: 0.34 / (1 + 0.14 * susp),
-      jumpRegen: (0.17 + 0.025 * susp) * (airBoost ? 1.35 : 1),
+      jumpCost: 0.30 / (1 + 0.14 * susp),
+      jumpRegen: (0.25 + 0.035 * susp) * (airBoost ? 1.35 : 1),
       jumpGain: 1 + 0.08 * susp,
       grip: 1 + 0.10 * tires,
       air: (1 + 0.22 * tires) * (airBoost ? 1.35 : 1),
@@ -2474,7 +2701,7 @@ window.addEventListener('error', function () {
     this.padJump = false; this.keyJump = false;
     this.padTurbo = false; this.keyTurbo = false;
     this._ht = -1; this._htc = '';
-    this.runCoins = 0; this.coinPickups = 0; this.checkpoint = 120; this.maxX = 120;
+    this.runCoins = 0; this.coinPickups = 0; this.checkpoint = 120; this.maxX = 120; this.pruneRing = 0;
     this.milestoneIdx = 0; this.beatBest = false; this.revived = false;
     this.flips = 0; this.airRot = 0; this.prevAir = 0; this.landGrace = null; this.crashT = 0; this.acc = 0;
     if (this.stunts) this.stunts.reset();
@@ -2487,7 +2714,7 @@ window.addEventListener('error', function () {
     this.sus = 0; this.susV = 0; this.crashAnim = null; this.riderFly = null;
     this.tireSaveCool = 0; this.tireSaves = 0;
     this.jumpCharge = this.jumpMax = 1; this.jumpLock = false;
-    if (this.rider) { this.rider.setPosition(0, 8); this.rider.setRotation(0); }
+    this.resetRiderPose();
     if (this.chassis) this.chassis.y = 0;
 
     if (this.coinGroup) {
@@ -2571,7 +2798,7 @@ window.addEventListener('error', function () {
 
   Ride.prototype.jumpCost = function () {
     var m = this.runMods || (this.bikeMods && this.bikeMods()) || {};
-    return m.jumpCost || 0.34;
+    return m.jumpCost || 0.30;
   };
 
   Ride.prototype.canJump = function () {
@@ -3947,8 +4174,7 @@ window.addEventListener('error', function () {
       html += '<div class="b-card' + (selected ? ' on' : '') + '" data-id="' + b.id + '">' +
         '<div class="b-icon">' + this.boosterIconSvg(b.id) + '</div>' +
         '<div class="b-name">' + b.name + '</div>' +
-        '<div class="b-desc">' + b.desc + '</div>' +
-        '<div class="b-state">' + (selected ? 'READY FOR THIS RUN' : adOk ? 'ONE QUICK AD' : 'COINS ONLY') + '</div>' +
+        '<div class="b-state">' + (selected ? 'READY' : '') + '</div>' +
         '<div class="b-btns">' +
           (adOk ? '<button class="b-ad" data-buy="' + b.id + '" data-via="ad">\u25B6 AD</button>' : '') +
           '<button class="b-coin" data-buy="' + b.id + '" data-via="coins"' + (this.bank < b.coins ? ' disabled' : '') + '>\u25CF ' + b.coins + '</button>' +
@@ -4035,7 +4261,7 @@ window.addEventListener('error', function () {
     this.jumpCharge = this.jumpMax = 1; this.jumpLock = false;
     this.sus = 0; this.susV = 0; this.crashAnim = null; this.riderFly = null;
     this.tireSaveCool = 0; this.tireSaves = 0;
-    if (this.rider) { this.rider.setPosition(0, 8); this.rider.setRotation(0); }
+    this.resetRiderPose();
     if (this.chassis) this.chassis.y = 0;
     this.clearInput();
     this.turboCharge = Math.max(this.turboCharge, 0.3);
@@ -4229,7 +4455,7 @@ window.addEventListener('error', function () {
 
     if (b.grounded) {
       var rel2 = Math.abs(P.wrap(b.theta - this.landingSlope(st, b.pos.x)));
-      if (rel2 < 0.32 && Math.abs(b.vel.x) > 120 && b.pos.x > this.checkpoint + 260 && !st.hitHazard(b.pos.x)) {
+      if (rel2 < 0.32 && Math.abs(b.vel.x) > 120 && b.pos.x > this.checkpoint + 260 && !st.hitHazard(b.pos.x) && st.checkpointSafe(b.pos.x)) {
         this.checkpoint = b.pos.x;
       }
       this.dustT -= dt;
@@ -4245,6 +4471,7 @@ window.addEventListener('error', function () {
     }
 
     this.collectCoins();
+    this.collectRings();
   };
 
   Ride.prototype.checkMilestones = function (d) {
@@ -4286,6 +4513,37 @@ window.addEventListener('error', function () {
           this.playSfx('milestone', 0.4);
         }
         if (dx > pickup) break;
+      }
+    }
+  };
+
+  Ride.prototype.collectRings = function () {
+    var b = this.bike, rs = this.stage.rings;
+    if (!rs || !rs.length) return;
+    for (var i = this.pruneRing; i < rs.length; i++) {
+      var r = rs[i];
+      if (r.x < b.pos.x - 100) continue;
+      if (r.x > b.pos.x + 100) break;
+      if (r.taken) continue;
+      var dx = r.x - b.pos.x, dy = r.y - b.pos.y, hit = r.r + 12;
+      if (dx * dx + dy * dy > hit * hit) continue;
+      r.taken = true;
+      this.bank += 20; this.runCoins += 20;
+      this.gainTurbo(0.10);
+      this.saveT = 1.2;
+      this.spark(r.x, r.y, 0xffd24a, 12);
+      this.playSfx('coin', 0.4, 1.3);
+      var complete = true;
+      for (var j = 0; j < rs.length; j++) {
+        if (rs[j].set === r.set && !rs[j].taken) { complete = false; break; }
+      }
+      if (complete) {
+        this.bank += 50; this.runCoins += 50;
+        this.gainTurbo(0.12);
+        this.saveT = 1.2;
+        this.spark(b.pos.x, b.pos.y, 0xfff3b8, 18);
+        this.playSfx('flip', 0.5, 1.18);
+        this.toast('RINGS  +110', 1500);
       }
     }
   };
@@ -4407,13 +4665,16 @@ window.addEventListener('error', function () {
     if (ck < 120) ck = 120;
     var sg = this.stage.safeGround(ck);
     ck = sg.x;
+    for (var rg = 0; rg < 40 && ck > 140 && !this.stage.checkpointSafe(ck); rg++) {
+      ck -= 50; sg = this.stage.safeGround(ck); ck = sg.x;
+    }
     this.checkpoint = ck;
     this.bike = P.createBike(ck, this.stage, this.bikeMods());
     this.airRot = 0; this.prevAir = 0; this.landGrace = null; this.acc = 0; this.crashT = 0;
     if (this.stunts) this.stunts.reset();
     this.sus = 0; this.susV = 0; this.crashAnim = null; this.riderFly = null;
     this.tireSaveCool = 0; this.tireSaves = 0;
-    if (this.rider) { this.rider.setPosition(0, 8); this.rider.setRotation(0); }
+    this.resetRiderPose();
     if (this.chassis) this.chassis.y = 0;
     this.clearInput();
     this.state = 'ride';
@@ -4556,7 +4817,7 @@ window.addEventListener('error', function () {
     var lean = (gas ? 1 : 0) - (brake ? 1 : 0);
     var crashing = this.state === 'crash', sus = this.sus || 0;
     var airborne = !b.grounded && !crashing;
-    var droop = airborne ? 4.8 + Math.min(3.8, Math.abs(b.vel.y) * 0.015) : 0;
+    var droop = airborne ? 1.8 + Math.min(2.2, Math.abs(b.vel.y) * 0.008) : 0;
     var chatter = (b.grounded && this.state === 'ride' && Math.abs(b.vel.x) > 110) ? Math.sin(t * 0.06 + b.pos.x * 0.11) * 0.62 : 0;
     var suspR = Math.max(-P.CONFIG.SUSP_TRAVEL, Math.min(0, b.suspR || 0)) * 0.45;
     var suspF = Math.max(-P.CONFIG.SUSP_TRAVEL, Math.min(0, b.suspF || 0)) * 0.45;
@@ -4566,16 +4827,21 @@ window.addEventListener('error', function () {
     this.wheelF.setRotation(b.rollVis);
     var flyActive = crashing && this.riderFly && this.riderFly.active;
     if (!flyActive) {
-      var rx = 0, ry = 8 + (b.grounded ? 0 : 2.4) + sus * 6.2;
+      var rx = 0, ry = 8 + (b.grounded ? 0 : 1.2) + sus * 5.2;
       var rr = lean * 0.075 + (b.grounded ? 0 : -0.055);
       if (sn) {
-        if (sn.superman) { rx = 9; ry = 3 + Math.sin(t * 0.02) * 1.2; rr = 1.22; }
-        else if (sn.whip) { rx = 2; ry -= 1.2; rr += 0.18 + Math.sin(t * 0.030) * 0.20; }
-        else if (sn.wheelie) { rx = -1.5; ry += 1.4; rr -= 0.16; }
-        else if (sn.endo) { rx = 2; ry -= 0.5; rr += 0.18; }
+        if (sn.superman) { rx = 4; ry = 5 + Math.sin(t * 0.02) * 1.0; rr = 0.92; }
+        else if (sn.whip) { rx = 1; ry -= 0.8; rr += 0.14 + Math.sin(t * 0.030) * 0.12; }
+        else if (sn.wheelie) { rx = -1.5; ry += 1.2; rr -= 0.14; }
+        else if (sn.endo) { rx = 1.5; ry -= 0.4; rr += 0.15; }
       }
-      this.rider.setPosition(rx, ry);
-      this.rider.setRotation(rr);
+      if (this.riderPivot) {
+        this.riderPivot.setPosition(rx, ry - 8);
+        this.riderPivot.setRotation(rr);
+      } else {
+        this.rider.setPosition(rx, ry);
+        this.rider.setRotation(rr);
+      }
     }
     this.chassis.y = sus * 8.2 + ((b.grounded && this.state === 'ride' && Math.abs(b.vel.x) > 110) ? Math.sin(t * 0.06 + b.pos.x * 0.11) * 0.48 : 0) + (airborne ? -1.8 : 0);
 
@@ -4627,6 +4893,7 @@ window.addEventListener('error', function () {
   Ride.prototype.updateBoostTag = function () {
     var el = this.dom && this.dom.boostTag;
     if (!el) return;
+    el.className = 'boost-tag hidden'; el.textContent = ''; return;
     var r = this.runBooster, text = '', cls = 'boost-tag';
     if (r === 'turbo') { text = 'TURBO START'; cls += ' turbo'; }
     else if (r === 'magnet') { text = 'MAGNET ON'; cls += ' magnet'; }
@@ -4730,9 +4997,10 @@ window.addEventListener('error', function () {
         cb.theta += ca.omega * dt;
         cb.rollVis += (ca.vx / P.CONFIG.R) * dt;
         var cgy = cst.groundY(cb.pos.x);
+        var cprevY = cb.pos.y - ca.vy * dt;
         if (cgy !== null) {
           var floorY = cgy - P.CONFIG.R * 0.55;
-          if (cb.pos.y > floorY) {
+          if (cb.pos.y > floorY && cprevY <= floorY + 6) {
             cb.pos.y = floorY;
             if (ca.vy > 70) {
               ca.vy = -ca.vy * 0.36;
@@ -4743,6 +5011,9 @@ window.addEventListener('error', function () {
             } else {
               ca.vy = 0; ca.vx *= 0.88; ca.omega *= 0.9;
             }
+          } else if (cb.pos.y > floorY && cprevY > floorY + 6) {
+            ca.vx = -ca.vx * 0.12; ca.omega *= 0.8;
+            if (Math.abs(ca.vx) < 24) ca.vx = 0;
           }
         }
         cb.vel.x = ca.vx; cb.vel.y = ca.vy;
@@ -4755,8 +5026,8 @@ window.addEventListener('error', function () {
           this.riderFly.vx *= (1 - 2.4 * dt);
           this.rider.x = Phaser.Math.Clamp(this.rider.x + this.riderFly.vx * dt, -32, 32);
           this.rider.y += this.riderFly.vy * dt;
-          if (this.rider.y > 16) {
-            this.rider.y = 16;
+          if (this.rider.y > 19) {
+            this.rider.y = 19;
             this.riderFly.vy = 0;
             this.riderFly.vr *= 0.55;
             this.riderFly.vx *= 0.7;

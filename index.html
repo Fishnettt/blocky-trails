@@ -699,7 +699,7 @@ window.addEventListener('error', function () {
     MAX_FWD: 770, MAX_BACK: 190, DRAG: 0.24,
     SETTLE_K: 0.15, SETTLE_DAMP: 2.65,
     AIR_SPIN: 22, MAX_OMEGA: 10,
-    JUMP: 560, COYOTE: 0.14, JUMP_HOLD: 0.24, JUMP_HOLD_G: 0.50,
+    JUMP: 380, COYOTE: 0.14, JUMP_HOLD: 0.20, JUMP_HOLD_G: 0.55, JUMP_TAKEOFF: 0.05,
     TURBO_ACCEL: 1080, TURBO_TOP: 1.22,
     RESTITUTION: 0.04,
     M: 1, I: 300
@@ -809,6 +809,7 @@ window.addEventListener('error', function () {
     this.hazards = [];
     this.features = [];
     this.rings = [];
+    this.pads = [];
     this.coins = [];
     this.decor = [];
     this.gateX = this.length - 340;
@@ -839,6 +840,45 @@ window.addEventListener('error', function () {
       this.rings.push({ x: lip + spots[i][0], y: top - h * spots[i][1], r: 26, set: set, taken: false });
     }
   };
+  Stage.prototype.padFree = function (x) {
+    var w = 104, minY = Infinity, maxY = -Infinity;
+    for (var i = 0; i <= 8; i++) {
+      var px = x + w * i / 8, gy = this.groundY(px);
+      if (gy === null) return false;
+      if (gy < minY) minY = gy;
+      if (gy > maxY) maxY = gy;
+    }
+    if (maxY - minY > 9) return false;
+    for (var h = 0; h < this.hazards.length; h++) {
+      var hz = this.hazards[h];
+      if (hz.b > x - 30 && hz.a < x + w + 30) return false;
+    }
+    for (var g = 0; g < this.gaps.length; g++) {
+      if (x + w > this.gaps[g].a - 320 && x < this.gaps[g].b + 220) return false;
+    }
+    for (var f = 0; f < this.features.length; f++) {
+      var ft = this.features[f];
+      if (ft.t === 'kick' && x + w > ft.x - 240 && x < ft.x + ft.w + 260) return false;
+      if (ft.t === 'ramp' && x + w > ft.cx - ft.up - 100 && x < ft.cx + (ft.down || 0) + 160) return false;
+      if (ft.t === 'land' && x + w > ft.x - 120 && x < ft.x + ft.w + 100) return false;
+    }
+    for (var k = 0; k < this.pads.length; k++) {
+      if (x + w > this.pads[k].x - 420 && x < this.pads[k].x + this.pads[k].w + 420) return false;
+    }
+    return true;
+  };
+  Stage.prototype.findPadSpot = function (x, lo, hi) {
+    x = Math.max(lo, Math.min(hi - 104, x));
+    for (var d = 0; d < 640; d += 24) {
+      if (x + d + 104 <= hi && this.padFree(x + d)) return x + d;
+      if (x - d >= lo && this.padFree(x - d)) return x - d;
+    }
+    return null;
+  };
+  Stage.prototype.addPad = function (x) {
+    this.pads.push({ x: x, w: 104, used: false });
+  };
+
   Stage.prototype.addGapJump = function (x, rng, small) {
     var amp = (small ? 80 + rng() * 55 : 90 + rng() * 50);
     var up = amp * (small ? 2.0 : 2.2) + 80;
@@ -1123,6 +1163,10 @@ window.addEventListener('error', function () {
       }
       this.decor.push({ x: dx, y: dy + 4, type: type, scale: scale, flip: this.rng() < 0.5 });
     }
+    for (var pxx = 1250; pxx < this.gateX - 560; pxx += 1350 + this.rng() * 750) {
+      var padX = this.findPadSpot(pxx, 620, this.gateX - 560);
+      if (padX !== null) this.addPad(padX);
+    }
   };
 
   Stage.prototype.groundY = function (x) {
@@ -1161,7 +1205,7 @@ window.addEventListener('error', function () {
     this.phase = this.rng() * Math.PI * 2;
     this.phase2 = this.rng() * Math.PI * 2;
     this.base = 560;
-    this.gaps = []; this.hazards = []; this.features = []; this.rings = []; this.coins = []; this.decor = [];
+    this.gaps = []; this.hazards = []; this.features = []; this.rings = []; this.pads = []; this.coins = []; this.decor = [];
     this.gateX = Infinity;
     this.lastKickAt = -9999;
     this.deathY = this.base + 1100;
@@ -1261,6 +1305,11 @@ window.addEventListener('error', function () {
       }
       dx += 150 + rng() * 240;
     }
+    if (start > 900) {
+      var padTry = start + 320 + rng() * Math.max(80, x - start - 940);
+      var padSpot = this.findPadSpot(padTry, start + 140, x - 430);
+      if (padSpot !== null) this.addPad(padSpot);
+    }
 
     this.clearHazardsBeforeGaps();
     this.genX = x;
@@ -1278,7 +1327,7 @@ window.addEventListener('error', function () {
     return {
       power: mods.power || 1, top: mods.top || 1, jump: mods.jump || 1,
       grip: mods.grip || 1, air: mods.air || 1, soft: mods.soft || 0,
-      jumpHeld: false, justJumped: false, coyote: 0, jumpT: 0, airSpin: 0,
+      jumpHeld: false, justJumped: false, coyote: 0, jumpT: 0, jumpLaunch: 0, airSpin: 0,
       pos: { x: g.x, y: g.y - CONFIG.R - CONFIG.wheelDrop },
       vel: { x: 0, y: 0 },
       theta: Math.atan(stage.groundSlope(g.x)),
@@ -1303,12 +1352,14 @@ window.addEventListener('error', function () {
     if (b.grounded) b.coyote = C.COYOTE; else b.coyote = Math.max(0, b.coyote - dt);
     if (input.jump) {
       if (!b.jumpHeld && (b.grounded || b.coyote > 0)) {
-        b.vel.y = -C.JUMP * (b.jump || 1);
-        b.pos.y -= 2.2;
+        // Start the hop with a short push-off instead of an instant velocity snap.
+        b.vel.y = -C.JUMP * 0.10 * (b.jump || 1);
+        b.pos.y -= 1.6;
         b.grounded = false;
         b.coyote = 0;
         b.airTime = 0;
         b.jumpT = 0;
+        b.jumpLaunch = C.JUMP_TAKEOFF;
         b.airSpin = 0;
         b.justJumped = true;
       }
@@ -1316,7 +1367,11 @@ window.addEventListener('error', function () {
     } else b.jumpHeld = false;
 
     if (!b.grounded) {
-      if (input.jump && b.vel.y < 0 && b.jumpT < C.JUMP_HOLD) gRate = C.G * C.JUMP_HOLD_G;
+      if (b.jumpLaunch > 0) {
+        var jl = Math.min(dt, b.jumpLaunch);
+        b.vel.y -= C.JUMP * (jl / C.JUMP_TAKEOFF) * (b.jump || 1);
+        b.jumpLaunch = Math.max(0, b.jumpLaunch - jl);
+      } else if (input.jump && b.vel.y < 0 && b.jumpT < C.JUMP_HOLD) gRate = C.G * C.JUMP_HOLD_G;
       b.jumpT += dt;
     }
 
@@ -1392,6 +1447,7 @@ window.addEventListener('error', function () {
       }
       if (def === null) continue;
       if (k === 0) b.suspF = def; else b.suspR = def;
+      if (b.jumpLaunch > 0) continue;
       rel = rotate(w.x, w.y + def, b.theta);
       wx = b.pos.x + rel.x; wy = b.pos.y + rel.y;
       gy = stage.groundY(wx);
@@ -2363,6 +2419,43 @@ window.addEventListener('error', function () {
     g.fillStyle(0xffb347, 0.9); g.fillCircle(hz.a - 1, y - 1, 1.2); g.fillCircle(hz.b + 1, y - 1, 1.2);
   };
 
+  Ride.prototype.drawPads = function (g, left, right, now) {
+    var ps = this.stage.pads;
+    if (!ps || !ps.length) return;
+    for (var i = 0; i < ps.length; i++) {
+      var p = ps[i];
+      if (p.x + p.w + 40 < left) continue;
+      if (p.x - 40 > right) break;
+      var a = p.used ? 0.16 : 1;
+      var strip = [], x;
+      for (x = p.x; x <= p.x + p.w; x += 8) {
+        var sy = this.stage.groundY(x);
+        if (sy !== null) strip.push({ x: x, y: sy });
+      }
+      if (strip.length < 2) continue;
+      g.lineStyle(8, 0x08201f, 0.55 * a);
+      g.beginPath(); g.moveTo(strip[0].x, strip[0].y + 1);
+      for (var si = 1; si < strip.length; si++) g.lineTo(strip[si].x, strip[si].y + 1);
+      g.strokePath();
+      g.lineStyle(2, 0x53e8d2, 0.42 * a);
+      g.beginPath(); g.moveTo(strip[0].x, strip[0].y - 3);
+      for (var sj = 1; sj < strip.length; sj++) g.lineTo(strip[sj].x, strip[sj].y - 3);
+      g.strokePath();
+      var shift = p.used ? 0 : (now * 0.018) % 22;
+      for (var k = 0; k < 4; k++) {
+        var cx = p.x + 16 + k * 23 + shift;
+        if (cx > p.x + p.w - 7) continue;
+        var yl = this.stage.groundY(cx - 7), ya = this.stage.groundY(cx + 1), yr = this.stage.groundY(cx + 8);
+        if (yl === null || ya === null || yr === null) continue;
+        var pulse = p.used ? 0.5 : 0.55 + 0.45 * Math.sin(now * 0.007 - k * 0.9);
+        g.lineStyle(5, 0x061b1a, 0.75 * a);
+        g.beginPath(); g.moveTo(cx - 7, yl - 4); g.lineTo(cx + 1, ya - 9); g.lineTo(cx + 8, yr - 4); g.strokePath();
+        g.lineStyle(2.5, p.used ? 0x54706d : 0x72ffe4, a * pulse);
+        g.beginPath(); g.moveTo(cx - 7, yl - 4); g.lineTo(cx + 1, ya - 9); g.lineTo(cx + 8, yr - 4); g.strokePath();
+      }
+    }
+  };
+
   Ride.prototype.drawRings = function (g, left, right, now) {
     var rs = this.stage.rings;
     if (!rs || !rs.length) return;
@@ -2541,6 +2634,7 @@ window.addEventListener('error', function () {
     flush();
 
     this.drawWoodFeatures(g, left, right);
+    this.drawPads(g, left, right, this.time && this.time.now ? this.time.now : 0);
 
     if (this.stage.hazards) {
       var hazardNow = this.time && this.time.now ? this.time.now : 0;
@@ -2574,7 +2668,7 @@ window.addEventListener('error', function () {
     this.ownedBikes = s.ownedBikes; this.ownedSeasons = s.ownedSeasons; this.runs = s.runs;
     this.parts = s.parts || PARTS.map(function () { return 0; });
     this.pendingBooster = s.pendingBooster || null; this.runBooster = null; this.shieldUsed = false;
-    this.turboMax = 1; this.turboCharge = 0.2; this.padTurbo = false; this.keyTurbo = false;
+    this.turboMax = 1; this.turboCharge = 0.2; this.padBoostT = 0; this.padTurbo = false; this.keyTurbo = false;
     this.runMods = null; this.preRunOpen = false; this.preRunFrom = 'menu'; this.partPreview = 0;
     this.state = 'menu';
     this.acc = 0; this.airRot = 0; this.prevAir = 0; this.landGrace = null; this.flips = 0;
@@ -2698,6 +2792,7 @@ window.addEventListener('error', function () {
       this.turboCharge = 0.2;
     }
     this.jumpMax = 1; this.jumpCharge = 1; this.jumpLock = false; this._jumpDenyT = 0;
+    this.padBoostT = 0;
     this.padJump = false; this.keyJump = false;
     this.padTurbo = false; this.keyTurbo = false;
     this._ht = -1; this._htc = '';
@@ -2829,7 +2924,7 @@ window.addEventListener('error', function () {
       gas: this.pointerGas || this.keyGas || this.padGas,
       brake: this.pointerBrake || this.keyBrake || this.padBrake,
       jump: jump,
-      turbo: (this.padTurbo || this.keyTurbo) && this.turboCharge > 0.001
+      turbo: ((this.padTurbo || this.keyTurbo) && this.turboCharge > 0.001) || this.padBoostT > 0
     };
   };
 
@@ -2955,7 +3050,7 @@ window.addEventListener('error', function () {
         var sr = Math.min(1.45, Math.abs(b.vel.x) / 760);
         var gas = this.pointerGas || this.keyGas || this.padGas;
         var brake = this.pointerBrake || this.keyBrake || this.padBrake;
-        var turboOn = (this.padTurbo || this.keyTurbo) && this.turboCharge > 0.001 && this.state === 'ride';
+        var turboOn = (((this.padTurbo || this.keyTurbo) && this.turboCharge > 0.001) || this.padBoostT > 0) && this.state === 'ride';
         f = 48 + sr * 108 + (gas ? 26 : 0) + (b.grounded ? 0 : 16) + (turboOn ? 24 : 0);
         ff = 260 + sr * 1150 + (gas ? 520 : 0) + (turboOn ? 760 : 0);
         gain = 0.020 + sr * 0.020 + (gas ? 0.038 : 0) + (brake ? 0.010 : 0) + (turboOn ? 0.030 : 0);
@@ -3018,6 +3113,7 @@ window.addEventListener('error', function () {
       else if (key === 'ui') { this.blip(420, 560, 0.045, 0.035, 'square'); }
       else if (key === 'wobble') { this.blip(210, 88, 0.22, 0.06, 'sawtooth'); this.blip(280, 140, 0.16, 0.032, 'triangle', 0.05); }
       else if (key === 'revive') { this.blip(392, 784, 0.22, 0.06, 'sawtooth'); this.blip(784, 1176, 0.2, 0.05, 'triangle', 0.10); }
+      else if (key === 'boost') { this.blip(300, 900, 0.16, 0.055, 'sawtooth'); this.blip(600, 1280, 0.12, 0.035, 'triangle', 0.05); }
     } catch (e) { }
   };
 
@@ -4362,12 +4458,13 @@ window.addEventListener('error', function () {
     if (this.jumpBuf > 0 && b.grounded && b.jumpHeld && !this.keyJump && !this.padJump) b.jumpHeld = false;
     var input = this.getInput();
     var mods = this.runMods || this.bikeMods();
+    if (this.padBoostT > 0) this.padBoostT = Math.max(0, this.padBoostT - dt);
     var wasGrounded = b.grounded, prevAir = b.airTime;
     if (this.jumpBuf > 0 && b.grounded && !this.canJump()) {
       this.jumpBuf = 0; this.jumpLock = true; this.denyJump();
     }
     if (b.grounded && this.jumpCharge < this.jumpMax) {
-      this.jumpCharge = Math.min(this.jumpMax, this.jumpCharge + dt * (mods.jumpRegen || 0.17));
+      this.jumpCharge = Math.min(this.jumpMax, this.jumpCharge + dt * (mods.jumpRegen || 0.25));
     }
     if (input.turbo) {
       var hadTurbo = this.turboCharge;
@@ -4386,8 +4483,8 @@ window.addEventListener('error', function () {
 
     if (b.justJumped) {
       this.jumpBuf = 0;
-      this.jumpCharge = Math.max(0, this.jumpCharge - (mods.jumpCost || 0.34));
-      this.susV = Math.max(-5.5, this.susV - 3.0);
+      this.jumpCharge = Math.max(0, this.jumpCharge - (mods.jumpCost || 0.30));
+      this.susV = Math.max(this.susV, 2.4);
       this.playSfx('jump', 0.45, 0.95 + Math.random() * 0.1);
       this.vibe(8);
       var jgy = st.groundY(b.pos.x - 26);
@@ -4472,6 +4569,7 @@ window.addEventListener('error', function () {
 
     this.collectCoins();
     this.collectRings();
+    this.collectPads();
   };
 
   Ride.prototype.checkMilestones = function (d) {
@@ -4545,6 +4643,23 @@ window.addEventListener('error', function () {
         this.playSfx('flip', 0.5, 1.18);
         this.toast('RINGS  +110', 1500);
       }
+    }
+  };
+
+  Ride.prototype.collectPads = function () {
+    var b = this.bike, ps = this.stage.pads;
+    if (!ps || !ps.length || !b.grounded || b.fell) return;
+    for (var i = 0; i < ps.length; i++) {
+      var p = ps[i];
+      if (p.used || b.pos.x < p.x || b.pos.x > p.x + p.w) continue;
+      p.used = true;
+      this.padBoostT = 0.9;
+      b.vel.x += 110;
+      this.gainTurbo(0.22);
+      this.saveT = 1.0;
+      this.spark(b.pos.x, b.pos.y, 0x72ffe4, 14);
+      this.playSfx('boost', 0.45);
+      this.vibe(8);
     }
   };
 
@@ -4929,7 +5044,7 @@ window.addEventListener('error', function () {
       this._ht = pct;
       if (this.dom.turboFill) this.dom.turboFill.style.width = pct + '%';
     }
-    var active = this.state === 'ride' && (this.padTurbo || this.keyTurbo) && this.turboCharge > 0.001;
+    var active = this.state === 'ride' && (((this.padTurbo || this.keyTurbo) && this.turboCharge > 0.001) || this.padBoostT > 0);
     var cls = active ? 'active' : pct <= 0 ? 'empty' : pct >= 99 ? 'ready' : '';
     if (this._htc !== cls) { this._htc = cls; btn.className = cls; }
   };

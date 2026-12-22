@@ -699,7 +699,7 @@ window.addEventListener('error', function () {
     MAX_FWD: 770, MAX_BACK: 190, DRAG: 0.24,
     SETTLE_K: 0.15, SETTLE_DAMP: 2.65,
     AIR_SPIN: 22, MAX_OMEGA: 10,
-    JUMP: 450, COYOTE: 0.14, JUMP_HOLD: 0.20, JUMP_HOLD_G: 0.55, JUMP_TAKEOFF: 0.06,
+    JUMP: 520, COYOTE: 0.14, JUMP_HOLD: 0.16, JUMP_HOLD_G: 0.55, JUMP_PRELOAD: 0.035,
     TURBO_ACCEL: 1080, TURBO_TOP: 1.22,
     RESTITUTION: 0.04,
     M: 1, I: 300
@@ -1327,7 +1327,7 @@ window.addEventListener('error', function () {
     return {
       power: mods.power || 1, top: mods.top || 1, jump: mods.jump || 1,
       grip: mods.grip || 1, air: mods.air || 1, soft: mods.soft || 0,
-      jumpHeld: false, justJumped: false, coyote: 0, jumpT: 0, jumpLaunch: 0, airSpin: 0,
+      jumpHeld: false, justJumped: false, coyote: 0, jumpT: 0, jumpPending: 0, airSpin: 0,
       pos: { x: g.x, y: g.y - CONFIG.R - CONFIG.wheelDrop },
       vel: { x: 0, y: 0 },
       theta: Math.atan(stage.groundSlope(g.x)),
@@ -1352,26 +1352,32 @@ window.addEventListener('error', function () {
     if (b.grounded) b.coyote = C.COYOTE; else b.coyote = Math.max(0, b.coyote - dt);
     if (input.jump) {
       if (!b.jumpHeld && (b.grounded || b.coyote > 0)) {
-        // Start the hop with a short push-off instead of an instant velocity snap.
-        b.vel.y = -C.JUMP * 0.10 * (b.jump || 1);
-        b.pos.y -= 1.6;
-        b.grounded = false;
-        b.coyote = 0;
-        b.airTime = 0;
+        // Load the suspension briefly, then push off with one real impulse.
+        b.jumpPending = C.JUMP_PRELOAD;
         b.jumpT = 0;
-        b.jumpLaunch = C.JUMP_TAKEOFF;
         b.airSpin = 0;
-        b.justJumped = true;
       }
       b.jumpHeld = true;
     } else b.jumpHeld = false;
 
+    if (b.jumpPending > 0) {
+      b.jumpPending -= dt;
+      if (b.jumpPending <= 0) {
+        b.jumpPending = 0;
+        var jv = C.JUMP * (b.jump || 1);
+        // Keep existing vertical momentum, but cap ramp boost so lips don't rocket.
+        b.vel.y = Math.max(b.vel.y - jv, -jv * 1.25);
+        b.pos.y -= 0.6;
+        b.grounded = false;
+        b.coyote = 0;
+        b.airTime = 0;
+        b.jumpT = 0;
+        b.justJumped = true;
+      }
+    }
+
     if (!b.grounded) {
-      if (b.jumpLaunch > 0) {
-        var jl = Math.min(dt, b.jumpLaunch);
-        b.vel.y -= C.JUMP * (jl / C.JUMP_TAKEOFF) * (b.jump || 1);
-        b.jumpLaunch = Math.max(0, b.jumpLaunch - jl);
-      } else if (input.jump && b.vel.y < 0 && b.jumpT < C.JUMP_HOLD) gRate = C.G * C.JUMP_HOLD_G;
+      if (input.jump && b.vel.y < 0 && b.jumpT < C.JUMP_HOLD) gRate = C.G * C.JUMP_HOLD_G;
       b.jumpT += dt;
     }
 
@@ -1447,7 +1453,6 @@ window.addEventListener('error', function () {
       }
       if (def === null) continue;
       if (k === 0) b.suspF = def; else b.suspR = def;
-      if (b.jumpLaunch > 0) continue;
       rel = rotate(w.x, w.y + def, b.theta);
       wx = b.pos.x + rel.x; wy = b.pos.y + rel.y;
       gy = stage.groundY(wx);
@@ -1495,6 +1500,10 @@ window.addEventListener('error', function () {
     var gyc = stage.groundY(b.pos.x);
     if (gyc !== null && b.pos.y > gyc + 110) b.fell = true;
     if (b.grounded && !wasGrounded) b.landImpact = Math.max(0, preVy);
+    if (!b.grounded && wasGrounded) {
+      // A rolling bike leaves a lip at the ramp angle, not with the wild spin of the whole curve.
+      b.omega = clamp(b.omega, -3.2, 3.2);
+    }
     if (b.grounded) b.airTime = 0; else b.airTime += dt;
     b.rollVis += (b.vel.x / C.R) * dt;
 
@@ -4481,10 +4490,11 @@ window.addEventListener('error', function () {
     if (sres && sres.wheelie) this.awardWheelie(sres.wheelie);
     if (sres && sres.endo) this.awardEndo(sres.endo.bonus);
 
+    if (b.jumpPending > 0) this.susV = Math.max(this.susV, 3.0);
     if (b.justJumped) {
       this.jumpBuf = 0;
       this.jumpCharge = Math.max(0, this.jumpCharge - (mods.jumpCost || 0.30));
-      this.susV = Math.max(this.susV, 2.4);
+      this.susV = -2.2;
       this.playSfx('jump', 0.45, 0.95 + Math.random() * 0.1);
       this.vibe(8);
       var jgy = st.groundY(b.pos.x - 26);

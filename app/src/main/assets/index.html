@@ -2618,7 +2618,7 @@ window.addEventListener('error', function () {
 
   Ride.prototype.resetRiderPose = function () {
     if (this.riderPivot) { this.riderPivot.setPosition(0, 0); this.riderPivot.setRotation(0); }
-    this.resetRiderPose();
+    if (this.rider) { this.rider.setPosition(0, 8); this.rider.setRotation(0); }
   };
 
   Ride.prototype.makeBikeSprite = function () {

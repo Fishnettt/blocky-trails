@@ -698,8 +698,8 @@ window.addEventListener('error', function () {
     DRIVE: 900, BRAKE: 1180,
     MAX_FWD: 770, MAX_BACK: 190, DRAG: 0.24,
     SETTLE_K: 0.15, SETTLE_DAMP: 2.65,
-    AIR_SPIN: 22, MAX_OMEGA: 10,
-    JUMP: 520, COYOTE: 0.14, JUMP_HOLD: 0.16, JUMP_HOLD_G: 0.55, JUMP_PRELOAD: 0.035,
+    AIR_SPIN: 19, MAX_OMEGA: 10, AIR_DAMP: 2.4, AIR_LEVEL: 3.4,
+    JUMP: 550, COYOTE: 0.14, JUMP_HOLD: 0.28, JUMP_HOLD_G: 0.38, JUMP_PRELOAD: 0.055,
     TURBO_ACCEL: 1080, TURBO_TOP: 1.22,
     RESTITUTION: 0.04,
     M: 1, I: 300
@@ -1367,7 +1367,8 @@ window.addEventListener('error', function () {
         var jv = C.JUMP * (b.jump || 1);
         // Keep existing vertical momentum, but cap ramp boost so lips don't rocket.
         b.vel.y = Math.max(b.vel.y - jv, -jv * 1.25);
-        b.pos.y -= 0.6;
+        // Leave the lip cleanly: a jump should not inherit wheel spin or slope kick.
+        b.omega *= 0.3;
         b.grounded = false;
         b.coyote = 0;
         b.airTime = 0;
@@ -1415,7 +1416,14 @@ window.addEventListener('error', function () {
       if (input.gas) { b.omega -= spin * dt; b.airSpin -= dt; }
       if (input.brake) { b.omega += spin * dt; b.airSpin += dt; }
       if (turbo) b.vel.x += C.TURBO_ACCEL * 0.5 * dt;
-      b.omega -= b.omega * (input.gas || input.brake ? 0.25 : 1.6) * dt;
+      if (!input.gas && !input.brake) {
+        // Releasing the lean keys settles the bike instead of leaving it tumbling.
+        var upright = Math.round(b.theta / (Math.PI * 2)) * Math.PI * 2;
+        var off = b.theta - upright;
+        if (Math.abs(off) < 0.75) b.omega -= off * C.AIR_LEVEL * dt;
+      }
+      // Rider lean reaches a controlled spin rate rather than accelerating to a blur.
+      b.omega -= b.omega * C.AIR_DAMP * dt;
     }
 
     var preX = b.pos.x, preY = b.pos.y, preTheta = b.theta;
@@ -1489,6 +1497,9 @@ window.addEventListener('error', function () {
       var vn = vcx * nx + vcy * ny;
       var fn = C.SUSP_K * comp * (1 + 0.07 * soft) - C.SUSP_DAMP * vn * (1 + 0.05 * soft);
       if (fn < 0) fn = 0;
+      // A damper has a finite blow-off: big landings absorb instead of exploding upward.
+      var fnMax = C.SUSP_K * C.SUSP_TRAVEL * 1.05;
+      if (fn > fnMax) fn = fnMax;
       if (fn > 0) {
         var fx = fn * nx, fy = fn * ny;
         b.vel.x += (fx / C.M) * dt;

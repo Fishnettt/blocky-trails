@@ -19,7 +19,7 @@
   #loading{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,18px);
     background:radial-gradient(120% 90% at 50% 78%,#f09a45 0%,#c2554e 32%,#5e3162 62%,#1a2340 100%);transition:opacity .45s ease;}
   #loading.gone{opacity:0;pointer-events:none;}
-  .load-logo{width:clamp(176px,40vh,268px);height:auto;animation:float 2.4s ease-in-out infinite;filter:drop-shadow(0 9px 0 rgba(4,9,18,.44));}
+  .load-logo{width:clamp(124px,29vh,190px);height:auto;animation:float 2.4s ease-in-out infinite;filter:drop-shadow(0 9px 0 rgba(4,9,18,.44));}
   @keyframes float{0%,100%{transform:translateY(0) rotate(-1deg);}50%{transform:translateY(-8px) rotate(1deg);}}
   .brand{font-family:Impact,Haettenschweiler,"Arial Narrow Bold","sans-serif-black",sans-serif;font-weight:900;font-style:italic;font-size:clamp(26px,6.6vw,54px);letter-spacing:.015em;line-height:.95;color:#fff7e8;white-space:nowrap;
     transform:skewX(-5deg);text-shadow:0 4px 0 #0a1626,0 0 24px rgba(255,150,70,.24);}
@@ -35,7 +35,7 @@
   @keyframes blink{0%,100%{opacity:.25;}50%{opacity:1;}}
 
   /* ---------- logo art ---------- */
-  .logo{display:block;width:clamp(168px,37vh,246px);height:auto;overflow:visible;filter:drop-shadow(0 8px 0 rgba(4,9,18,.42)) drop-shadow(0 0 22px rgba(255,140,64,.14));}
+  .logo{display:block;width:clamp(118px,29vh,188px);height:auto;overflow:visible;filter:drop-shadow(0 8px 0 rgba(4,9,18,.42)) drop-shadow(0 0 22px rgba(255,140,64,.14));}
   .logo .logo-sun{animation:logoSun 4.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center;}
   .logo .logo-sheen{animation:logoSheen 5.6s ease-in-out infinite;}
   .load-logo .logo-sheen{animation-duration:2.9s;}
@@ -138,9 +138,11 @@
     font-size:clamp(19px,4.6vw,30px);letter-spacing:3px;box-shadow:0 6px 0 #a96818,0 10px 22px rgba(0,0,0,.36);}
   #play:hover{filter:brightness(1.04);}
   #play:active{transform:translateY(3px);box-shadow:0 2px 0 #b9791a;}
-  #menuGarage{width:100%;min-height:clamp(40px,8vh,48px);padding:clamp(7px,1.5vh,11px) 20px;border-radius:14px;background:linear-gradient(180deg,rgba(25,42,66,.84),rgba(10,18,30,.82));border:2px solid rgba(255,255,255,.22);color:#dcebff;
-    box-shadow:0 4px 12px rgba(0,0,0,.22);font-size:clamp(12px,2.7vw,15px);letter-spacing:2.4px;}
-  #menuGarage:active{background:rgba(255,255,255,.15);}
+  .menu-sub{display:flex;gap:clamp(7px,1.8vw,10px);width:100%;}
+  #menuBoost,#menuGarage{flex:1 1 0;min-width:0;width:auto;min-height:clamp(40px,8vh,48px);padding:clamp(7px,1.5vh,11px) 12px;border-radius:14px;background:linear-gradient(180deg,rgba(25,42,66,.84),rgba(10,18,30,.82));border:2px solid rgba(255,255,255,.22);color:#dcebff;
+    box-shadow:0 4px 12px rgba(0,0,0,.22);font-size:clamp(11px,2.5vw,15px);letter-spacing:1.8px;white-space:nowrap;}
+  #menuBoost{border-color:rgba(255,210,74,.4);color:#ffe27a;}
+  #menuBoost:active,#menuGarage:active{background:rgba(255,255,255,.15);}
 
   /* ---------- garage ---------- */
   #garage{z-index:24;align-items:stretch;justify-content:flex-start;gap:clamp(4px,1vh,8px);overflow:hidden;min-height:0;background:linear-gradient(180deg,rgba(11,18,30,.95),rgba(8,13,22,.98));}
@@ -398,7 +400,9 @@
   #revive{padding:clamp(8px,1.6vh,12px);border-radius:14px;background:linear-gradient(180deg,#6fe0a0,#37b878);color:#10251c;font-size:clamp(13px,3vw,18px);letter-spacing:1px;box-shadow:0 4px 0 #1f7a4d;}
   #revive:active{transform:translateY(2px);box-shadow:0 2px 0 #1f7a4d;}
   #revive:disabled{opacity:.55;}
-  #overGarage{padding:clamp(8px,1.5vh,11px);border-radius:14px;background:linear-gradient(180deg,rgba(32,52,80,.9),rgba(14,24,40,.9));border:2px solid rgba(255,255,255,.2);color:#dcebff;font-size:clamp(11px,2.6vw,15px);letter-spacing:2px;}
+  .o-sub{display:flex;gap:8px;width:100%;}
+  #overBoost,#overGarage{flex:1 1 0;min-width:0;padding:clamp(8px,1.5vh,11px);border-radius:14px;background:linear-gradient(180deg,rgba(32,52,80,.9),rgba(14,24,40,.9));border:2px solid rgba(255,255,255,.2);color:#dcebff;font-size:clamp(11px,2.6vw,15px);letter-spacing:1.6px;white-space:nowrap;}
+  #overBoost{border-color:rgba(255,210,74,.38);color:#ffe27a;}
 
   @media (orientation:landscape) and (max-height:560px){
     #garage{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"top top" "tabs tabs" "show grid";column-gap:12px;row-gap:5px;align-items:stretch;gap:5px 12px;}
@@ -406,9 +410,11 @@
     #garage .g-tabs{grid-area:tabs;justify-self:center;margin-bottom:2px;}
     #garage .g-showcase{grid-area:show;grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "info" "actions";gap:5px;align-content:start;align-self:start;min-height:0;}
     #garageGrid{grid-area:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px;padding:2px 2px 16px;}
-    .menu-actions{flex-direction:row;justify-content:center;width:min(86vw,430px);margin-top:2px;padding-top:2px;}
-    #play{flex:1.25 1 0;width:auto;min-height:40px;padding:7px 12px;font-size:clamp(16px,4vw,22px);}
-    #menuGarage{flex:0.75 1 0;width:auto;min-height:40px;padding:7px 12px;}
+    .menu-actions{flex-direction:row;align-items:stretch;justify-content:center;width:min(86vw,460px);margin-top:2px;padding-top:2px;}
+    #play{flex:1.15 1 0;width:auto;min-height:40px;padding:7px 12px;font-size:clamp(16px,4vw,22px);}
+    .menu-sub{flex:1 1 0;width:auto;}
+    #menuBoost,#menuGarage{min-height:40px;padding:7px 9px;}
+    .o-sub{gap:6px;}
     .menu-mid{padding:2px 0;}
     .showcase-stage{grid-area:stage;height:clamp(88px,26vh,138px);}
     .sc-info{grid-area:info;align-self:start;}
@@ -432,17 +438,17 @@
   @media (max-height:380px){
     #loading{gap:7px;}
     .brand{font-size:clamp(19px,4.6vw,34px);}
-    .logo{width:clamp(124px,31vh,172px);}
-    .load-logo{width:clamp(134px,33vh,184px);}
-    #menu .logo{width:clamp(108px,29vh,156px);}
+    .logo{width:clamp(108px,27vh,150px);}
+    .load-logo{width:clamp(108px,27vh,150px);}
+    #menu .logo{width:clamp(96px,25vh,134px);}
     .brand{font-size:clamp(22px,5.4vw,38px);}
-    .menu-actions{gap:6px;width:min(84vw,340px);}
+    .menu-actions{gap:6px;width:min(84vw,360px);}
     #play{min-height:40px;padding:7px 14px;font-size:clamp(17px,4vw,24px);box-shadow:0 4px 0 #a96818;}
-    #menuGarage{min-height:34px;padding:5px 12px;}
+    #menuBoost,#menuGarage{min-height:34px;padding:5px 9px;font-size:clamp(10px,2.3vw,13px);}
     .menu-mid{gap:4px;}
     .tag{font-size:9px;}
     #play{padding:7px 18px;font-size:clamp(17px,4vw,26px);}
-    #menuGarage{padding:5px 22px;}
+    #menuBoost,#menuGarage{padding:5px 9px;}
     .card{padding:5px 6px;}
     .c-art{height:clamp(48px,13.5vh,64px);}
     #garageGrid{gap:5px;}
@@ -482,56 +488,89 @@
     <div class="chip">&#9679; <b id="menuCoins">0</b></div>
   </div>
   <div class="menu-mid">
-    <svg class="logo" viewBox="0 0 256 192" aria-hidden="true">
-    <defs>
-      <linearGradient id="bt2Sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#21486e"/><stop offset=".46" stop-color="#112b49"/><stop offset="1" stop-color="#081526"/></linearGradient>
-      <linearGradient id="bt2Frame" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b3b5c"/><stop offset=".5" stop-color="#0d2038"/><stop offset="1" stop-color="#06101e"/></linearGradient>
-      <linearGradient id="bt2Sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe89a"/><stop offset=".48" stop-color="#ffad45"/><stop offset="1" stop-color="#e85433"/></linearGradient>
-      <linearGradient id="bt2Cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#ffe1a8"/></linearGradient>
-      <radialGradient id="bt2Halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd36b" stop-opacity=".55"/><stop offset=".58" stop-color="#ff8a3d" stop-opacity=".2"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient>
-      <clipPath id="bt2Clip"><path d="M56 30 H200 L226 56 V136 L200 162 H56 L30 136 V56 Z"/></clipPath>
-    </defs>
-    <path d="M52 20 H204 L236 52 V140 L204 172 H52 L20 140 V52 Z" transform="translate(0 6)" fill="#02060d" opacity=".55"/>
-    <path d="M52 20 H204 L236 52 V140 L204 172 H52 L20 140 V52 Z" fill="url(#bt2Frame)" stroke="#fff3d6" stroke-width="4.5" stroke-linejoin="round"/>
-    <path d="M57 31 H199 L225 57 V135 L199 161 H57 L31 135 V57 Z" fill="none" stroke="#ffd24a" stroke-width="2" stroke-linejoin="round" opacity=".5"/>
-    <g clip-path="url(#bt2Clip)">
-      <rect x="30" y="30" width="196" height="132" fill="url(#bt2Sky)"/>
-      <circle cx="128" cy="74" r="68" fill="url(#bt2Halo)"/>
-      <g class="logo-sun">
-        <circle cx="128" cy="72" r="30" fill="url(#bt2Sun)"/>
-        <path d="M99 67 H157 M97 76 H159 M102 85 H154" stroke="#122e4c" stroke-width="2.6" opacity=".45" fill="none"/>
-        <circle cx="118" cy="62" r="3" fill="#fff7d6" opacity=".65"/>
-      </g>
-      <path d="M30 124 L58 100 L82 112 L110 88 L138 108 L166 92 L194 112 L226 94 V162 H30 Z" fill="#1b405f"/>
-      <path d="M30 138 L60 118 L92 132 L128 110 L162 132 L196 120 L226 136 V162 H30 Z" fill="#0b1d33"/>
-      <path d="M110 88 L120 97 L112 98 L108 94 Z" fill="#ffe2b0" opacity=".5"/>
-      <path d="M166 92 L176 100 L169 100 L164 96 Z" fill="#ffe2b0" opacity=".42"/>
-      <path d="M54 58 L57.5 65 L64 68 L57.5 71 L54 78 L50.5 71 L44 68 L50.5 65 Z" fill="#ffd24a" opacity=".9"/>
-      <path d="M188 55 L190.5 60 L195 62 L190.5 64 L188 69 L185.5 64 L181 62 L185.5 60 Z" fill="#ffd24a" opacity=".75"/>
-      <path d="M38 82 L48 77 M36 90 L45 86" stroke="#ffe3a8" stroke-width="2" stroke-linecap="round" opacity=".35"/>
-      <path d="M58 151 C84 147 102 156 128 153 C154 150 170 143 198 148" fill="none" stroke="#ffb347" stroke-width="4" stroke-linecap="round"/>
-      <path d="M58 151 C84 147 102 156 128 153 C154 150 170 143 198 148" fill="none" stroke="#fff3d6" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5 7" opacity=".8"/>
-      <g transform="translate(0 5)" fill="#03101e" opacity=".6" fill-rule="evenodd" clip-rule="evenodd">
-        <path d="M54 72 H90 L108 86 V95 L99 104 L108 113 V122 L92 136 H54 Z M72 86 H85 L91 92 V94 L86 99 H72 Z M72 111 H86 L92 117 V123 L86 129 H72 Z"/>
-        <path d="M118 72 H202 V88 H169 V136 H151 V88 H118 Z"/>
-      </g>
-      <g fill="url(#bt2Cream)" stroke="#08182b" stroke-width="2.5" stroke-linejoin="round" fill-rule="evenodd" clip-rule="evenodd">
-        <path d="M54 72 H90 L108 86 V95 L99 104 L108 113 V122 L92 136 H54 Z M72 86 H85 L91 92 V94 L86 99 H72 Z M72 111 H86 L92 117 V123 L86 129 H72 Z"/>
-        <path d="M118 72 H202 V88 H169 V136 H151 V88 H118 Z"/>
-      </g>
-      <path d="M54 72 H62 V136 H54 Z" fill="#ffb347" opacity=".95"/>
-      <path d="M151 88 H157 V136 H151 Z" fill="#ffb347" opacity=".95"/>
-      <path d="M156 72 H202 V78 H156 Z" fill="#ffcf7a" opacity=".65"/>
-      <path d="M62 72 H90 L98 79 H62 Z" fill="#fffbe9" opacity=".55"/>
-      <rect class="logo-sheen" x="-60" y="20" width="30" height="150" fill="#fff" opacity="0" transform="skewX(-18)"/>
+    <svg class="logo" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="logoMSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE05A"/>
+      <stop offset=".52" stop-color="#FFA62D"/>
+      <stop offset="1" stop-color="#EF4D27"/>
+    </linearGradient>
+    <linearGradient id="logoMSun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF8C9"/>
+      <stop offset="1" stop-color="#FFD35A"/>
+    </linearGradient>
+    <clipPath id="logoMCut"><rect width="200" height="200" rx="42"/></clipPath>
+  </defs>
+  <rect width="200" height="200" rx="42" fill="url(#logoMSky)"/>
+  <g clip-path="url(#logoMCut)">
+    <circle cx="147" cy="58" r="48" fill="#FFF0A0" opacity=".28"/>
+    <circle cx="147" cy="58" r="34" fill="url(#logoMSun)" opacity=".72"/>
+    <path d="M0 0 H60 L24 200 H0 Z" fill="#FFF7D0" opacity=".10"/>
+    <path d="M92 0 H120 L72 200 H46 Z" fill="#FFF7D0" opacity=".08"/>
+    <path d="M0 152 L30 130 L62 140 L96 122 L128 136 L164 118 L200 132 V200 H0 Z" fill="#1B3957"/>
+    <path d="M0 174 L42 156 L82 168 L122 150 L162 164 L200 152 V200 H0 Z" fill="#0C1C30"/>
+    <path d="M8 145 C48 140 72 124 98 112" fill="none" stroke="#FFE7A6" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 14" opacity=".55"/>
+    <path d="M20 110 L44 103 M16 124 L40 119" fill="none" stroke="#2ED3C6" stroke-width="4" stroke-linecap="round" opacity=".88"/>
+    <g fill="#FFF1C4">
+      <path d="M38 128 L58 120 L65 128 L54 135 L42 134 Z" opacity=".92"/>
+      <path d="M25 135 L42 130 L47 138 L34 143 Z" opacity=".68"/>
+      <path d="M54 138 L70 132 L76 139 L64 145 Z" opacity=".58"/>
+      <circle cx="31" cy="124" r="2.5" opacity=".75"/>
     </g>
-  </svg>
+    <g transform="translate(19 28) rotate(-17 100 70)">
+      <!-- wheels -->
+      <circle cx="42" cy="82" r="23" fill="#112033"/>
+      <circle cx="42" cy="82" r="13.5" fill="#FFE9B4"/>
+      <circle cx="42" cy="82" r="4.5" fill="#112033"/>
+      <path d="M42 69 V95 M29 82 H55 M33 73 L51 91 M51 73 L33 91" fill="none" stroke="#112033" stroke-width="3" opacity=".82"/>
+      <circle cx="136" cy="82" r="23" fill="#112033"/>
+      <circle cx="136" cy="82" r="13.5" fill="#FFE9B4"/>
+      <circle cx="136" cy="82" r="4.5" fill="#112033"/>
+      <path d="M136 69 V95 M123 82 H149 M127 73 L145 91 M145 73 L127 91" fill="none" stroke="#112033" stroke-width="3" opacity=".82"/>
+      <!-- frame, exhaust and engine -->
+      <path d="M42 82 L88 74" fill="none" stroke="#112033" stroke-width="8" stroke-linecap="round"/>
+      <path d="M95 85 C82 92 68 88 55 79" fill="none" stroke="#FFE9B4" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M72 64 L102 60 L108 78 L96 90 L75 86 Z" fill="#112033"/>
+      <path d="M83 69 H99 V78 H83 Z" fill="#2ED3C6"/>
+      <path d="M79 82 H96" fill="none" stroke="#FFE9B4" stroke-width="3" stroke-linecap="round" opacity=".78"/>
+      <!-- seat, tank, fork, bars and fenders -->
+      <path d="M46 58 L70 51 L92 45 L97 52 L72 60 L50 65 Z" fill="#112033"/>
+      <path d="M73 55 L110 50 L115 57 L77 63 Z" fill="#FFE9B4" opacity=".9"/>
+      <path d="M88 57 L98 42 L116 39 L122 47 L113 60 Z" fill="#112033"/>
+      <path d="M97 48 L113 44 L116 48 L102 54 Z" fill="#2ED3C6"/>
+      <path d="M116 42 L136 82" fill="none" stroke="#112033" stroke-width="7" stroke-linecap="round"/>
+      <path d="M121 52 L133 77" fill="none" stroke="#FFE9B4" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+      <path d="M111 38 L131 33" fill="none" stroke="#112033" stroke-width="6" stroke-linecap="round"/>
+      <path d="M125 35 L134 33" fill="none" stroke="#FFE9B4" stroke-width="4" stroke-linecap="round"/>
+      <path d="M119 58 L152 62 L156 69 L143 72 L121 67 Z" fill="#112033"/>
+      <path d="M146 64 L155 67 L152 70 L143 69 Z" fill="#FFE9B4" opacity=".9"/>
+      <path d="M121 41 L131 39 L129 50 L120 51 Z" fill="#FFE9B4"/>
+      <!-- rider -->
+      <path d="M87 49 L97 68 L86 81" fill="none" stroke="#112033" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M88 50 L96 66" fill="none" stroke="#2ED3C6" stroke-width="3" stroke-linecap="round"/>
+      <path d="M86 78 L82 86 L92 88 L96 82 Z" fill="#112033"/>
+      <path d="M87 52 L111 29" fill="none" stroke="#112033" stroke-width="19" stroke-linecap="round"/>
+      <path d="M89 50 L108 32" fill="none" stroke="#2ED3C6" stroke-width="5" stroke-linecap="round"/>
+      <path d="M112 31 L124 36 L131 36" fill="none" stroke="#112033" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="132" cy="35" r="3.5" fill="#FFE9B4"/>
+      <circle cx="121" cy="19" r="13" fill="#112033"/>
+      <path d="M120 12 L137 17 L134 23 L122 22 Z" fill="#FFE9B4"/>
+      <path d="M124 18 L132 20 L128 25 L121 23 Z" fill="#2ED3C6"/>
+      <circle cx="122" cy="31" r="2.5" fill="#FFE9B4" opacity=".75"/>
+    </g>
+  </g>
+  <rect x="2.5" y="2.5" width="195" height="195" rx="40" fill="none" stroke="#FFF6DA" stroke-width="5" opacity=".95"/>
+  <path d="M43 6 H138" fill="none" stroke="#FFFBE8" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+</svg>
     <div class="brand">BLOCKY <span>TRAILS</span></div>
     <div class="tag">ENDLESS MOTO RUN</div>
   </div>
   <div class="menu-actions">
     <button id="play">RIDE</button>
-    <button id="menuGarage">GARAGE</button>
+    <div class="menu-sub">
+      <button id="menuBoost">BOOSTERS</button>
+      <button id="menuGarage">GARAGE</button>
+    </div>
   </div>
 </div>
 
@@ -587,56 +626,89 @@
       <button id="retry">RIDE AGAIN</button>
       <button id="doubleCoins" style="display:none">&#9654; DOUBLE COINS</button>
       <button id="revive">REVIVE</button>
-      <button id="overGarage">GARAGE</button>
+      <div class="o-sub">
+        <button id="overBoost">BOOSTERS</button>
+        <button id="overGarage">GARAGE</button>
+      </div>
     </div>
   </div>
 </div>
 
 <div id="loading">
-  <svg class="logo load-logo" viewBox="0 0 256 192" aria-hidden="true">
-    <defs>
-      <linearGradient id="bt2LSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#21486e"/><stop offset=".46" stop-color="#112b49"/><stop offset="1" stop-color="#081526"/></linearGradient>
-      <linearGradient id="bt2LFrame" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b3b5c"/><stop offset=".5" stop-color="#0d2038"/><stop offset="1" stop-color="#06101e"/></linearGradient>
-      <linearGradient id="bt2LSun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe89a"/><stop offset=".48" stop-color="#ffad45"/><stop offset="1" stop-color="#e85433"/></linearGradient>
-      <linearGradient id="bt2LCream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#ffe1a8"/></linearGradient>
-      <radialGradient id="bt2LHalo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd36b" stop-opacity=".55"/><stop offset=".58" stop-color="#ff8a3d" stop-opacity=".2"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient>
-      <clipPath id="bt2LClip"><path d="M56 30 H200 L226 56 V136 L200 162 H56 L30 136 V56 Z"/></clipPath>
-    </defs>
-    <path d="M52 20 H204 L236 52 V140 L204 172 H52 L20 140 V52 Z" transform="translate(0 6)" fill="#02060d" opacity=".55"/>
-    <path d="M52 20 H204 L236 52 V140 L204 172 H52 L20 140 V52 Z" fill="url(#bt2LFrame)" stroke="#fff3d6" stroke-width="4.5" stroke-linejoin="round"/>
-    <path d="M57 31 H199 L225 57 V135 L199 161 H57 L31 135 V57 Z" fill="none" stroke="#ffd24a" stroke-width="2" stroke-linejoin="round" opacity=".5"/>
-    <g clip-path="url(#bt2LClip)">
-      <rect x="30" y="30" width="196" height="132" fill="url(#bt2LSky)"/>
-      <circle cx="128" cy="74" r="68" fill="url(#bt2LHalo)"/>
-      <g class="logo-sun">
-        <circle cx="128" cy="72" r="30" fill="url(#bt2LSun)"/>
-        <path d="M99 67 H157 M97 76 H159 M102 85 H154" stroke="#122e4c" stroke-width="2.6" opacity=".45" fill="none"/>
-        <circle cx="118" cy="62" r="3" fill="#fff7d6" opacity=".65"/>
-      </g>
-      <path d="M30 124 L58 100 L82 112 L110 88 L138 108 L166 92 L194 112 L226 94 V162 H30 Z" fill="#1b405f"/>
-      <path d="M30 138 L60 118 L92 132 L128 110 L162 132 L196 120 L226 136 V162 H30 Z" fill="#0b1d33"/>
-      <path d="M110 88 L120 97 L112 98 L108 94 Z" fill="#ffe2b0" opacity=".5"/>
-      <path d="M166 92 L176 100 L169 100 L164 96 Z" fill="#ffe2b0" opacity=".42"/>
-      <path d="M54 58 L57.5 65 L64 68 L57.5 71 L54 78 L50.5 71 L44 68 L50.5 65 Z" fill="#ffd24a" opacity=".9"/>
-      <path d="M188 55 L190.5 60 L195 62 L190.5 64 L188 69 L185.5 64 L181 62 L185.5 60 Z" fill="#ffd24a" opacity=".75"/>
-      <path d="M38 82 L48 77 M36 90 L45 86" stroke="#ffe3a8" stroke-width="2" stroke-linecap="round" opacity=".35"/>
-      <path d="M58 151 C84 147 102 156 128 153 C154 150 170 143 198 148" fill="none" stroke="#ffb347" stroke-width="4" stroke-linecap="round"/>
-      <path d="M58 151 C84 147 102 156 128 153 C154 150 170 143 198 148" fill="none" stroke="#fff3d6" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5 7" opacity=".8"/>
-      <g transform="translate(0 5)" fill="#03101e" opacity=".6" fill-rule="evenodd" clip-rule="evenodd">
-        <path d="M54 72 H90 L108 86 V95 L99 104 L108 113 V122 L92 136 H54 Z M72 86 H85 L91 92 V94 L86 99 H72 Z M72 111 H86 L92 117 V123 L86 129 H72 Z"/>
-        <path d="M118 72 H202 V88 H169 V136 H151 V88 H118 Z"/>
-      </g>
-      <g fill="url(#bt2LCream)" stroke="#08182b" stroke-width="2.5" stroke-linejoin="round" fill-rule="evenodd" clip-rule="evenodd">
-        <path d="M54 72 H90 L108 86 V95 L99 104 L108 113 V122 L92 136 H54 Z M72 86 H85 L91 92 V94 L86 99 H72 Z M72 111 H86 L92 117 V123 L86 129 H72 Z"/>
-        <path d="M118 72 H202 V88 H169 V136 H151 V88 H118 Z"/>
-      </g>
-      <path d="M54 72 H62 V136 H54 Z" fill="#ffb347" opacity=".95"/>
-      <path d="M151 88 H157 V136 H151 Z" fill="#ffb347" opacity=".95"/>
-      <path d="M156 72 H202 V78 H156 Z" fill="#ffcf7a" opacity=".65"/>
-      <path d="M62 72 H90 L98 79 H62 Z" fill="#fffbe9" opacity=".55"/>
-      <rect class="logo-sheen" x="-60" y="20" width="30" height="150" fill="#fff" opacity="0" transform="skewX(-18)"/>
+  <svg class="logo load-logo" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="logoLSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE05A"/>
+      <stop offset=".52" stop-color="#FFA62D"/>
+      <stop offset="1" stop-color="#EF4D27"/>
+    </linearGradient>
+    <linearGradient id="logoLSun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF8C9"/>
+      <stop offset="1" stop-color="#FFD35A"/>
+    </linearGradient>
+    <clipPath id="logoLCut"><rect width="200" height="200" rx="42"/></clipPath>
+  </defs>
+  <rect width="200" height="200" rx="42" fill="url(#logoLSky)"/>
+  <g clip-path="url(#logoLCut)">
+    <circle cx="147" cy="58" r="48" fill="#FFF0A0" opacity=".28"/>
+    <circle cx="147" cy="58" r="34" fill="url(#logoLSun)" opacity=".72"/>
+    <path d="M0 0 H60 L24 200 H0 Z" fill="#FFF7D0" opacity=".10"/>
+    <path d="M92 0 H120 L72 200 H46 Z" fill="#FFF7D0" opacity=".08"/>
+    <path d="M0 152 L30 130 L62 140 L96 122 L128 136 L164 118 L200 132 V200 H0 Z" fill="#1B3957"/>
+    <path d="M0 174 L42 156 L82 168 L122 150 L162 164 L200 152 V200 H0 Z" fill="#0C1C30"/>
+    <path d="M8 145 C48 140 72 124 98 112" fill="none" stroke="#FFE7A6" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 14" opacity=".55"/>
+    <path d="M20 110 L44 103 M16 124 L40 119" fill="none" stroke="#2ED3C6" stroke-width="4" stroke-linecap="round" opacity=".88"/>
+    <g fill="#FFF1C4">
+      <path d="M38 128 L58 120 L65 128 L54 135 L42 134 Z" opacity=".92"/>
+      <path d="M25 135 L42 130 L47 138 L34 143 Z" opacity=".68"/>
+      <path d="M54 138 L70 132 L76 139 L64 145 Z" opacity=".58"/>
+      <circle cx="31" cy="124" r="2.5" opacity=".75"/>
     </g>
-  </svg>
+    <g transform="translate(19 28) rotate(-17 100 70)">
+      <!-- wheels -->
+      <circle cx="42" cy="82" r="23" fill="#112033"/>
+      <circle cx="42" cy="82" r="13.5" fill="#FFE9B4"/>
+      <circle cx="42" cy="82" r="4.5" fill="#112033"/>
+      <path d="M42 69 V95 M29 82 H55 M33 73 L51 91 M51 73 L33 91" fill="none" stroke="#112033" stroke-width="3" opacity=".82"/>
+      <circle cx="136" cy="82" r="23" fill="#112033"/>
+      <circle cx="136" cy="82" r="13.5" fill="#FFE9B4"/>
+      <circle cx="136" cy="82" r="4.5" fill="#112033"/>
+      <path d="M136 69 V95 M123 82 H149 M127 73 L145 91 M145 73 L127 91" fill="none" stroke="#112033" stroke-width="3" opacity=".82"/>
+      <!-- frame, exhaust and engine -->
+      <path d="M42 82 L88 74" fill="none" stroke="#112033" stroke-width="8" stroke-linecap="round"/>
+      <path d="M95 85 C82 92 68 88 55 79" fill="none" stroke="#FFE9B4" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M72 64 L102 60 L108 78 L96 90 L75 86 Z" fill="#112033"/>
+      <path d="M83 69 H99 V78 H83 Z" fill="#2ED3C6"/>
+      <path d="M79 82 H96" fill="none" stroke="#FFE9B4" stroke-width="3" stroke-linecap="round" opacity=".78"/>
+      <!-- seat, tank, fork, bars and fenders -->
+      <path d="M46 58 L70 51 L92 45 L97 52 L72 60 L50 65 Z" fill="#112033"/>
+      <path d="M73 55 L110 50 L115 57 L77 63 Z" fill="#FFE9B4" opacity=".9"/>
+      <path d="M88 57 L98 42 L116 39 L122 47 L113 60 Z" fill="#112033"/>
+      <path d="M97 48 L113 44 L116 48 L102 54 Z" fill="#2ED3C6"/>
+      <path d="M116 42 L136 82" fill="none" stroke="#112033" stroke-width="7" stroke-linecap="round"/>
+      <path d="M121 52 L133 77" fill="none" stroke="#FFE9B4" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+      <path d="M111 38 L131 33" fill="none" stroke="#112033" stroke-width="6" stroke-linecap="round"/>
+      <path d="M125 35 L134 33" fill="none" stroke="#FFE9B4" stroke-width="4" stroke-linecap="round"/>
+      <path d="M119 58 L152 62 L156 69 L143 72 L121 67 Z" fill="#112033"/>
+      <path d="M146 64 L155 67 L152 70 L143 69 Z" fill="#FFE9B4" opacity=".9"/>
+      <path d="M121 41 L131 39 L129 50 L120 51 Z" fill="#FFE9B4"/>
+      <!-- rider -->
+      <path d="M87 49 L97 68 L86 81" fill="none" stroke="#112033" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M88 50 L96 66" fill="none" stroke="#2ED3C6" stroke-width="3" stroke-linecap="round"/>
+      <path d="M86 78 L82 86 L92 88 L96 82 Z" fill="#112033"/>
+      <path d="M87 52 L111 29" fill="none" stroke="#112033" stroke-width="19" stroke-linecap="round"/>
+      <path d="M89 50 L108 32" fill="none" stroke="#2ED3C6" stroke-width="5" stroke-linecap="round"/>
+      <path d="M112 31 L124 36 L131 36" fill="none" stroke="#112033" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="132" cy="35" r="3.5" fill="#FFE9B4"/>
+      <circle cx="121" cy="19" r="13" fill="#112033"/>
+      <path d="M120 12 L137 17 L134 23 L122 22 Z" fill="#FFE9B4"/>
+      <path d="M124 18 L132 20 L128 25 L121 23 Z" fill="#2ED3C6"/>
+      <circle cx="122" cy="31" r="2.5" fill="#FFE9B4" opacity=".75"/>
+    </g>
+  </g>
+  <rect x="2.5" y="2.5" width="195" height="195" rx="40" fill="none" stroke="#FFF6DA" stroke-width="5" opacity=".95"/>
+  <path d="M43 6 H138" fill="none" stroke="#FFFBE8" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+</svg>
   <div class="brand">BLOCKY <span>TRAILS</span></div>
   <div class="tag">ENDLESS MOTO RUN</div>
   <div class="load-track"><div id="loadBar"></div></div>
@@ -1378,7 +1450,8 @@ window.addEventListener('error', function () {
     }
 
     if (!b.grounded) {
-      if (input.jump && b.vel.y < 0 && b.jumpT < C.JUMP_HOLD) gRate = C.G * C.JUMP_HOLD_G;
+      var holdingJump = input.jumpHeld !== undefined ? input.jumpHeld : input.jump;
+      if (holdingJump && b.vel.y < 0 && b.jumpT < C.JUMP_HOLD) gRate = C.G * C.JUMP_HOLD_G;
       b.jumpT += dt;
     }
 
@@ -2935,7 +3008,8 @@ window.addEventListener('error', function () {
   };
 
   Ride.prototype.getInput = function () {
-    var pressed = this.keyJump || this.padJump || this.jumpBuf > 0;
+    var held = this.keyJump || this.padJump;
+    var pressed = held || this.jumpBuf > 0;
     var b = this.bike;
     if (!pressed) this.jumpLock = false;
     else if (b && b.grounded && !this.canJump()) this.jumpLock = true;
@@ -2944,6 +3018,7 @@ window.addEventListener('error', function () {
       gas: this.pointerGas || this.keyGas || this.padGas,
       brake: this.pointerBrake || this.keyBrake || this.padBrake,
       jump: jump,
+      jumpHeld: held,
       turbo: ((this.padTurbo || this.keyTurbo) && this.turboCharge > 0.001) || this.padBoostT > 0
     };
   };
@@ -2954,7 +3029,7 @@ window.addEventListener('error', function () {
     this.pointerGas = this.pointerBrake = false;
     this.jumpBuf = 0; this.jumpLock = false;
     if (this.ptrs) this.ptrs.clear();
-    if (this.tapPtrs) this.tapPtrs.clear();
+    this.jumpPtr = null;
   };
 
   Ride.prototype.bindInput = function () {
@@ -2962,29 +3037,26 @@ window.addEventListener('error', function () {
     this.input.on('pointerdown', function (p) {
       if (self.state !== 'ride') return;
       self.unlockAudio();
-      if (!self.tapPtrs) self.tapPtrs = new Set();
-      var wasDown = self.tapPtrs.size > 0;
-      self.tapPtrs.add(p.id);
-      if (!wasDown) {
-        var bj = self.bike;
-        var canStart = !bj || !bj.grounded || self.canJump();
-        if (canStart) {
-          self.padJump = true; self.jumpBuf = 0.14; self.jumpLock = false; self.vibe(6);
-        } else {
-          self.padJump = false; self.jumpBuf = 0; self.jumpLock = true;
-          self.denyJump();
-        }
+      if (self.jumpPtr !== null && self.jumpPtr !== undefined) return;
+      self.jumpPtr = p.id;
+      var bj = self.bike;
+      var canStart = !bj || !bj.grounded || self.canJump();
+      if (canStart) {
+        self.padJump = true; self.jumpBuf = 0.14; self.jumpLock = false; self.vibe(6);
+      } else {
+        self.padJump = false; self.jumpBuf = 0; self.jumpLock = true; self.jumpPtr = null;
+        self.denyJump(); return;
       }
       self.hideTapHint();
     });
     function releaseTap(p) {
-      if (!self.tapPtrs || !p) return;
-      self.tapPtrs.delete(p.id);
-      if (!self.tapPtrs.size) self.padJump = false;
+      if (!self || !p) return;
+      if (self.jumpPtr === p.id) { self.jumpPtr = null; self.padJump = false; }
     }
     this.input.on('pointerup', releaseTap);
     this.input.on('pointerupoutside', releaseTap);
-    this.input.on('gameout', function () { if (self.tapPtrs) self.tapPtrs.clear(); self.padJump = false; });
+    this.input.on('pointercancel', releaseTap);
+    this.input.on('gameout', function () { self.jumpPtr = null; self.padJump = false; });
 
     window.addEventListener('keydown', function (e) {
       var c = e.code || e.key;
@@ -3016,6 +3088,11 @@ window.addEventListener('error', function () {
       else if (c === 'ShiftLeft' || c === 'ShiftRight' || c === 'KeyX') self.keyTurbo = false;
     });
     window.addEventListener('blur', function () { self.clearInput(); });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) return;
+      self.clearInput();
+      if (self.state === 'ride') self.pauseGame();
+    });
   };
 
   /* ---------------- audio ---------------- */
@@ -3176,22 +3253,24 @@ window.addEventListener('error', function () {
       turboBtn: id('turboBtn'), turboFill: id('turboFill'), boostTag: id('boostTag'), trickTag: id('trickTag'),
       jumpMeter: id('jumpMeter'), jumpFill: id('jumpFill'),
       preRun: id('preRun'), preRunCoins: id('preRunCoins'), preRunList: id('preRunList'), preRunBack: id('preRunBack'), preRunStart: id('preRunStart'),
-      menu: id('menu'), menuBest: id('menuBest'), menuCoins: id('menuCoins'), play: id('play'), menuGarage: id('menuGarage'),
+      menu: id('menu'), menuBest: id('menuBest'), menuCoins: id('menuCoins'), play: id('play'), menuGarage: id('menuGarage'), menuBoost: id('menuBoost'),
       garage: id('garage'), garageCoins: id('garageCoins'), garageGrid: id('garageGrid'), garageClose: id('garageClose'),
       tabBikes: id('tabBikes'), tabSeasons: id('tabSeasons'), tabParts: id('tabParts'), adBonus: id('adBonus'),
       showcaseStage: id('showcaseStage'), showcaseName: id('showcaseName'), showcaseBadge: id('showcaseBadge'),
       showcaseStats: id('showcaseStats'), showcaseNote: id('showcaseNote'), garageAction: id('garageAction'), garageAdTrial: id('garageAdTrial'),
       over: id('over'), overBadge: id('overBadge'), overDist: id('overDist'), overCoins: id('overCoins'),
-      overBest: id('overBest'), retry: id('retry'), revive: id('revive'), doubleCoins: id('doubleCoins'), overGarage: id('overGarage'),
+      overBest: id('overBest'), retry: id('retry'), revive: id('revive'), doubleCoins: id('doubleCoins'), overGarage: id('overGarage'), overBoost: id('overBoost'),
       toast: id('toast')
     };
 
     this.dom.play.addEventListener('click', function () { self.onPlayClick(); });
     this.dom.menuGarage.addEventListener('click', function () { self.openGarage('menu'); });
+    if (this.dom.menuBoost) this.dom.menuBoost.addEventListener('click', function () { self.openPreRun('menu'); });
     this.dom.pauseBtn.addEventListener('click', function () { self.pauseGame(); });
     if (this.dom.muteBtn) this.dom.muteBtn.addEventListener('click', function () { self.toggleSound(); });
     this.dom.retry.addEventListener('click', function () { self.onRetryClick(); });
     this.dom.overGarage.addEventListener('click', function () { self.openGarage('over'); });
+    if (this.dom.overBoost) this.dom.overBoost.addEventListener('click', function () { self.openPreRun('over'); });
     this.dom.revive.addEventListener('click', function () { self.reviveRun(); });
     if (this.dom.doubleCoins) this.dom.doubleCoins.addEventListener('click', function () { self.watchDoubleCoins(); });
     this.dom.garageClose.addEventListener('click', function () { self.closeGarage(); });
@@ -3272,11 +3351,11 @@ window.addEventListener('error', function () {
 
   Ride.prototype.onPlayClick = function () {
     if (this.state === 'paused') this.startOrResume();
-    else if (this.state === 'menu') this.openPreRun('menu');
+    else if (this.state === 'menu') this.startOrResume();
   };
 
   Ride.prototype.onRetryClick = function () {
-    if (this.state === 'over') this.openPreRun('over');
+    if (this.state === 'over') this.retryRun();
   };
 
   Ride.prototype.startOrResume = function () {
@@ -3322,18 +3401,29 @@ window.addEventListener('error', function () {
     this.bannerT = setTimeout(function () { el.classList.remove('show'); }, ms || 1400);
   };
 
+  Ride.prototype.reviveCheckpoint = function () {
+    var ck = Math.max(120, this.checkpoint || 120);
+    var sg = this.stage.safeGround(ck);
+    ck = sg.x;
+    for (var rg = 0; rg < 40 && ck > 140 && !this.stage.checkpointSafe(ck); rg++) {
+      ck -= 50; sg = this.stage.safeGround(ck); ck = sg.x;
+    }
+    return ck;
+  };
+
   Ride.prototype.updateReviveButton = function () {
     if (this.revived) { this.dom.revive.style.display = 'none'; return; }
     var ads = window.BLAds;
     var canAd = !!(ads && ads.rewardedAvailable && ads.rewardedAvailable());
     var canCoins = this.bank >= REVIVE_COINS;
+    var at = Math.round(this.reviveCheckpoint());
     if (canAd) {
       this.dom.revive.style.display = '';
-      this.dom.revive.textContent = '\u25B6 AD REVIVE';
+      this.dom.revive.textContent = '\u25B6 AD REVIVE  \u00B7  ' + at + ' m';
       this.dom.revive.disabled = false;
     } else if (canCoins) {
       this.dom.revive.style.display = '';
-      this.dom.revive.textContent = 'REVIVE  \u25CF ' + REVIVE_COINS;
+      this.dom.revive.textContent = 'REVIVE  \u25CF ' + REVIVE_COINS + '  \u00B7  ' + at + ' m';
       this.dom.revive.disabled = false;
     } else {
       this.dom.revive.style.display = 'none';
@@ -3386,7 +3476,7 @@ window.addEventListener('error', function () {
     this.previewIndex = this.garageTab === 'bikes' ? this.bikeIndex : this.garageTab === 'seasons' ? this.seasonIndex : (this.partPreview | 0);
     this.unlockAudio();
     this.playSfx('ui');
-    this.renderGarage(false);
+    this.renderGarage(false, true);
     this.syncMusic();
   };
 
@@ -3410,7 +3500,7 @@ window.addEventListener('error', function () {
     this.previewKind = kind;
     this.previewIndex = kind === 'bikes' ? this.bikeIndex : kind === 'seasons' ? this.seasonIndex : (this.partPreview | 0);
     this.playSfx('ui');
-    this.renderGarage(true);
+    this.renderGarage(true, true);
   };
 
   Ride.prototype.selectGarage = function (kind, i) {
@@ -4067,8 +4157,9 @@ window.addEventListener('error', function () {
     }
   };
 
-  Ride.prototype.renderGarage = function (flip) {
+  Ride.prototype.renderGarage = function (flip, resetScroll) {
     var self = this, grid = this.dom.garageGrid;
+    var keepY = (!resetScroll && grid) ? grid.scrollTop : 0;
     this.dom.garageCoins.textContent = this.bank;
     this.dom.tabBikes.classList.toggle('on', this.garageTab === 'bikes');
     this.dom.tabSeasons.classList.toggle('on', this.garageTab === 'seasons');
@@ -4102,6 +4193,7 @@ window.addEventListener('error', function () {
       })(i));
       grid.appendChild(btn);
     }
+    if (grid) grid.scrollTop = keepY;
     this.renderShowcase(!!flip);
   };
 
@@ -4797,13 +4889,7 @@ window.addEventListener('error', function () {
   Ride.prototype.doRevive = function () {
     if (this.state !== 'over' || this.revived) return;
     this.revived = true;
-    var ck = this.checkpoint;
-    if (ck < 120) ck = 120;
-    var sg = this.stage.safeGround(ck);
-    ck = sg.x;
-    for (var rg = 0; rg < 40 && ck > 140 && !this.stage.checkpointSafe(ck); rg++) {
-      ck -= 50; sg = this.stage.safeGround(ck); ck = sg.x;
-    }
+    var ck = this.reviveCheckpoint();
     this.checkpoint = ck;
     this.bike = P.createBike(ck, this.stage, this.bikeMods());
     this.airRot = 0; this.prevAir = 0; this.landGrace = null; this.acc = 0; this.crashT = 0;
